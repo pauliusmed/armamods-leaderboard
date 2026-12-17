@@ -1605,7 +1605,7 @@ app.get('/badge/server/:serverId', async (c) => {
   const game = getGameFromQuery(c);
 
   // Index path (1 shard) instead of loading every shard text at once (~70 MB):
-  // the old Promise.all over all chunks was a standing exceededMemory risk.
+  // the old Promise.all over all chunks was a persistent exceededMemory risk.
   // findByIdWithScan keeps the old find-anywhere semantics — a stale index
   // (collector writes shards/index non-atomically) falls back to a batched
   // scan, logged via console.warn inside ServerLookup.

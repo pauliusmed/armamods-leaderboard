@@ -7,7 +7,7 @@
  * step back to the object's opening brace, and scan forward from there —
  * so this loop is bounded by one object, not the whole shard.
  *
- * This function previously existed as four identical copies (worker.ts,
+ * This function previously existed as four identical copies (web/worker.ts,
  * server-lookup.ts, mod-lookup.ts, share-meta.ts). It is intentionally kept
  * byte-for-byte behaviour-identical: any future algorithm change must pass
  * the equivalence property tests in test/utils.test.ts against a frozen
