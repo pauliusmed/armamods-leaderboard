@@ -1,32 +1,10 @@
 import type { GameType } from '../api/history-query';
 import { cached } from './module-cache';
 import { getServersKey, getServersIndexKey, type ServerIndexPayload } from './server-index';
+import { findMatchingBrace } from './json-scan';
 export { buildServerIndex, type ServerIndexPayload } from './server-index';
 
 const SERVER_INDEX_CACHE_TTL_MS = 60_000;
-
-function findMatchingBrace(text: string, openPos: number): number {
-  let depth = 0;
-  let inStr = false;
-  for (let i = openPos; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === '\\' && inStr) {
-      i++;
-      continue;
-    }
-    if (ch === '"') {
-      inStr = !inStr;
-      continue;
-    }
-    if (inStr) continue;
-    if (ch === '{') depth++;
-    if (ch === '}') {
-      depth--;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
-}
 
 /** Parse one server object from preloaded shard text (testable without KV). */
 export function findServerInChunks(

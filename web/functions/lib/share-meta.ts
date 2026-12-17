@@ -1,5 +1,6 @@
 import { cached } from './module-cache';
 import { ServerLookup } from './server-lookup';
+import { findMatchingBrace } from './json-scan';
 
 export const SITE_ORIGIN = 'https://reforgermods.com';
 
@@ -90,29 +91,6 @@ export function serverPreviewImageUrl(serverId: string, game: ShareGame): string
 export function pageUrl(route: ShareRoute): string {
   const gp = route.game === 'arma3' ? '/arma3' : '';
   return `${SITE_ORIGIN}${gp}/${route.kind}/${encodeURIComponent(route.id)}`;
-}
-
-function findMatchingBrace(text: string, openPos: number): number {
-  let depth = 0;
-  let inStr = false;
-  for (let i = openPos; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === '\\' && inStr) {
-      i++;
-      continue;
-    }
-    if (ch === '"') {
-      inStr = !inStr;
-      continue;
-    }
-    if (inStr) continue;
-    if (ch === '{') depth++;
-    if (ch === '}') {
-      depth--;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
 }
 
 function getKvKeys(game: ShareGame) {

@@ -1,12 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert';
+import { findMatchingBrace } from '../web/functions/lib/json-scan.ts';
 
 /**
- * 1. Replicated function under test (from web/functions/api/[[path]].ts)
- * Bypasses standard JSON.parse() via custom bracket-matching string index scanning
- * to prevent CPU limit timeouts in serverless Cloudflare Workers.
+ * 1. Frozen oracle: the pre-dedup char-loop implementation (identical copies
+ * lived in worker.ts / server-lookup.ts / mod-lookup.ts / share-meta.ts).
+ * The production function is imported from json-scan.ts above — this copy
+ * exists ONLY as the equivalence reference for property tests, so a future
+ * algorithm rewrite (e.g. indexOf-based) must match it exactly.
  */
-function findMatchingBrace(text: string, openPos: number): number {
+function referenceFindMatchingBrace(text: string, openPos: number): number {
   let depth = 0;
   let inStr = false;
   for (let i = openPos; i < text.length; i++) {
@@ -61,6 +64,61 @@ test('findMatchingBrace - handles quoted curly brackets inside strings gracefull
   const start = 0;
   const end = findMatchingBrace(jsonStr, start);
   assert.strictEqual(jsonStr.substring(end), '}');
+});
+
+test('findMatchingBrace - escaped backslash/quote inside strings do not end the object early', () => {
+  // JSON text {"a":"\\"} — value is a single backslash; a scanner that treats
+  // the second backslash as escaping the closing quote would run past the end.
+  const backslash = '{"a":"\\\\"}';
+  assert.strictEqual(findMatchingBrace(backslash, 0), backslash.length - 1);
+  // JSON text {"a":"\"}"} — value is quote+brace.
+  const quoteBrace = String.raw`{"a":"\"}"}`;
+  assert.strictEqual(findMatchingBrace(quoteBrace, 0), quoteBrace.length - 1);
+  assert.strictEqual(findMatchingBrace('{"a":1', 0), -1);
+});
+
+test('findMatchingBrace - property: matches frozen oracle on generated JSON', () => {
+  // Deterministic PRNG so failures reproduce exactly.
+  function mulberry32(seed: number) {
+    return () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  const rng = mulberry32(20261217);
+  const CHARS = ['a', 'b', '{', '}', '"', '\\', '/', ' ', 'é', '{', '}'];
+  const randString = () => Array.from({ length: Math.floor(rng() * 8) }, () => CHARS[Math.floor(rng() * CHARS.length)]).join('');
+  const randValue = (depth: number): unknown => {
+    const pick = rng();
+    if (depth > 2 || pick < 0.35) return randString();
+    if (pick < 0.5) return Math.floor(rng() * 1000);
+    if (pick < 0.6) return rng() < 0.5;
+    if (pick < 0.7) return null;
+    if (pick < 0.85) return Array.from({ length: Math.floor(rng() * 3) }, () => randValue(depth + 1));
+    const obj: Record<string, unknown> = {};
+    for (let i = 0; i < Math.floor(rng() * 3); i++) obj[randString() || 'k'] = randValue(depth + 1);
+    return obj;
+  };
+
+  for (let iter = 0; iter < 400; iter++) {
+    const objs = Array.from({ length: 1 + Math.floor(rng() * 4) }, () => ({ id: randString(), v: randValue(0) }));
+    const parts = objs.map((o) => JSON.stringify(o));
+    const text = `[${parts.join(',')}]`;
+    let offset = 1;
+    for (let i = 0; i < objs.length; i++) {
+      const start = offset;
+      const expectedEnd = offset + parts[i].length - 1;
+      assert.strictEqual(findMatchingBrace(text, start), expectedEnd, `iter ${iter} obj ${i}`);
+      assert.strictEqual(findMatchingBrace(text, start), referenceFindMatchingBrace(text, start), `oracle iter ${iter} obj ${i}`);
+      assert.deepStrictEqual(JSON.parse(text.slice(start, expectedEnd + 1)), objs[i]);
+      offset += parts[i].length + 1;
+    }
+    // Truncated text (no closing bracket): both implementations must agree.
+    const truncated = text.slice(0, text.length - 1);
+    assert.strictEqual(findMatchingBrace(truncated, 1), referenceFindMatchingBrace(truncated, 1), `truncated iter ${iter}`);
+  }
 });
 
 test('calculateTrendScore - gives higher velocity scores to top rank movements', () => {

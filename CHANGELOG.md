@@ -9,8 +9,27 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+### Fixed
+
+- **Badge endpoint no longer loads every server shard into memory.**
+  `/badge/server/:id` read all ~14 shards (~70 MB of text) with one
+  `Promise.all` — a standing `exceededMemory` risk. It now goes through
+  `ServerLookup` (collector-written index → one shard; stale index → the
+  existing logged batched-scan fallback, preserving find-anywhere semantics).
+  `findMatchingBrace` also existed as four identical copies and its test
+  exercised a copy, not production code: deduplicated into
+  `web/functions/lib/json-scan.ts`, with equivalence property tests against a
+  frozen reference implementation (`test/utils.test.ts`, `test/badge.test.ts`).
+
 ### Documentation
 
+- `docs/COST_GUARDRAILS.md` refreshed with the 2026-12-17 measurement: CPU
+  projects to ~138 % of the 30M ms monthly quota (22.33M ms by Dec 17),
+  `exceededMemory` recurs at ~36/week, KV reads ~157k/day (~49 % of the free
+  tier). The `findMatchingBrace` "loops over 5 MB" candidate was corrected by
+  code read — the loop is object-bounded; the memory risk is full-shard loads
+  such as the badge endpoint (fixed above). Also recorded: the read token has
+  account GraphQL but no Observability/Zone Analytics scope.
 - `docs/COST_GUARDRAILS.md`: the Workers CPU section was stale (09-30 figure,
   61 ms/request). Refreshed with the 2026-11-21 measurement (21.1 ms/request,
   p99 394 ms) and the number that actually matters — **26.58M of the 30M ms
