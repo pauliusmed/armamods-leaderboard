@@ -1,25 +1,4 @@
-function findMatchingBrace(text: string, openPos: number): number {
-  let depth = 0;
-  let inStr = false;
-  for (let i = openPos; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === '\\' && inStr) {
-      i++;
-      continue;
-    }
-    if (ch === '"') {
-      inStr = !inStr;
-      continue;
-    }
-    if (inStr) continue;
-    if (ch === '{') depth++;
-    if (ch === '}') {
-      depth--;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
-}
+import { findMatchingBrace } from './json-scan';
 
 function modIdCandidates(modId: string): string[] {
   return [...new Set([modId, modId.toUpperCase(), modId.toLowerCase()])];

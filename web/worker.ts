@@ -55,6 +55,7 @@ import {
 } from './functions/lib/mods-search-index';
 import { applyModFieldsToRows, loadModFieldsBundle } from './functions/lib/mod-fields-bundle';
 import { findServerById, ServerLookup } from './functions/lib/server-lookup';
+import { findMatchingBrace } from './functions/lib/json-scan';
 import { buildEmbeddedServerScript, injectEmbeddedData, injectHeadTag, injectNoscriptFallback, replaceStaticHeadSeo } from './functions/lib/embedded-data';
 import { findReverseDependentsOnServer } from './functions/lib/reverse-deps';
 import { analyzeStoragePlan } from './functions/lib/storage-calc';
@@ -665,20 +666,7 @@ app.get('/mods/:modId', async (c) => {
 });
 
 
-// Find matching closing brace for a JSON object with nested structures
-function findMatchingBrace(text: string, openPos: number): number {
-  let depth = 0;
-  let inStr = false;
-  for (let i = openPos; i < text.length; i++) {
-    const ch = text[i];
-    if (ch === '\\' && inStr) { i++; continue; }
-    if (ch === '"') { inStr = !inStr; continue; }
-    if (inStr) continue;
-    if (ch === '{') depth++;
-    if (ch === '}') { depth--; if (depth === 0) return i; }
-  }
-  return -1;
-}
+// findMatchingBrace: shared implementation in ./functions/lib/json-scan (dedup 2026-12-17).
 
 // Splits a JSON array of objects into individual object strings without parsing it.
 // Extremely fast and low CPU memory overhead compared to JSON.parse on the entire chunk.
@@ -1615,31 +1603,16 @@ app.get('/badge/server/:serverId', async (c) => {
 
   const serverId = c.req.param('serverId');
   const game = getGameFromQuery(c);
-  const keys = getKVKeys(game);
 
+  // Index path (1 shard) instead of loading every shard text at once (~70 MB):
+  // the old Promise.all over all chunks was a standing exceededMemory risk.
+  // findByIdWithScan keeps the old find-anywhere semantics — a stale index
+  // (collector writes shards/index non-atomically) falls back to a batched
+  // scan, logged via console.warn inside ServerLookup.
   let server: any = null;
   try {
-    const meta = (await c.env.TRENDING_KV.get(`${keys.SERVERS}:meta`, 'json')) as { chunks?: number } | null;
-    if (meta?.chunks) {
-      const chunksText = await Promise.all(
-        Array.from({ length: meta.chunks }, (_, i) => c.env.TRENDING_KV.get(`${keys.SERVERS}:${i}`, 'text'))
-      );
-      const needle = `"id":"${serverId}"`;
-      for (const chunkText of chunksText) {
-        if (!chunkText || !chunkText.includes(needle)) continue;
-        const idPos = chunkText.indexOf(needle);
-        const startPos = chunkText.lastIndexOf('{', idPos);
-        const endPos = findMatchingBrace(chunkText, startPos);
-        if (startPos !== -1 && endPos !== -1) {
-          try {
-            server = JSON.parse(chunkText.slice(startPos, endPos + 1));
-            break;
-          } catch {
-            /* skip malformed */
-          }
-        }
-      }
-    }
+    const lookup = await ServerLookup.create(c.env.TRENDING_KV, game);
+    server = lookup ? await lookup.findByIdWithScan(serverId) : null;
   } catch (err) {
     console.error('[BADGE] lookup error:', err);
   }
