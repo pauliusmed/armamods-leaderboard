@@ -25,13 +25,19 @@ export function injectHeadTag(html: string, tag: string): string {
 }
 
 /**
- * Įterpia `<noscript>` turinį prieš SPA šaknį (`<div id="root">`), kad
- * JS nevykdantys crawler'iai matytų tekstą. Jei žymeklio nėra — append'ina.
+ * Įterpia matomą SSR fallback turinį Į SPA šaknį (`<div id="root">…`),
+ * kad JS nevykdantys crawler'iai ir pirminio HTML parseris matytų tekstą ir
+ * nuorodas. React boot'as šį turinį pakeičia savo renderiu (createRoot).
+ * Jei žymeklio nėra — append'ina pradžioje.
+ *
+ * KODĖL viduje, o ne `<noscript>` prieš šaknį: kai scripting įjungtas
+ * (Google rendered DOM), `<noscript>` vaikai yra tekstas, ne elementai —
+ * ten gyvenančios nuorodos rendered DOM'e nematytos kaip nuorodos.
  */
-export function injectNoscriptFallback(html: string, markup: string): string {
+export function injectSsrFallback(html: string, markup: string): string {
   const marker = '<div id="root">';
   const idx = html.indexOf(marker);
-  return idx === -1 ? markup + html : html.slice(0, idx) + markup + html.slice(idx);
+  return idx === -1 ? markup + html : html.slice(0, idx + marker.length) + markup + html.slice(idx + marker.length);
 }
 
 /**

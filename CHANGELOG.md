@@ -11,6 +11,22 @@ Release history before 1.23.58 is preserved in git:
 
 ### Fixed
 
+- **Mod pages now serve the same content-rich HTML to everyone (SEO).**
+  `/mod/:id` previously gave search indexers a ~2.3 KB thin stub (title +
+  one stats line, no mod ID in visible text, no links) and browsers an
+  empty SPA shell, while `/server/:id` served a canonical page whose
+  visible text was only a `<noscript>` line. Both detail pages now serve
+  ONE canonical body to every user agent: SPA shell + head meta/JSON-LD +
+  a visible SSR fallback inside `#root` (mod ID, workshop summary,
+  author/size, co-deployed mod links; server scenario/tier and the full
+  mod list with IDs). The fallback is built only from the already-loaded
+  KV record plus cached workshop copy — no server scans and no live
+  Workshop fetches on the request path — and shares the detail-page
+  `public, max-age=300 + SWR` cache policy. The crawler-specific share
+  prerender (dynamic rendering) and its user-agent classifier are removed.
+  New `test/mod-page-cache.test.ts` pins identical bodies across
+  browser/Googlebot/Discordbot UAs. Heavy CI: required because SEO
+  generation and worker routing changed.
 - **Badge endpoint no longer loads every server shard into memory.**
   `/badge/server/:id` read all ~14 shards (~70 MB of text) with one
   `Promise.all` — a standing `exceededMemory` risk. It now goes through

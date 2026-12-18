@@ -672,6 +672,45 @@ export async function resolveModWorkshopCopy(
   }
 }
 
+/**
+ * Cached-only workshop copy: SKAITO TIK KV, niekada nedaro live scrape.
+ *
+ * KODĖL: detail puslapių SSR generavimas yra request path'e — miss atveju
+ * `ensureReforgerWorkshopMetadata` darytų išorinį fetch'į kiekvienam
+ * crawler hit'ui. Trūkstamas įrašas čia = tuščias rezultatas (turinys bus
+ * papildytas kito buildShareMeta utekio metu), o ne klaida.
+ */
+export async function getCachedModWorkshopCopy(
+  kv: KVNamespace,
+  game: ShareGame,
+  modId: string
+): Promise<WorkshopCopy> {
+  const empty: WorkshopCopy = { summary: null, description: null };
+  if (game === 'arma3') return empty;
+
+  const cached = await kv.get(workshopCopyCacheKey(game, modId), 'text');
+  if (!cached) return empty;
+  try {
+    const parsed = JSON.parse(cached) as WorkshopCopy;
+    return {
+      summary: parsed.summary ?? null,
+      description: parsed.description ?? null,
+    };
+  } catch {
+    return empty;
+  }
+}
+
+/** Cached-only autorius: žr. `getCachedModWorkshopCopy` motyvaciją. */
+export async function getCachedModAuthor(
+  kv: KVNamespace,
+  game: ShareGame,
+  modId: string
+): Promise<string | null> {
+  if (game === 'arma3') return null;
+  return (await kv.get(authorCacheKey(game, modId), 'text')) || null;
+}
+
 export async function resolveModGallery(
   kv: KVNamespace,
   game: ShareGame,
