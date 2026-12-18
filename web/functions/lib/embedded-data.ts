@@ -25,7 +25,7 @@ export function injectHeadTag(html: string, tag: string): string {
 }
 
 /**
- * Įterpia matomą SSR fallback turinį Į SPA šaknį (`<div id="root">…`),
+ * Įterpia matomą SSR fallback turinį į SPA šaknį (`<div id="root">…`),
  * kad JS nevykdantys crawler'iai ir pirminio HTML parseris matytų tekstą ir
  * nuorodas. React boot'as šį turinį pakeičia savo renderiu (createRoot).
  * Jei žymeklio nėra — append'ina pradžioje.

@@ -2638,12 +2638,14 @@ export default {
       if (cached) return cached;
       const modGame = (modPageMatch[1] ? 'arma3' : 'reforger') as ShareGame;
       const modId = decodeURIComponent(modPageMatch[2]);
-      const meta = await buildShareMeta(env.TRENDING_KV as KVNamespace, {
-        game: modGame,
-        kind: 'mod',
-        id: modId,
-      });
-      const htmlRes = await env.ASSETS.fetch(request);
+      const [meta, htmlRes] = await Promise.all([
+        buildShareMeta(env.TRENDING_KV as KVNamespace, {
+          game: modGame,
+          kind: 'mod',
+          id: modId,
+        }),
+        env.ASSETS.fetch(request),
+      ]);
       if (!meta) {
         const shell = new Response(htmlRes.body, {
           status: htmlRes.status,

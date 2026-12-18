@@ -198,7 +198,9 @@ function numOrNull(value: unknown): number | null {
 }
 
 function strOrNull(value: unknown): string | null {
-  return typeof value === 'string' && value.trim() ? value : null;
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
 }
 
 function sanitizeCoDeployed(value: unknown): ShareCoDeployedMod[] {
