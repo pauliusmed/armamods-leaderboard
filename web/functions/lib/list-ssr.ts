@@ -32,6 +32,7 @@ export interface ListSsrPayload {
   image: string;
   heading: string;
   items: ListSsrItem[];
+  total: number;
   hasPrev: boolean;
   hasNext: boolean;
 }
@@ -117,6 +118,7 @@ function finishPayload(
       route.kind === 'servers' ? `${SITE_ORIGIN}/og-servers.png` : `${SITE_ORIGIN}/og-image.png`,
     heading: route.kind === 'mods' ? 'Mod Popularity Leaderboard' : 'Active Server Network',
     items,
+    total,
     hasPrev: route.page > 1,
     hasNext: offset + items.length < total,
   };
@@ -170,7 +172,7 @@ export function buildListHeadTags(payload: ListSsrPayload): string {
     '@type': 'ItemList',
     name: payload.heading,
     url: payload.canonical,
-    numberOfItems: payload.items.length,
+    numberOfItems: payload.total,
     itemListElement: payload.items.slice(0, 10).map((item, i) => ({
       '@type': 'ListItem',
       position: i + 1,

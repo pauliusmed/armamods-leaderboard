@@ -1,5 +1,6 @@
 import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import worker from '../web/worker';
 import { clearModuleCache } from '../web/functions/lib/module-cache';
@@ -60,11 +61,8 @@ const KV_ENTRIES: Record<string, string> = {
   }),
 };
 
-let previousCaches: unknown;
-
 beforeEach(() => {
   clearModuleCache();
-  previousCaches ??= (globalThis as { caches?: unknown }).caches;
   (globalThis as { caches?: unknown }).caches = {
     default: { match: async () => undefined, put: async () => undefined },
     open: async () => ({ match: async () => undefined, put: async () => undefined }),
@@ -123,6 +121,17 @@ describe('parseListRoute / parseListPage', () => {
     assert.equal(parseListRoute('/trending'), null);
   });
 
+  it('run_worker_first apima ir bare /arma3 abiejuose wrangler failuose', () => {
+    // Globas /arma3/* nematch'ina bare /arma3 — be atskiro patterno
+    // Arma3 mods landingas Workerio nemato ir SSR neveikia (Kilo warning).
+    for (const file of ['wrangler.toml', 'web/wrangler.toml']) {
+      const cfg = readFileSync(file, 'utf8');
+      const line = cfg.split('\n').find((l) => l.includes('run_worker_first')) ?? '';
+      assert.ok(line.includes('"/arma3"'), `${file}: trūksta "/arma3"`);
+      assert.ok(line.includes('"/"'), `${file}: trūksta "/"`);
+    }
+  });
+
   it('SSR leidžia tik page parametrą', () => {
     assert.equal(parseListPage(new URLSearchParams('')), 1);
     assert.equal(parseListPage(new URLSearchParams('page=2')), 2);
@@ -147,6 +156,7 @@ describe('/ — mods list kanoninis kūnas', () => {
     assert.ok(body.includes('<title data-ssr>Arma Reforger Mods - Leaderboard</title>'));
     assert.ok(body.includes('rel="canonical" href="https://reforgermods.com/"'));
     assert.ok(body.includes('application/ld+json'), 'ItemList JSON-LD');
+    assert.ok(body.includes('"numberOfItems":26'), 'numberOfItems = visas datasetas, ne puslapio slice');
     assert.ok(body.includes('<div id="root"><main data-ssr>'), 'SSR fallback šaknies viduje');
     assert.ok(body.includes('href="https://reforgermods.com/mod/MOD0">Mod 0</a>'));
     assert.ok(body.includes('href="https://reforgermods.com/mod/MOD23">Mod 23</a>'));

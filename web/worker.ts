@@ -322,7 +322,7 @@ async function loadListSsrPayload(kv: KVNamespace, route: ListRoute): Promise<Li
   }
   const keys = getKVKeys(route.game);
   const all = await getChunkedData(kv, keys.SERVERS, 1);
-  const enriched = enrichServersWithSqe(all, await loadSqeIndex(kv, route.game));
+  const enriched = enrichServersWithSqe(all, await loadSqeIndex(kv, route.game).catch(() => null));
   const sorted = [...enriched].sort((a, b) => {
     const rankA = a.sqeRank ?? Number.MAX_SAFE_INTEGER;
     const rankB = b.sqeRank ?? Number.MAX_SAFE_INTEGER;
