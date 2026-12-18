@@ -13,6 +13,17 @@ export interface ShareRoute {
   id: string;
 }
 
+export interface ShareCoDeployedMod {
+  id: string;
+  name: string;
+  count?: number;
+}
+
+export interface ShareServerModRef {
+  id: string;
+  name: string;
+}
+
 export interface ShareMetaPayload {
   title: string;
   description: string;
@@ -25,33 +36,20 @@ export interface ShareMetaPayload {
   servers?: number;
   rank?: number | string | null;
   modId?: string;
-}
-
-const SOCIAL_CRAWLER_UA =
-  /bot|crawl|spider|facebookexternalhit|twitterbot|discordbot|slackbot|linkedinbot|whatsapp|telegrambot|embedly|preview|vkshare|redditbot|pinterest/i;
-
-/**
- * Paieškos indeksuotojai. `SOCIAL_CRAWLER_UA` turi platų `bot`, todėl
- * AhrefsBot/SemrushBot irgi patekdavo į „social" kelią ir gaudavo
- * `<meta http-equiv="refresh">` — SEO crawler'iui tai neteisingas signalas.
- * Todėl indeksuotojai tikrinami PIRMI ir gauna `indexer` režimą.
- */
-const INDEXER_CRAWLER_UA =
-  /googlebot|bingbot|yandex(bot)?|duckduckbot|baiduspider|applebot|slurp|gptbot|chatgpt-user|claudebot|perplexitybot|ahrefsbot|semrushbot|bytespider|mj12bot|dotbot|petalbot|serpstatbot/i;
-
-/** Discord / Facebook / link-preview bots. */
-export function isSocialCrawler(userAgent: string): boolean {
-  return SOCIAL_CRAWLER_UA.test(userAgent);
-}
-
-/** Google / Bing and similar search indexers — need HTML snapshot, not SPA shell. */
-export function isIndexerCrawler(userAgent: string): boolean {
-  return INDEXER_CRAWLER_UA.test(userAgent);
-}
-
-/** Any crawler that should receive prerendered share HTML for mod/server pages. */
-export function isShareCrawler(userAgent: string): boolean {
-  return isIndexerCrawler(userAgent) || isSocialCrawler(userAgent);
+  // Detail laukai matomam SSR fallback kūnui (renderSsrFallback). Visi
+  // opcioniniai: trūkstamas laukas = nepateikiama eilutė, ne klaida.
+  author?: string | null;
+  sizeBytes?: number | null;
+  playerRank?: number | null;
+  serverRank?: number | null;
+  workshopSummary?: string | null;
+  workshopDescription?: string | null;
+  coDeployed?: ShareCoDeployedMod[];
+  scenarioName?: string | null;
+  sqeTier?: string | number | null;
+  mods?: ShareServerModRef[];
+  modpackKnownBytes?: number | null;
+  modpackEstimatedBytes?: number | null;
 }
 
 export function parseShareRoute(pathname: string): ShareRoute | null {
@@ -184,7 +182,7 @@ async function lookupServer(kv: KVNamespace, game: ShareGame, serverId: string):
   return lookup.findByIdWithScan(serverId);
 }
 
-import { resolveModThumbnailUrl } from './workshop-fetch';
+import { resolveModThumbnailUrl, getCachedModWorkshopCopy, getCachedModAuthor } from './workshop-fetch';
 
 /** Workshop OG thumbnail with KV cache (7d). Discord follows 302 to this URL. */
 export async function resolveModPreviewImage(
@@ -193,6 +191,45 @@ export async function resolveModPreviewImage(
   modId: string
 ): Promise<string> {
   return resolveModThumbnailUrl(kv, game, modId);
+}
+
+function numOrNull(value: unknown): number | null {
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+}
+
+function strOrNull(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+function sanitizeCoDeployed(value: unknown): ShareCoDeployedMod[] {
+  if (!Array.isArray(value)) return [];
+  const out: ShareCoDeployedMod[] = [];
+  for (const entry of value) {
+    if (!entry || typeof entry !== 'object') continue;
+    const rec = entry as Record<string, unknown>;
+    const id = strOrNull(rec.id);
+    const name = strOrNull(rec.name);
+    if (!id || !name) continue;
+    const count = numOrNull(rec.count);
+    out.push(count === null ? { id, name } : { id, name, count });
+  }
+  return out;
+}
+
+function sanitizeServerMods(value: unknown): ShareServerModRef[] {
+  if (!Array.isArray(value)) return [];
+  const out: ShareServerModRef[] = [];
+  for (const entry of value) {
+    if (!entry || typeof entry !== 'object') continue;
+    const rec = entry as Record<string, unknown>;
+    const id = strOrNull(rec.id) ?? strOrNull(rec.modId);
+    const name = strOrNull(rec.name);
+    if (!id || !name) continue;
+    out.push({ id, name });
+  }
+  return out;
 }
 
 export async function buildShareMeta(
@@ -218,6 +255,13 @@ export async function buildShareMeta(
       .filter(Boolean)
       .join(' · ');
 
+    // TIK cache hit'ai — jokių live workshop scrape request path'e (žr.
+    // getCachedModWorkshopCopy motyvaciją workshop-fetch.ts).
+    const [workshopCopy, cachedAuthor] = await Promise.all([
+      getCachedModWorkshopCopy(kv, route.game, route.id),
+      getCachedModAuthor(kv, route.game, route.id),
+    ]);
+
     return {
       title,
       description,
@@ -230,6 +274,13 @@ export async function buildShareMeta(
       servers,
       rank: rank ?? null,
       modId: route.id,
+      author: strOrNull(mod.author) ?? cachedAuthor,
+      sizeBytes: modSizeBytesFromRecord(mod),
+      playerRank: numOrNull(mod.playerRank),
+      serverRank: numOrNull(mod.serverRank),
+      workshopSummary: workshopCopy.summary,
+      workshopDescription: workshopCopy.description,
+      coDeployed: sanitizeCoDeployed(mod.coDeployed),
     };
   }
 
@@ -258,6 +309,12 @@ export function buildServerShareMeta(server: any, route: ShareRoute): ShareMetaP
     players: Number(server.players ?? 0),
     servers: undefined,
     rank: server.sqeRank ?? null,
+    scenarioName: strOrNull(server.scenarioName),
+    sqeTier:
+      typeof server.sqeTier === 'string' || typeof server.sqeTier === 'number' ? server.sqeTier : null,
+    mods: sanitizeServerMods(server.mods),
+    modpackKnownBytes: numOrNull(server.modpackKnownBytes),
+    modpackEstimatedBytes: numOrNull(server.modpackEstimatedBytes),
   };
 }
 
@@ -294,18 +351,12 @@ export function escapeHtml(value: string): string {
 }
 
 /**
- * Kanoninis `<head>` civilinis blokas: tinka ir share prerender'iui, ir
- * `/server/:id` puslapiui (SPA shell + meta). `data-ssr` žymi tag'us, kuriuos
+ * Kanoninis `<head>` civilinis blokas kanoniniams detail puslapiams
+ * (SPA shell + meta). `data-ssr` žymi tag'us, kuriuos
  * klientas po React boot'o pašalina — taip nelieka dublikatų su React Helmet.
  */
-export function renderHeadTags(
-  meta: ShareMetaPayload,
-  options: { refresh?: boolean } = {}
-): string {
+export function renderHeadTags(meta: ShareMetaPayload): string {
   const jsonLd = JSON.stringify(shareJsonLd(meta)).replace(/</g, '\\u003c');
-  const refresh = options.refresh
-    ? `  <meta data-ssr http-equiv="refresh" content="0;url=${escapeHtml(meta.url)}" />\n`
-    : '';
 
   return `  <title data-ssr>${escapeHtml(meta.title)}</title>
   <meta data-ssr name="description" content="${escapeHtml(meta.description)}" />
@@ -321,52 +372,112 @@ export function renderHeadTags(
   <meta data-ssr name="twitter:title" content="${escapeHtml(meta.title)}" />
   <meta data-ssr name="twitter:description" content="${escapeHtml(meta.description)}" />
   <meta data-ssr name="twitter:image" content="${escapeHtml(meta.image)}" />
-${refresh}  <script type="application/ld+json">${jsonLd}</script>
+  <script type="application/ld+json">${jsonLd}</script>
 `;
 }
 
 /**
- * `<noscript>` turinys kanoniniam `/server/:id` puslapiui.
+ * Matomas SSR fallback turinys kanoniniams detail puslapiams.
  *
- * KODĖL: suvienodinus kūną, JS nevykdantys crawler'iai (Bing, Yandex, AI botai)
- * mato tik `<div id="root">` — anksčiau jie gaudavo atskirą share HTML su
- * matomu `<h1>`. `<noscript>` grąžina matomą turinį NEPAKEITUS kūno kitiems.
+ * KODĖL: vienas HTML body visiems UA (žr. worker.ts). JS nevykdantys
+ * crawler'iai, pirminio HTML parseris ir Google rendered DOM turi matyti
+ * tą patį esminį turinį ir nuorodas be JS ir be `/api` užklausų. Duomenys
+ * ateina TIK iš jau įkrauto įrašo (buildShareMeta/buildServerShareMeta) —
+ * jokių papildomų skanų ar live workshop fetch'ų request path'e.
+ * React boot'as šį markup'ą pakeičia savo renderiu.
  */
-export function renderNoscriptFallback(meta: ShareMetaPayload): string {
-  return `<noscript><h1>${escapeHtml(meta.title)}</h1><p>${escapeHtml(meta.description)}</p><p><a href="${escapeHtml(meta.url)}">Open full page on reforgermods.com</a></p></noscript>`;
+function formatMegabytes(bytes: number | null | undefined): string | null {
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes) || bytes <= 0) return null;
+  return `${(bytes / 1048576).toFixed(1)} MB`;
 }
 
-export function renderShareHtml(
-  meta: ShareMetaPayload,
-  options: { mode?: 'social' | 'indexer' } = {}
-): string {
-  const mode = options.mode ?? 'social';
+function gamePrefix(meta: ShareMetaPayload): string {
+  return meta.gameLabel === 'Arma 3' ? '/arma3' : '';
+}
 
-  const related =
-    meta.kind === 'mod'
-      ? `<li><a href="${escapeHtml(SITE_ORIGIN)}/">Mod leaderboard</a></li>
-  <li><a href="${escapeHtml(SITE_ORIGIN)}/trending">Trending mods</a></li>
-  <li><a href="${escapeHtml(SITE_ORIGIN)}/servers">Server list</a></li>`
-      : `<li><a href="${escapeHtml(SITE_ORIGIN)}/servers">Server list</a></li>
-  <li><a href="${escapeHtml(SITE_ORIGIN)}/">Mod leaderboard</a></li>
-  <li><a href="${escapeHtml(SITE_ORIGIN)}/arma-server-browser">Server browser guide</a></li>`;
+function modHref(meta: ShareMetaPayload, modId: string): string {
+  return `${SITE_ORIGIN}${gamePrefix(meta)}/mod/${encodeURIComponent(modId)}`;
+}
 
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8" />
-${renderHeadTags(meta, { refresh: mode === 'social' })}</head>
-<body>
-  <main>
-    <h1>${escapeHtml(meta.title)}</h1>
-    <p>${escapeHtml(meta.description)}</p>
-    <p><a href="${escapeHtml(meta.url)}">Open full page on reforgermods.com</a></p>
-    <nav aria-label="Related">
-      <ul>
-  ${related}
-      </ul>
-    </nav>
-  </main>
-</body>
-</html>`;
+function cappedText(text: string | null | undefined, max: number): string | null {
+  if (!text) return null;
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+  return trimmed.length > max ? `${trimmed.slice(0, max)}…` : trimmed;
+}
+
+function statList(items: Array<[string, string]>): string {
+  if (!items.length) return '';
+  const lis = items
+    .map(([label, value]) => `<li>${escapeHtml(label)}: <strong>${escapeHtml(value)}</strong></li>`)
+    .join('');
+  return `<ul>${lis}</ul>`;
+}
+
+function relatedNav(meta: ShareMetaPayload): string {
+  const gp = gamePrefix(meta);
+  const guide =
+    meta.kind === 'server' && !gp
+      ? `<li><a href="${SITE_ORIGIN}/arma-server-browser">Server browser guide</a></li>`
+      : '';
+  return `<nav aria-label="Related"><ul><li><a href="${SITE_ORIGIN}${gp || '/'}">Mod leaderboard</a></li><li><a href="${SITE_ORIGIN}${gp}/servers">Server list</a></li>${guide}</ul></nav>`;
+}
+
+function renderModSsrFallback(meta: ShareMetaPayload): string {
+  const stats: Array<[string, string]> = [];
+  if (meta.rank !== null && meta.rank !== undefined && meta.rank !== '') {
+    stats.push(['Rank', `#${meta.rank}`]);
+  }
+  if (meta.players !== undefined) stats.push(['Players online', meta.players.toLocaleString('en-US')]);
+  if (meta.servers !== undefined) stats.push(['Servers', meta.servers.toLocaleString('en-US')]);
+  if (meta.playerRank != null) stats.push(['Player rank', `#${meta.playerRank}`]);
+  if (meta.serverRank != null) stats.push(['Server rank', `#${meta.serverRank}`]);
+  const size = formatMegabytes(meta.sizeBytes);
+  if (size) stats.push(['Download size', size]);
+
+  const summary = cappedText(meta.workshopSummary, 800);
+  const description = cappedText(meta.workshopDescription, 1600);
+  const showDescription =
+    description !== null && meta.workshopDescription !== meta.workshopSummary ? description : null;
+  const workshopLink =
+    meta.gameLabel === 'Arma Reforger' && meta.modId
+      ? `<p><a href="https://reforger.armaplatform.com/workshop/${encodeURIComponent(meta.modId)}">Workshop page</a></p>`
+      : '';
+
+  const coDeployed = (meta.coDeployed ?? []).slice(0, 10);
+  const coList = coDeployed.length
+    ? `<h2>Often deployed with</h2><ul>${coDeployed
+        .map(
+          (m) =>
+            `<li><a href="${escapeHtml(modHref(meta, m.id))}">${escapeHtml(m.name)}</a> <code>${escapeHtml(m.id)}</code>${m.count ? ` — ${m.count} servers` : ''}</li>`
+        )
+        .join('')}</ul>`
+    : '';
+
+  return `<main data-ssr><h1>${escapeHtml(meta.name)}</h1><p>Mod ID: <code>${escapeHtml(meta.modId ?? '')}</code></p>${statList(stats)}${meta.author ? `<p>Author: ${escapeHtml(meta.author)}</p>` : ''}${summary ? `<p>${escapeHtml(summary)}</p>` : ''}${showDescription ? `<p>${escapeHtml(showDescription)}</p>` : ''}${workshopLink}${coList}${relatedNav(meta)}</main>`;
+}
+
+function renderServerSsrFallback(meta: ShareMetaPayload): string {
+  const stats: Array<[string, string]> = [];
+  if (meta.scenarioName) stats.push(['Scenario', meta.scenarioName]);
+  if (meta.sqeTier !== null && meta.sqeTier !== undefined) stats.push(['SQE tier', String(meta.sqeTier)]);
+  const packSize =
+    formatMegabytes(meta.modpackKnownBytes) ?? formatMegabytes(meta.modpackEstimatedBytes);
+  if (packSize) stats.push(['Modpack size', packSize]);
+
+  const mods = (meta.mods ?? []).slice(0, 200);
+  const modsSection = mods.length
+    ? `<h2>Mods (${mods.length})</h2><ul>${mods
+        .map(
+          (m) =>
+            `<li><a href="${escapeHtml(modHref(meta, m.id))}">${escapeHtml(m.name)}</a> <code>${escapeHtml(m.id)}</code></li>`
+        )
+        .join('')}</ul>`
+    : '';
+
+  return `<main data-ssr><h1>${escapeHtml(meta.name)}</h1><p>${escapeHtml(meta.description)}</p>${statList(stats)}${modsSection}${relatedNav(meta)}</main>`;
+}
+
+export function renderSsrFallback(meta: ShareMetaPayload): string {
+  return meta.kind === 'mod' ? renderModSsrFallback(meta) : renderServerSsrFallback(meta);
 }

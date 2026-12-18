@@ -11,7 +11,7 @@ import { clearModuleCache } from '../web/functions/lib/module-cache';
  * Anksčiau crawler'is gaudavo 2,4 KB share HTML, o žmogus — 18 KB SPA su
  * embedded duomenimis, abu su `public` politika TAME PAČIAME URL. Workers
  * Caching neatskiria variantų be `Vary`, todėl vienas galėjo būti patiektas
- * kitam. Dabar kūnas vienas, o socialinių tinklų botai kešuojami atskirai.
+ * kitam. Dabar kūnas vienas visiems UA, įskaitant socialinius botus.
  */
 
 const SHELL = `<!doctype html><html><head>
@@ -27,7 +27,9 @@ const SERVER = {
   players: 10,
   maxPlayers: 64,
   sqeRank: 3,
-  mods: [],
+  scenarioName: 'Everon',
+  sqeTier: 'S',
+  mods: [{ id: '6AD410684743A05C', name: 'UAR-15' }],
 };
 
 const index = buildServerIndex([[SERVER]]);
@@ -110,8 +112,11 @@ describe('/server/:id — kanoninis kūnas', () => {
       assert.ok(body.includes('<title data-ssr>Test &quot;Server&quot; &lt;1> | Arma Reforger Server</title>'));
       assert.ok(body.includes('application/ld+json'), 'JSON-LD');
       assert.ok(body.includes('rel="canonical" href="https://reforgermods.com/server/srv-1"'));
-      // JS nevykdantys crawler'iai turi matyti tekstą — ne tik tuščią <div id="root">
-      assert.ok(body.includes('<noscript><h1>Test &quot;Server&quot; &lt;1> | Arma Reforger Server</h1>'));
+      // Matomas turinys `#root` viduje — ne tik tuščias <div id="root">, ne noscript
+      assert.ok(body.includes('<main data-ssr><h1>Test &quot;Server&quot; &lt;1>'));
+      assert.ok(body.includes('href="https://reforgermods.com/mod/6AD410684743A05C"'));
+      assert.ok(body.includes('<code>6AD410684743A05C</code>'));
+      assert.equal(body.includes('<noscript>'), false);
       // Globalus statinio shell meta pakeistas, ne pridėtas
       assert.equal(body.includes('content="global"'), false);
       assert.equal(body.match(/<title/g)?.length, 1, 'tik vienas <title>');
@@ -124,12 +129,16 @@ describe('/server/:id — kanoninis kūnas', () => {
     assert.ok(body.includes('id="embedded-server"'));
   });
 
-  it('Discordbot gauna share HTML, bet jis NĖRA bendrai kešuojamas (private)', async () => {
+  it('Discordbot gauna tą patį kanoninį kūną (be share refresh, bendrai kešuojamas)', async () => {
+    const human = await get('/server/srv-1', UA.chrome);
     const { response, body } = await get('/server/srv-1', UA.discord);
-    assert.equal(response.headers.get('Cache-Control'), 'private, max-age=0');
-    assert.ok(body.includes('http-equiv="refresh"'));
-    assert.ok(body.includes('<h1>'));
-    assert.equal(body.includes('id="embedded-server"'), false);
+    assert.equal(body, human.body);
+    assert.equal(
+      response.headers.get('Cache-Control'),
+      'public, max-age=300, stale-while-revalidate=3600'
+    );
+    assert.equal(body.includes('http-equiv="refresh"'), false);
+    assert.ok(body.includes('id="embedded-server"'));
   });
 
   it('nerastas serveris: SPA shell su ta pačia 300 s politika', async () => {

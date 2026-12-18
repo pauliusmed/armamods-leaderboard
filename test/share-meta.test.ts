@@ -1,13 +1,11 @@
 import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  isSocialCrawler,
-  isIndexerCrawler,
-  isShareCrawler,
   parseShareRoute,
   pageUrl,
   modPreviewImageUrl,
-  renderShareHtml,
+  renderSsrFallback,
+  buildServerShareMeta,
   buildShareMeta,
 } from '../web/functions/lib/share-meta.ts';
 import { buildServerIndex } from '../web/functions/lib/server-lookup.ts';
@@ -27,23 +25,6 @@ describe('parseShareRoute', () => {
   });
 });
 
-describe('isSocialCrawler / isIndexerCrawler / isShareCrawler', () => {
-  it('detects Discord bot as social', () => {
-    assert.equal(isSocialCrawler('Mozilla/5.0 Discordbot/2.0'), true);
-  });
-
-  it('detects Googlebot as indexer and share crawler', () => {
-    assert.equal(isIndexerCrawler('Mozilla/5.0 (compatible; Googlebot/2.1)'), true);
-    assert.equal(isShareCrawler('Mozilla/5.0 (compatible; Googlebot/2.1)'), true);
-  });
-
-  it('ignores normal browsers', () => {
-    assert.equal(isSocialCrawler('Mozilla/5.0 Chrome/120.0'), false);
-    assert.equal(isIndexerCrawler('Mozilla/5.0 Chrome/120.0'), false);
-    assert.equal(isShareCrawler('Mozilla/5.0 Chrome/120.0'), false);
-  });
-});
-
 describe('share URLs', () => {
   it('builds canonical mod page URL', () => {
     assert.equal(
@@ -57,29 +38,122 @@ describe('share URLs', () => {
   });
 });
 
-describe('renderShareHtml', () => {
-  const meta = {
-    title: 'Test Mod | Arma Reforger Mod Stats',
-    description: 'Rank #1 · 10 players',
-    url: 'https://reforgermods.com/mod/ABC',
-    image: 'https://reforgermods.com/og-image.png',
-    kind: 'mod' as const,
-    name: 'Test Mod',
-    gameLabel: 'Arma Reforger',
-    modId: 'ABC',
-  };
+describe('renderSsrFallback — matomas kūnas be JS', () => {
+  it('modas: ID, autorius, dydis, summary ir co-deploy nuorodos matomame tekste', () => {
+    const html = renderSsrFallback({
+      title: 'Test Mod | Arma Reforger Mod Stats',
+      description: 'Rank #1 · 10 players · 3 servers on BattleMetrics',
+      url: 'https://reforgermods.com/mod/ABC',
+      image: 'https://reforgermods.com/og-image.png',
+      kind: 'mod',
+      name: 'Test Mod',
+      gameLabel: 'Arma Reforger',
+      modId: 'ABCDEF0123456789',
+      author: 'someauthor',
+      sizeBytes: 104857600,
+      players: 10,
+      servers: 3,
+      rank: 1,
+      workshopSummary: 'A test rifle.',
+      workshopDescription: 'A test rifle.',
+      coDeployed: [{ id: '1111111111111111', name: 'Buddy Mod', count: 3 }],
+    });
 
-  it('includes meta refresh for social mode', () => {
-    const html = renderShareHtml(meta, { mode: 'social' });
-    assert.match(html, /http-equiv="refresh"/);
-    assert.match(html, /application\/ld\+json/);
+    assert.match(html, /<main data-ssr><h1>Test Mod<\/h1>/);
+    assert.match(html, /<code>ABCDEF0123456789<\/code>/);
+    assert.match(html, /Author: someauthor/);
+    assert.match(html, /100\.0 MB/);
+    assert.match(html, /A test rifle\./);
+    assert.match(html, /href="https:\/\/reforgermods\.com\/mod\/1111111111111111">Buddy Mod<\/a>/);
+    assert.match(html, /href="https:\/\/reforger\.armaplatform\.com\/workshop\/ABCDEF0123456789"/);
+    assert.equal(html.includes('<noscript>'), false);
+    assert.equal(html.includes('http-equiv="refresh"'), false);
   });
 
-  it('omits refresh for indexer mode and keeps body content', () => {
-    const html = renderShareHtml(meta, { mode: 'indexer' });
-    assert.equal(html.includes('http-equiv="refresh"'), false);
-    assert.match(html, /<h1>/);
-    assert.match(html, /Mod leaderboard/);
+  it('serveris: scenarijus, tier ir modų sąrašas su ID filtruojant blogus įrašus', () => {
+    const meta = buildServerShareMeta(
+      {
+        id: 'srv-1',
+        name: 'Srv <One>',
+        players: 5,
+        maxPlayers: 32,
+        sqeRank: 7,
+        scenarioName: 'Everon',
+        sqeTier: 'A',
+        modpackKnownBytes: 52428800,
+        mods: [
+          { id: 'ABCDEF0123456789', name: 'Cool Mod' },
+          { name: 'NoId Mod' },
+          { id: '2222222222222222' },
+        ],
+      },
+      { game: 'reforger', kind: 'server', id: 'srv-1' }
+    );
+    const html = renderSsrFallback(meta);
+
+    assert.match(html, /<h1>Srv &lt;One><\/h1>/);
+    assert.match(html, /Scenario: <strong>Everon<\/strong>/);
+    assert.match(html, /SQE tier: <strong>A<\/strong>/);
+    assert.match(html, /Mods \(1\)/);
+    assert.match(html, /href="https:\/\/reforgermods\.com\/mod\/ABCDEF0123456789">Cool Mod<\/a>/);
+    assert.equal(html.includes('NoId Mod'), false);
+  });
+});
+
+describe('buildShareMeta — mod laukai iš įrašo + cached workshop copy', () => {
+  function makeKv(entries: Record<string, string>) {
+    return {
+      get: async (key: string, type?: string) => {
+        const value = entries[key];
+        if (value === undefined) return null;
+        return type === 'json' ? JSON.parse(value) : value;
+      },
+    } as unknown as KVNamespace;
+  }
+
+  const MODREC = {
+    id: '6AD410684743A05C',
+    name: 'UAR-15',
+    overallRank: 949,
+    totalPlayers: 197,
+    serverCount: 27,
+    sizeBytes: 104857600,
+    playerRank: 620,
+    serverRank: 2129,
+    coDeployed: [{ id: '5D0551624969C92E', name: 'Zeliks Character', count: 27 }],
+  };
+
+  it('papildo meta cached workshop copy ir autoriumi', async () => {
+    const kv = makeKv({
+      'cache:mods:meta': JSON.stringify({ chunks: 1 }),
+      'cache:mods:0': JSON.stringify([MODREC]),
+      'cache:mod-copy:reforger:6AD410684743A05C': JSON.stringify({
+        summary: 'Ukrainian rifle.',
+        description: 'Long description.',
+      }),
+      'cache:mod-author:reforger:6AD410684743A05C': 'someauthor',
+    });
+
+    const meta = await buildShareMeta(kv, { game: 'reforger', kind: 'mod', id: '6AD410684743A05C' });
+    assert.equal(meta?.name, 'UAR-15');
+    assert.equal(meta?.author, 'someauthor');
+    assert.equal(meta?.sizeBytes, 104857600);
+    assert.equal(meta?.playerRank, 620);
+    assert.equal(meta?.serverRank, 2129);
+    assert.equal(meta?.workshopSummary, 'Ukrainian rifle.');
+    assert.deepEqual(meta?.coDeployed, [{ id: '5D0551624969C92E', name: 'Zeliks Character', count: 27 }]);
+  });
+
+  it('cache miss atveju workshop laukai lieka null (be live scrape)', async () => {
+    const kv = makeKv({
+      'cache:mods:meta': JSON.stringify({ chunks: 1 }),
+      'cache:mods:0': JSON.stringify([MODREC]),
+    });
+
+    const meta = await buildShareMeta(kv, { game: 'reforger', kind: 'mod', id: '6AD410684743A05C' });
+    assert.equal(meta?.workshopSummary, null);
+    assert.equal(meta?.workshopDescription, null);
+    assert.equal(meta?.author, null);
   });
 });
 

@@ -4,7 +4,7 @@ import {
   escapeJsonForScript,
   injectEmbeddedData,
   injectHeadTag,
-  injectNoscriptFallback,
+  injectSsrFallback,
   buildEmbeddedServerScript,
   replaceStaticHeadSeo,
   EMBEDDED_SERVER_ELEMENT_ID,
@@ -64,16 +64,16 @@ describe('buildEmbeddedServerScript', () => {
   });
 });
 
-describe('injectNoscriptFallback', () => {
-  it('įterpia turinį prieš SPA šaknį', () => {
+describe('injectSsrFallback', () => {
+  it('įterpia turinį į SPA šaknies vidų', () => {
     const html = '<html><body><div id="root"></div></body></html>';
-    const out = injectNoscriptFallback(html, '<noscript><h1>Server</h1></noscript>');
-    assert.ok(out.includes('<noscript><h1>Server</h1></noscript><div id="root">'));
+    const out = injectSsrFallback(html, '<main data-ssr><h1>Server</h1></main>');
+    assert.ok(out.includes('<div id="root"><main data-ssr><h1>Server</h1></main>'));
   });
 
   it('append\'ina, jei šaknies žymeklio nėra', () => {
-    const out = injectNoscriptFallback('<div></div>', '<noscript>x</noscript>');
-    assert.ok(out.startsWith('<noscript>x</noscript>'));
+    const out = injectSsrFallback('<div></div>', '<main data-ssr>x</main>');
+    assert.ok(out.startsWith('<main data-ssr>x</main>'));
   });
 });
 

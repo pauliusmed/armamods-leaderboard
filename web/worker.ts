@@ -1,7 +1,7 @@
 /**
  * @file worker.ts
  * @description Unified Cloudflare Worker for Arma Mods Leaderboard.
- * Serves static assets (Vite SPA) + Hono API + sitemap + share prerender.
+ * Serves static assets (Vite SPA) + Hono API + sitemap + canonical detail-page SSR.
  * Migrated from Pages Functions (functions/api/[[path]].ts + _middleware.ts).
  */
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -24,13 +24,10 @@ import {
   buildServerShareMeta,
   buildShareMeta,
   defaultOgImage,
-  isIndexerCrawler,
-  isSocialCrawler,
   lookupModsByIds,
   parseShareRoute,
   renderHeadTags,
-  renderNoscriptFallback,
-  renderShareHtml,
+  renderSsrFallback,
   type ShareGame,
 } from './functions/lib/share-meta';
 import {
@@ -56,7 +53,7 @@ import {
 import { applyModFieldsToRows, loadModFieldsBundle } from './functions/lib/mod-fields-bundle';
 import { findServerById, ServerLookup } from './functions/lib/server-lookup';
 import { findMatchingBrace } from './functions/lib/json-scan';
-import { buildEmbeddedServerScript, injectEmbeddedData, injectHeadTag, injectNoscriptFallback, replaceStaticHeadSeo } from './functions/lib/embedded-data';
+import { buildEmbeddedServerScript, injectEmbeddedData, injectHeadTag, injectSsrFallback, replaceStaticHeadSeo } from './functions/lib/embedded-data';
 import { findReverseDependentsOnServer } from './functions/lib/reverse-deps';
 import { analyzeStoragePlan } from './functions/lib/storage-calc';
 import { buildServerStoragePack } from './functions/lib/storage-service';
@@ -2473,12 +2470,12 @@ const RATE_LIMITED_PREFIXES = ['/api/', '/mod/', '/server/', '/arma3/'];
 const RATE_LIMIT_RETRY_AFTER = '10';
 
 /**
- * `/server/:id` HTML politika: ta pati teigiamam (embedded duomenys) ir
+ * Detail puslapių (`/mod/:id`, `/server/:id`) HTML politika: ta pati teigiamam (embedded duomenys) ir
  * neigiamam (SPA shell) atsakymui. Skirtingos politikos reikštų, kad
  * neigiamas atsakymas krenta į ASSETS `max-age=0, must-revalidate` ir
  * Worker'is būna kviečiamas kiekvieną bot'o pasikartojimą.
  */
-const SERVER_PAGE_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600';
+const DETAIL_PAGE_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600';
 
 function rateLimit429(): Response {
   return new Response('Too Many Requests', {
@@ -2541,7 +2538,7 @@ export default {
       return response;
     }
 
-    // Share prerender — same logic as Pages _middleware.ts
+    // Detail puslapių canonical keliai žemiau: vienas body visiems UA
     // Skip static asset extensions and API
     const pathname = url.pathname;
     if (
@@ -2570,38 +2567,6 @@ export default {
         }
       }
 
-      const userAgent = request.headers.get('user-agent') || '';
-      // Vienas URL — vienas kešuojamas kūnas. `Workers Caching` neatskiria
-      // variantų be `Vary`, todėl crawler'iui skirtas HTML negali dalintis
-      // kešo įrašu su SPA. Serverių puslapiai meta gauna kanoniniame HTML'e,
-      // tad indeksuotojams share variantas nebereikalingas; modų puslapiuose
-      // serverinės meta nėra, todėl ten share HTML lieka (ir kešuojamas atskirai).
-      const indexer = isIndexerCrawler(userAgent);
-      const social = isSocialCrawler(userAgent);
-      const wantsShareHtml = route !== null && (indexer ? route.kind === 'mod' : social);
-      if (wantsShareHtml && route) {
-        const mode = indexer ? 'indexer' : 'social';
-        // Atskiras Cache API raktas: botų HTML niekada neužima bendro URL įrašo.
-        // `private` — išorinis Workers Caching šio kūno nesaugo (BYPASS).
-        const shareUrl = new URL(request.url);
-        shareUrl.searchParams.set('__share', mode);
-        const shareKey = new Request(shareUrl.toString(), { method: 'GET' });
-        const shareCache = responseCache(caches.default as Cache);
-        const cachedShare = await shareCache.match(shareKey);
-        if (cachedShare) return cachedShare;
-
-        const meta = await buildShareMeta(env.TRENDING_KV as KVNamespace, route);
-        if (meta) {
-          const response = new Response(renderShareHtml(meta, { mode }), {
-            headers: {
-              'Content-Type': 'text/html; charset=utf-8',
-              'Cache-Control': 'private, max-age=0',
-            },
-          });
-          ctx.waitUntil(shareCache.put(shareKey, response.clone()));
-          return response;
-        }
-      }
     }
 
     // /server/:id — kanoninis puslapis VISIEMS (žmonėms ir indeksuotojams):
@@ -2630,16 +2595,16 @@ export default {
           id: embeddedServerId,
         });
         const html = replaceStaticHeadSeo(await htmlRes.text());
-        // `<noscript>` — matomas turinys JS nevykdantiems crawler'iams (Bing/Yandex/AI),
-        // kūnas visiems išlieka tas pats.
+        // Matomas SSR fallback `#root` viduje — turinys ir nuorodos matomi
+        // be JS, kūnas visiems išlieka tas pats.
         const withHead = injectHeadTag(html, renderHeadTags(meta));
-        const withFallback = injectNoscriptFallback(withHead, renderNoscriptFallback(meta));
+        const withFallback = injectSsrFallback(withHead, renderSsrFallback(meta));
         const body = injectEmbeddedData(withFallback, buildEmbeddedServerScript(server));
         const response = new Response(body, {
           headers: {
             'Content-Type': 'text/html; charset=utf-8',
             // Tas pats freshness kaip /api/servers/:id — duomenys keičiasi kas ~2h collectorio run metu
-            'Cache-Control': SERVER_PAGE_CACHE_CONTROL,
+            'Cache-Control': DETAIL_PAGE_CACHE_CONTROL,
           },
         });
         ctx.waitUntil(cache.put(request, response.clone()));
@@ -2656,27 +2621,51 @@ export default {
         statusText: htmlRes.statusText,
         headers: new Headers(htmlRes.headers),
       });
-      shell.headers.set('Cache-Control', SERVER_PAGE_CACHE_CONTROL);
+      shell.headers.set('Cache-Control', DETAIL_PAGE_CACHE_CONTROL);
       ctx.waitUntil(cache.put(request, shell.clone()));
       return shell;
     }
 
-    // /mod/:id — preconnect į Bohemia CDN prieš bet kokį JS: galerijos herojus yra LCP,
-    // bet jo URL sužinomas tik iš API. PSI Est savings ~80 ms + greitesnis pirmas screenshot.
+    // /mod/:id — kanoninis puslapis VISIEMS (žmonėms ir indeksuotojams), kaip
+    // /server/:id: SPA shell + `<head>` meta/JSON-LD + matomas SSR fallback
+    // `#root` viduje + preconnect į Bohemia CDN (galerijos herojus yra LCP).
+    // Duomenys — tik iš mod įrašo ir KV-cached workshop copy (buildShareMeta);
+    // serverių po modu skenas ir history lieka tik `/api/mods/:id` kelyje.
     const modPageMatch = /^\/(arma3\/)?mod\/([^/]+)\/?$/.exec(pathname);
     if (modPageMatch) {
       const cache = responseCache(caches.default as Cache);
       const cached = await cache.match(request);
       if (cached) return cached;
-      const htmlRes = await env.ASSETS.fetch(request);
+      const modGame = (modPageMatch[1] ? 'arma3' : 'reforger') as ShareGame;
+      const modId = decodeURIComponent(modPageMatch[2]);
+      const [meta, htmlRes] = await Promise.all([
+        buildShareMeta(env.TRENDING_KV as KVNamespace, {
+          game: modGame,
+          kind: 'mod',
+          id: modId,
+        }),
+        env.ASSETS.fetch(request),
+      ]);
+      if (!meta) {
+        const shell = new Response(htmlRes.body, {
+          status: htmlRes.status,
+          statusText: htmlRes.statusText,
+          headers: new Headers(htmlRes.headers),
+        });
+        shell.headers.set('Cache-Control', DETAIL_PAGE_CACHE_CONTROL);
+        ctx.waitUntil(cache.put(request, shell.clone()));
+        return shell;
+      }
+      const withHead = injectHeadTag(replaceStaticHeadSeo(await htmlRes.text()), renderHeadTags(meta));
+      const withFallback = injectSsrFallback(withHead, renderSsrFallback(meta));
       const body = injectHeadTag(
-        await htmlRes.text(),
+        withFallback,
         '<link rel="preconnect" href="https://ar-gcp-cdn.bistudio.com"><link rel="dns-prefetch" href="https://ar-gcp-cdn.bistudio.com">'
       );
       const response = new Response(body, {
         headers: {
           'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'public, max-age=3600',
+          'Cache-Control': DETAIL_PAGE_CACHE_CONTROL,
         },
       });
       ctx.waitUntil(cache.put(request, response.clone()));
