@@ -45,7 +45,7 @@ React 19 + Vite + Tailwind 4 + Recharts  (web/src)
 
 The repository ships **one unified entrypoint** (migrated from Pages Functions 2026-08-24):
 
-- `web/worker.ts` — the **real edge Worker** (API + sitemap + share prerender + ASSETS fallback). Exports `default { fetch }` with `run_worker_first` for `/api/*`, `/sitemap/*`, `/mod/*`, `/server/*`.
+- `web/worker.ts` — the **real edge Worker** (API + sitemap + canonical detail/list SSR + ASSETS fallback). Exports `default { fetch }` with `run_worker_first` for `/api/*`, `/sitemap/*`, `/mod/*`, `/server/*`, `/`, `/servers`.
 - `src/index.ts` — **deprecated** Express proxy (42 lines), kept for `npm run dev` compat. Production uses `npx wrangler dev --cwd web` instead.
 
 ---
@@ -196,7 +196,7 @@ Recharts.
 
 **Social / OG**: `/api/og/preview/mod/:id` still 302-redirects crawlers to the cached CDN URL.
 
-SEO/OG metadata uses `react-helmet-async` (canonical + JSON-LD). Search crawlers get prerendered HTML for mod/server detail via `_middleware.ts` — see [docs/SEO.md](docs/SEO.md).
+SEO/OG metadata uses `react-helmet-async` (canonical + JSON-LD). Detail and default list pages serve canonical SSR HTML (same body for crawlers and browsers) from `web/worker.ts` — see [docs/SEO.md](docs/SEO.md).
 
 ---
 

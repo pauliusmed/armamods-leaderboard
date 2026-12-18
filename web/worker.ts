@@ -31,6 +31,23 @@ import {
   type ShareGame,
 } from './functions/lib/share-meta';
 import {
+  buildListHeadTags,
+  buildModListPayload,
+  buildServerListPayload,
+  LIST_PAGE_SIZE,
+  parseListPage,
+  parseListRoute,
+  renderListSsrFallback,
+  type ListRoute,
+  type ListSsrPayload,
+} from './functions/lib/list-ssr';
+import {
+  precomputedModsCacheKey,
+  precomputedServersCacheKey,
+  type PrecomputedModsPayload,
+  type PrecomputedServersPayload,
+} from './functions/lib/precomputed-pages';
+import {
   authorCacheKey,
   ogImageCacheKey,
   statusCacheKey,
@@ -266,6 +283,54 @@ async function getChunkedData(kv: KVNamespace, baseKey: string, maxChunks?: numb
 }
 
 
+
+/**
+ * Default list SSR payload: reforger — 1 precomputed KV read (collector
+ * jau pritaikė alias filtrą, rikiavimą ir SQE); arma3 — chunk0 fallback,
+ * replikuojantis `/api` default kelią (meta+chunk0, sort, slice).
+ * Tuščias puslapis/miss → null → SPA shell (dokumentuotas fallback).
+ */
+async function loadListSsrPayload(kv: KVNamespace, route: ListRoute): Promise<ListSsrPayload | null> {
+  const offset = (route.page - 1) * LIST_PAGE_SIZE;
+  if (route.kind === 'mods') {
+    if (route.game === 'reforger') {
+      const raw = (await kv.get(
+        precomputedModsCacheKey(route.game),
+        'json'
+      )) as PrecomputedModsPayload | null;
+      if (!raw || !Array.isArray(raw.mods)) return null;
+      return buildModListPayload(route, raw.mods.slice(offset, offset + LIST_PAGE_SIZE), raw.mods.length);
+    }
+    const keys = getKVKeys(route.game);
+    const all = await getChunkedData(kv, keys.MODS, 1);
+    const sorted = [...all].sort(
+      (a, b) => (Number(a?.overallRank) || 9999) - (Number(b?.overallRank) || 9999)
+    );
+    return buildModListPayload(route, sorted.slice(offset, offset + LIST_PAGE_SIZE), sorted.length);
+  }
+  if (route.game === 'reforger') {
+    const raw = (await kv.get(
+      precomputedServersCacheKey(route.game),
+      'json'
+    )) as PrecomputedServersPayload | null;
+    if (!raw || !Array.isArray(raw.servers)) return null;
+    return buildServerListPayload(
+      route,
+      raw.servers.slice(offset, offset + LIST_PAGE_SIZE),
+      raw.servers.length
+    );
+  }
+  const keys = getKVKeys(route.game);
+  const all = await getChunkedData(kv, keys.SERVERS, 1);
+  const enriched = enrichServersWithSqe(all, await loadSqeIndex(kv, route.game).catch(() => null));
+  const sorted = [...enriched].sort((a, b) => {
+    const rankA = a.sqeRank ?? Number.MAX_SAFE_INTEGER;
+    const rankB = b.sqeRank ?? Number.MAX_SAFE_INTEGER;
+    if (rankA !== rankB) return rankA - rankB;
+    return (b.players || 0) - (a.players || 0);
+  });
+  return buildServerListPayload(route, sorted.slice(offset, offset + LIST_PAGE_SIZE), sorted.length);
+}
 
 // ---------------------------------------------------------
 // API ENDPOINTS
@@ -2670,6 +2735,38 @@ export default {
       });
       ctx.waitUntil(cache.put(request, response.clone()));
       return response;
+    }
+
+    // Default list puslapiai — kanoninis SSR visiems UA (kaip detail):
+    // SPA shell + head meta/JSON-LD + matomas fallback `#root` viduje.
+    // Tik default view (`?page=N` arba be query); search/filter/sort ir
+    // tuščias/miss puslapis krenta į SPA shell.
+    const listRoute = parseListRoute(pathname);
+    if (listRoute) {
+      const page = parseListPage(url.searchParams);
+      if (page !== null) {
+        const cache = responseCache(caches.default as Cache);
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const [payload, htmlRes] = await Promise.all([
+          loadListSsrPayload(env.TRENDING_KV as KVNamespace, { ...listRoute, page }),
+          env.ASSETS.fetch(request),
+        ]);
+        if (!payload) return htmlRes;
+        const withHead = injectHeadTag(
+          replaceStaticHeadSeo(await htmlRes.text()),
+          buildListHeadTags(payload)
+        );
+        const body = injectSsrFallback(withHead, renderListSsrFallback(payload));
+        const response = new Response(body, {
+          headers: {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': DETAIL_PAGE_CACHE_CONTROL,
+          },
+        });
+        ctx.waitUntil(cache.put(request, response.clone()));
+        return response;
+      }
     }
 
     // Fallback to static assets (SPA). With not_found_handling = single-page-application,

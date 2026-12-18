@@ -9,6 +9,22 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+### Added
+
+- **Default list pages now serve canonical SSR HTML (SEO).**
+  `/`, `/servers`, `/arma3` and `/arma3/servers` previously bypassed the
+  Worker entirely (`run_worker_first`) and served an empty SPA shell —
+  zero crawlable links in raw HTML. They now go through the Worker: one
+  body for every user agent (head meta + ItemList JSON-LD + visible
+  fallback with the first page of mod/server links and prev/next
+  pagination), built from the collector-precomputed page (reforger,
+  1 KV read) or the chunk0 fallback path (arma3), with the detail-page
+  cache policy. Only the default view is SSR'd (`?page=N` or no query);
+  search/filter/sort variants and precomputed misses fall back to the
+  SPA shell. New `test/list-page-cache.test.ts`. Heavy CI: required
+  because SEO generation, worker routing and wrangler
+  `run_worker_first` changed.
+
 ### Fixed
 
 - **Mod pages now serve the same content-rich HTML to everyone (SEO).**
