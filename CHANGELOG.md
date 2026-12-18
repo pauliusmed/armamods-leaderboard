@@ -27,6 +27,13 @@ Release history before 1.23.58 is preserved in git:
 
 ### Fixed
 
+- **Homepage (`/`) now actually reaches the Worker for SSR.**
+  The list-SSR `run_worker_first` entry `"/"` did not match root
+  requests (the index asset is served directly), so `/` kept shipping
+  the empty SPA shell in production while `/servers` and `/arma3` SSR
+  worked. Replaced with the documented SPA pattern `"/*"` plus
+  `"!/assets/*"` in both wrangler configs, and extended the config
+  regression test to pin both patterns.
 - **Mod pages now serve the same content-rich HTML to everyone (SEO).**
   `/mod/:id` previously gave search indexers a ~2.3 KB thin stub (title +
   one stats line, no mod ID in visible text, no links) and browsers an
