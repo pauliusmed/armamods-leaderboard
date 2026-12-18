@@ -121,16 +121,16 @@ describe('parseListRoute / parseListPage', () => {
     assert.equal(parseListRoute('/trending'), null);
   });
 
-  it('run_worker_first yra oficialus SPA patternas abiejuose wrangler failuose', () => {
-    // Bare "/" root requesto nematch'ina (servinamas index assetas), o
-    // globas /arma3/* nematch'ina bare /arma3 — abu route'ai Workerio
-    // nematė. Teisinga forma — "/*" su "!/assets/*" išimtimi; specifiniai
-    // patternai šalia "/*" yra redundant (wrangler dry-run juos atmeta).
+  it('run_worker_first yra boolean true abiejuose wrangler failuose', () => {
+    // Patternų forma prod'e root'o nematch'ina: bare "/" nematch'ina
+    // root asset requesto, o "/*" edge glob'e reikalauja segmento
+    // po slash'o (lokalus miniflare match'ina tuščią segmentą — todėl
+    // worker.fetch testai šios skylės nematė). Tik boolean true
+    // besąlygiškai kviečia Workerį ir root'ui.
     for (const file of ['wrangler.toml', 'web/wrangler.toml']) {
       const cfg = readFileSync(file, 'utf8');
       const line = cfg.split('\n').find((l) => l.includes('run_worker_first')) ?? '';
-      const entries = [...line.matchAll(/"([^"]+)"/g)].map((m) => m[1]).sort();
-      assert.deepEqual(entries, ['!/assets/*', '/*'], `${file}: neteisingas run_worker_first patternų rinkinys`);
+      assert.ok(line.includes('run_worker_first = true'), `${file}: tikimasi boolean run_worker_first`);
     }
   });
 

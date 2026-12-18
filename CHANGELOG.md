@@ -27,6 +27,13 @@ Release history before 1.23.58 is preserved in git:
 
 ### Fixed
 
+- **Root SSR routing fixed for real: unconditional worker-first.**
+  The follow-up `/*` glob still did not invoke the Worker for `/` in
+  production (the edge glob requires a path segment; local miniflare
+  matched the empty segment, so unit tests passed while prod served
+  the index asset — verified live after deploy, cache purge included).
+  `run_worker_first` is now boolean `true` in both wrangler configs;
+  the config test pins the boolean form.
 - **Homepage (`/`) now actually reaches the Worker for SSR.**
   The list-SSR `run_worker_first` entry `"/"` did not match root
   requests (the index asset is served directly), so `/` kept shipping
