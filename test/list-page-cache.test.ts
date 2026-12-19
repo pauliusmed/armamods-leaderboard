@@ -63,6 +63,7 @@ const KV_ENTRIES: Record<string, string> = {
 
 beforeEach(() => {
   clearModuleCache();
+  purgeCalls.length = 0;
   (globalThis as { caches?: unknown }).caches = {
     default: { match: async () => undefined, put: async () => undefined },
     open: async () => ({ match: async () => undefined, put: async () => undefined }),

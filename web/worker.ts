@@ -2588,9 +2588,12 @@ export default {
       try {
         const flag = await env.TRENDING_KV.get('cache:root-purge:v1', 'text');
         if (!flag) {
-          await ctx.cache.purge({ pathPrefixes: ['/'] });
+          const result = await ctx.cache.purge({ pathPrefixes: ['/'] });
+          if (!result.success) {
+            throw new Error(`root cache purge failed: ${JSON.stringify(result.errors ?? [])}`);
+          }
           await env.TRENDING_KV.put('cache:root-purge:v1', String(Date.now()));
-          console.warn('[CACHE] purged stale Workers Cache entries (one-time root fix)');
+          console.log('[CACHE] purged stale Workers Cache entries (one-time root fix)');
         }
       } catch (err) {
         rootCachePurgeChecked = false;
