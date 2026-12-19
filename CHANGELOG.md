@@ -27,6 +27,14 @@ Release history before 1.23.58 is preserved in git:
 
 ### Fixed
 
+- **Root SSR gets its one-time Workers Cache purge.**
+  The routing fixes above still could not take effect for `/`: the
+  pre-SSR index-asset response lives in Workers Caching, which is
+  consulted before the Worker runs and is unaffected by zone cache
+  purges (verified live from two colos after deploy + purge). The
+  Worker now purges its own cache once — triggered by any invocation,
+  gated by a KV flag — so the next root request renders SSR and
+  refills the entry.
 - **Root SSR routing fixed for real: unconditional worker-first.**
   The follow-up `/*` glob still did not invoke the Worker for `/` in
   production (the edge glob requires a path segment; local miniflare

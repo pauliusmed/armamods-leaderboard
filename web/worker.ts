@@ -2542,6 +2542,9 @@ const RATE_LIMIT_RETRY_AFTER = '10';
  */
 const DETAIL_PAGE_CACHE_CONTROL = 'public, max-age=300, stale-while-revalidate=3600';
 
+/** Vienkartinio root Workers Cache purge'o būsena izoliate (žr. fetch). */
+let rootCachePurgeChecked = false;
+
 function rateLimit429(): Response {
   return new Response('Too Many Requests', {
     status: 429,
@@ -2573,6 +2576,27 @@ export default {
 
     const limited = await enforceRateLimit(request, env, url.pathname);
     if (limited) return limited;
+
+    // Vienkartinis Workers Caching purge'as root'ui: prieš SSR, `/` buvo
+    // servinamas tiesiai kaip assetas ir tas įrašas Workers Cache'e
+    // tebeservinamas aplenkiant Workerį — todėl SSR list branch'as
+    // root'ui niekada nesuveikia (zone purge šio cache'o neliečia).
+    // Triggeris — bet kuris invocation'as (root pats gali niekada
+    // nepasiekti kodo); KV flag'is užtikrina vieną purge'ą globaliai.
+    if (!rootCachePurgeChecked && ctx.cache) {
+      rootCachePurgeChecked = true;
+      try {
+        const flag = await env.TRENDING_KV.get('cache:root-purge:v1', 'text');
+        if (!flag) {
+          await ctx.cache.purge({ pathPrefixes: ['/'] });
+          await env.TRENDING_KV.put('cache:root-purge:v1', String(Date.now()));
+          console.warn('[CACHE] purged stale Workers Cache entries (one-time root fix)');
+        }
+      } catch (err) {
+        rootCachePurgeChecked = false;
+        console.warn('[CACHE] root purge check failed', err);
+      }
+    }
 
     // API — delegate to Hono (includes /api/sitemap* if needed, but root sitemap handled below)
     if (url.pathname.startsWith('/api/')) {

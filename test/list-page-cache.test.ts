@@ -77,6 +77,9 @@ function makeEnv(entries: Record<string, string> = KV_ENTRIES) {
         if (value === undefined) return null;
         return type === 'json' ? JSON.parse(value) : value;
       },
+      put: async (key: string, value: string) => {
+        entries[key] = value;
+      },
     },
     HISTORY_BUCKET: null,
     ASSETS: {
@@ -93,7 +96,18 @@ function makeEnv(entries: Record<string, string> = KV_ENTRIES) {
   };
 }
 
-const ctx = { waitUntil: () => undefined, passThroughOnException: () => undefined } as unknown as ExecutionContext;
+const purgeCalls: Array<{ pathPrefixes?: string[] }> = [];
+
+const ctx = {
+  waitUntil: () => undefined,
+  passThroughOnException: () => undefined,
+  cache: {
+    purge: async (opts: { pathPrefixes?: string[] }) => {
+      purgeCalls.push(opts);
+      return { success: true };
+    },
+  },
+} as unknown as ExecutionContext;
 
 const UA = {
   chrome:
@@ -167,6 +181,10 @@ describe('/ — mods list kanoninis kūnas', () => {
     assert.ok(body.includes('?page=2'), 'Next page nuoroda');
     assert.equal(body.includes('content="global"'), false);
     assert.equal(body.match(/<title/g)?.length, 1, 'tik vienas <title>');
+    // Vienkartinis root Workers Cache purge'as suveikia ties pirmu
+    // invocation'u (state izoliate) ir daugiau nebesikartoja.
+    assert.equal(purgeCalls.length, 1);
+    assert.deepEqual(purgeCalls[0], { pathPrefixes: ['/'] });
   });
 
   it('?page=2 rodo likusius įrašus su Previous nuoroda', async () => {
