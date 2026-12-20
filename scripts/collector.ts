@@ -61,6 +61,11 @@ import {
   type ModpackDiffDay,
   type ModsetFingerprint,
 } from '../web/functions/lib/modpack-diff.js';
+import {
+  buildModServersBuckets,
+  modServersBucketKey,
+  MOD_SERVERS_BUCKETS,
+} from '../web/functions/lib/mod-servers-bundle.ts';
 
 type BattleMetricsServer = Awaited<ReturnType<BattleMetricsService['fetchAllServers']>>[number];
 
@@ -870,6 +875,14 @@ interface ServerMod {
     const scenarioRanking = buildScenarioRanking(serverList);
     await kv.put(KV_KEYS.SCENARIO_RANKING, JSON.stringify(scenarioRanking));
     console.log(`  - ${scenarioRanking.length} scenarios ranked`);
+
+    // Per-mod serverių bundle (compute-at-write): workerio mod SSR
+    // lentelė skaito 1 bucket'o KV raktą vietoj serverių skano.
+    const modServersBuckets = buildModServersBuckets(serverList);
+    for (let i = 0; i < MOD_SERVERS_BUCKETS; i++) {
+      await kv.put(modServersBucketKey(game, i), JSON.stringify(modServersBuckets.get(i) ?? {}));
+    }
+    console.log(`  - mod servers bundle: ${modServersBuckets.size}/${MOD_SERVERS_BUCKETS} buckets (${game})`);
 
     console.log(`✅ KV write completed successfully`);
 

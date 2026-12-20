@@ -9,6 +9,7 @@ import {
   buildShareMeta,
 } from '../web/functions/lib/share-meta.ts';
 import { buildServerIndex } from '../web/functions/lib/server-lookup.ts';
+import { modServersBucketIndex, modServersBucketKey } from '../web/functions/lib/mod-servers-bundle.ts';
 import { clearModuleCache } from '../web/functions/lib/module-cache.ts';
 
 beforeEach(() => clearModuleCache());
@@ -57,6 +58,9 @@ describe('renderSsrFallback — matomas kūnas be JS', () => {
       workshopSummary: 'A test rifle.',
       workshopDescription: 'A test rifle.',
       coDeployed: [{ id: '1111111111111111', name: 'Buddy Mod', count: 3 }],
+      modServers: [
+        { id: 'srv-9', name: 'Cool Server', players: 42, maxPlayers: 64, scenarioName: 'Everon', sqeRank: 3 },
+      ],
     });
 
     assert.match(html, /<main data-ssr><h1>Test Mod<\/h1>/);
@@ -65,6 +69,7 @@ describe('renderSsrFallback — matomas kūnas be JS', () => {
     assert.match(html, /100\.0 MB/);
     assert.match(html, /A test rifle\./);
     assert.match(html, /href="https:\/\/reforgermods\.com\/mod\/1111111111111111">Buddy Mod<\/a>/);
+    assert.match(html, /href="https:\/\/reforgermods\.com\/server\/srv-9">Cool Server<\/a>/);
     assert.match(html, /href="https:\/\/reforger\.armaplatform\.com\/workshop\/ABCDEF0123456789"/);
     assert.equal(html.includes('<noscript>'), false);
     assert.equal(html.includes('http-equiv="refresh"'), false);
@@ -132,6 +137,11 @@ describe('buildShareMeta — mod laukai iš įrašo + cached workshop copy', () 
         description: 'Long description.',
       }),
       'cache:mod-author:reforger:6AD410684743A05C': 'someauthor',
+      [modServersBucketKey('reforger', modServersBucketIndex('6AD410684743A05C'))]: JSON.stringify({
+        '6AD410684743A05C': [
+          { id: '38035681', name: 'Test Server', players: 64, maxPlayers: 128, scenarioName: 'Everon', sqeRank: 1 },
+        ],
+      }),
     });
 
     const meta = await buildShareMeta(kv, { game: 'reforger', kind: 'mod', id: '6AD410684743A05C' });
@@ -142,6 +152,9 @@ describe('buildShareMeta — mod laukai iš įrašo + cached workshop copy', () 
     assert.equal(meta?.serverRank, 2129);
     assert.equal(meta?.workshopSummary, 'Ukrainian rifle.');
     assert.deepEqual(meta?.coDeployed, [{ id: '5D0551624969C92E', name: 'Zeliks Character', count: 27 }]);
+    assert.deepEqual(meta?.modServers, [
+      { id: '38035681', name: 'Test Server', players: 64, maxPlayers: 128, scenarioName: 'Everon', sqeRank: 1 },
+    ]);
   });
 
   it('cache miss atveju workshop laukai lieka null (be live scrape)', async () => {
