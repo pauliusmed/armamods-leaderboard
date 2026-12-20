@@ -155,13 +155,15 @@ export function extractModServers(
     const key = `"${variant}":`;
     const keyPos = bucketText.indexOf(key);
     if (keyPos === -1) continue;
-    const arrStart = bucketText.indexOf('[', keyPos + key.length);
-    if (arrStart === -1) continue;
+    const afterKey = bucketText.slice(keyPos + key.length);
+    const bracket = afterKey.match(/^\s*\[/);
+    if (!bracket) continue;
+    const arrStart = keyPos + key.length + bracket[0].length - 1;
     const arrEnd = findMatchingBracket(bucketText, arrStart);
     if (arrEnd === -1) continue;
     try {
       const parsed = JSON.parse(bucketText.slice(arrStart, arrEnd + 1)) as unknown;
-      if (!Array.isArray(parsed)) return [];
+      if (!Array.isArray(parsed)) continue;
       const refs: ModServerRef[] = [];
       for (const entry of parsed) {
         if (!entry || typeof entry !== 'object') continue;
@@ -170,7 +172,7 @@ export function extractModServers(
       }
       return refs;
     } catch {
-      return [];
+      continue;
     }
   }
   return [];

@@ -60,6 +60,11 @@ describe('extractModServers', () => {
     assert.deepEqual(extractModServers(null, 'MOD1'), []);
     assert.deepEqual(extractModServers('{"OTHER":[]}', 'MOD1'), []);
     assert.deepEqual(extractModServers('{"MOD1":oops}', 'MOD1'), []);
+    assert.deepEqual(
+      extractModServers('{"MOD1":null,"MOD2":[{"id":"s1","name":"Srv","players":1,"maxPlayers":2}]}', 'MOD1'),
+      [],
+      'null reikšmė negali pasiskolinti kito rakto masyvo'
+    );
     assert.deepEqual(extractModServers('{"MOD1":[{"id":"s1"}]}', 'MOD1'), [], 'be name — filtruojama');
   });
 
