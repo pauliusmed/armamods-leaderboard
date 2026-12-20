@@ -9,6 +9,13 @@ main = "./worker.ts"
 # srautą/kešą (taip pat Images transformacijas) be kanoninių tagų SEO naudai.
 workers_dev = false
 
+# Tikslus root route'as: assets sluoksnis `/` (index.html) servina
+# aplenkdamas Workerį net su run_worker_first=true (patikrinta prod'e
+# su wrangler tail), todėl `/` route'inamas tiesiai į Worker entrypoint'ą.
+routes = [
+  { pattern = "reforgermods.com/", zone_id = "46be210a0cade18b307d11ce41d4541f" },
+]
+
 # Workers Cache: Cloudflare patarnauja HIT be Worker vykdymo (0 CPU/KV prie HIT).
 # Cache API (caches.open) lieka kaip antras sluoksnis — nepriklausoma, nekenkia.
 # Rizika: atsakymai be cacheable Cache-Control pridėtų cache-lookup overhead —

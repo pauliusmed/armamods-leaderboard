@@ -27,6 +27,13 @@ Release history before 1.23.58 is preserved in git:
 
 ### Fixed
 
+- **Root route added at the zone level.**
+  Even unconditional worker-first did not invoke the Worker for `/` in
+  production (wrangler tail: no invocation for root while `/servers`
+  and `/mod/*` invoked) — the directory-index asset is served before
+  Worker routing. An exact `reforgermods.com/` zone route now maps
+  root requests to this Worker's entrypoint (ASSETS fallthrough
+  unchanged); the config test pins both the boolean and the pattern.
 - **Root SSR gets its one-time Workers Cache purge.**
   The routing fixes above still could not take effect for `/`: the
   pre-SSR index-asset response lives in Workers Caching, which is

@@ -136,16 +136,18 @@ describe('parseListRoute / parseListPage', () => {
     assert.equal(parseListRoute('/trending'), null);
   });
 
-  it('run_worker_first yra boolean true abiejuose wrangler failuose', () => {
+  it('root routing: boolean run_worker_first + exact zone route abiejuose wrangler failuose', () => {
     // Patternų forma prod'e root'o nematch'ina: bare "/" nematch'ina
     // root asset requesto, o "/*" edge glob'e reikalauja segmento
     // po slash'o (lokalus miniflare match'ina tuščią segmentą — todėl
-    // worker.fetch testai šios skylės nematė). Tik boolean true
-    // besąlygiškai kviečia Workerį ir root'ui.
+    // worker.fetch testai šios skylės nematė). Boolean true taip pat
+    // negelbėjo: directory-index assetas servinamas aplenkiant Workerį
+    // (patikrinta wrangler tail prod'e) — todėl exact zone route'is.
     for (const file of ['wrangler.toml', 'web/wrangler.toml']) {
       const cfg = readFileSync(file, 'utf8');
-      const line = cfg.split('\n').find((l) => l.includes('run_worker_first')) ?? '';
+      const line = cfg.split('\n').find((l) => l.trim().startsWith('run_worker_first')) ?? '';
       assert.ok(line.includes('run_worker_first = true'), `${file}: tikimasi boolean run_worker_first`);
+      assert.ok(cfg.includes('pattern = "reforgermods.com/"'), `${file}: trūksta exact root zone route'o`);
     }
   });
 

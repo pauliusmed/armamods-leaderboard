@@ -5,6 +5,11 @@ compatibility_date = "2026-08-24"
 compatibility_flags = ["nodejs_compat"]
 main = "web/worker.ts"
 
+# Tikslus root route'as (žr. web/wrangler.toml komentarą).
+routes = [
+  { pattern = "reforgermods.com/", zone_id = "46be210a0cade18b307d11ce41d4541f" },
+]
+
 [assets]
 directory = "web/dist"
 binding = "ASSETS"
