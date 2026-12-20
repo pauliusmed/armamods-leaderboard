@@ -39,6 +39,14 @@ describe('modRecordFingerprint / attachLastChanged', () => {
     assert.equal(rec.lastChangedAt, RUN_AT);
   });
 
+  it('coDeployed tvarka nekeičia fingerprint\'o (tik count pokytis)', () => {
+    const a = { ...base, coDeployed: [{ id: 'B', count: 5 }, { id: 'A', count: 5 }] };
+    const b = { ...base, coDeployed: [{ id: 'A', count: 5 }, { id: 'B', count: 5 }] };
+    assert.equal(modRecordFingerprint(a), modRecordFingerprint(b));
+    const c = { ...a, coDeployed: [{ id: 'B', count: 6 }, { id: 'A', count: 5 }] };
+    assert.notEqual(modRecordFingerprint(a), modRecordFingerprint(c));
+  });
+
   it('naujas įrašas ir negaliojanti ankstesnė žyma gauna run laiką', () => {
     const prev = buildPreviousMap([{ ...base, lastChangedAt: 'not-a-date' }], modRecordFingerprint);
     const same: Record<string, unknown> = { ...base };

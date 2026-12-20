@@ -5,6 +5,8 @@
 
 export const SITE_ORIGIN = 'https://reforgermods.com';
 
+import { isValidLastChangedAt } from './last-changed';
+
 export type SitemapGame = 'reforger' | 'arma3';
 
 export type SitemapUrl = {
@@ -64,12 +66,6 @@ export interface SitemapEntityRef {
   lastChangedAt?: string;
 }
 
-function validLastChangedAt(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Date.parse(value))
-    ? value
-    : undefined;
-}
-
 /** Extract top-level entity refs (id + lastChangedAt) from a KV list chunk (JSON array). */
 export function extractEntitiesFromChunkJson(text: string): SitemapEntityRef[] {
   let parsed: unknown;
@@ -88,7 +84,7 @@ export function extractEntitiesFromChunkJson(text: string): SitemapEntityRef[] {
     if (rec.id == null) continue;
     const s = String(rec.id).trim();
     if (!s || s === '0') continue;
-    const lastChangedAt = validLastChangedAt(rec.lastChangedAt);
+    const lastChangedAt = isValidLastChangedAt(rec.lastChangedAt) ? rec.lastChangedAt : undefined;
     entities.push(lastChangedAt ? { id: s, lastChangedAt } : { id: s });
   }
   return entities;

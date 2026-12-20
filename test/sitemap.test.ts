@@ -16,7 +16,7 @@ describe('extractEntitiesFromChunkJson', () => {
     const entities = extractEntitiesFromChunkJson(
       JSON.stringify([
         { id: 'AAA', lastChangedAt: '2026-12-01T00:00:00.000Z' },
-        { id: 'BBB', name: 'Beta', lastChangedAt: 'not-a-date' },
+        { id: 'BBB', name: 'Beta', lastChangedAt: '2026' },
         { id: '0' },
         { name: 'no-id' },
       ])

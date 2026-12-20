@@ -263,19 +263,24 @@ async function loadPreviousRecords(
   kv: CloudflareKVClient,
   baseKey: string
 ): Promise<Array<Record<string, unknown>>> {
+  let meta: { chunks?: number } | null;
   try {
-    const meta = (await kv.get(`${baseKey}:meta`, 'json')) as { chunks?: number } | null;
-    if (!meta?.chunks) return [];
-    const out: Array<Record<string, unknown>> = [];
-    for (let i = 0; i < meta.chunks; i++) {
-      const chunk = await kv.get(`${baseKey}:${i}`, 'json');
-      if (Array.isArray(chunk)) out.push(...(chunk as Array<Record<string, unknown>>));
-    }
-    return out;
+    meta = (await kv.get(`${baseKey}:meta`, 'json')) as { chunks?: number } | null;
   } catch (err) {
-    console.warn(`[LAST_CHANGED] previous read failed for ${baseKey} — timestamps reset this run`, err);
+    console.warn(`[LAST_CHANGED] previous meta read failed for ${baseKey} — timestamps reset this run`, err);
     return [];
   }
+  if (!meta?.chunks) return [];
+  const out: Array<Record<string, unknown>> = [];
+  for (let i = 0; i < meta.chunks; i++) {
+    try {
+      const chunk = await kv.get(`${baseKey}:${i}`, 'json');
+      if (Array.isArray(chunk)) out.push(...(chunk as Array<Record<string, unknown>>));
+    } catch (err) {
+      console.warn(`[LAST_CHANGED] previous chunk ${i} read failed for ${baseKey} — its entities reset`, err);
+    }
+  }
+  return out;
 }
 
 async function loadFieldsBundleForCollector(kv: CloudflareKVClient): Promise<ModFieldsBundle | null> {

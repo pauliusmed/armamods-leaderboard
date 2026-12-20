@@ -4,9 +4,11 @@
  * Kolektorius kiekvieno run'o metu lygina naują įrašą su ankstesniu
  * KV shard'o įrašu pagal turinį keičiančius laukus (fingerprint):
  * nepasikeitęs įrašas paveldi seną laiko žymą, pasikeitęs/naujas —
- * gauna run'o laiką. Taip `<lastmod>` yra tikras paskutinio turinio
- * pakeitimo laikas, o ne generavimo štampas (ląstelė, kurią Google
- * ignoruoja, jei ji nėra „consistently and verifiably accurate“).
+ * gauna run'o laiką. Žyma atspindi shard įrašo (leaderboard)
+ * laukų pokyčius, ne generavimo laiką. Workshop copy puslapyje
+ * ateina iš atskiro 48h cache'o — jos redagavimas shard
+ * fingerprint'o nekeičia (kai copy laukai yra įraše, jie
+ * įtraukiami į fingerprint'ą).
  */
 
 export interface PreviousLastChanged {
@@ -24,17 +26,21 @@ function numOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
+const ISO_8601_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+
 export function isValidLastChangedAt(value: unknown): value is string {
-  return typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Date.parse(value));
+  return typeof value === 'string' && ISO_8601_RE.test(value) && !Number.isNaN(Date.parse(value));
 }
 
 /** Mod įrašo turinio fingerprint'as (laukai, kuriuos mato puslapis/sitemap). */
 export function modRecordFingerprint(rec: Rec): string {
   const coDeployed = Array.isArray(rec.coDeployed)
-    ? rec.coDeployed.map((c) => {
-        const r = (c ?? {}) as Rec;
-        return [strOrNull(r.id), numOrNull(r.count)];
-      })
+    ? rec.coDeployed
+        .map((c) => {
+          const r = (c ?? {}) as Rec;
+          return [strOrNull(r.id), numOrNull(r.count)];
+        })
+        .sort((a, b) => String(a[0] ?? '').localeCompare(String(b[0] ?? '')))
     : [];
   return JSON.stringify([
     strOrNull(rec.name),
@@ -45,6 +51,9 @@ export function modRecordFingerprint(rec: Rec): string {
     numOrNull(rec.serverRank),
     numOrNull(rec.sizeBytes),
     strOrNull(rec.author),
+    strOrNull(rec.workshopSummary),
+    strOrNull(rec.workshopDescription),
+    strOrNull(rec.workshopModified),
     coDeployed,
   ]);
 }
