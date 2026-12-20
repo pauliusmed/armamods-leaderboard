@@ -27,6 +27,14 @@ Release history before 1.23.58 is preserved in git:
 
 ### Fixed
 
+- **Canonical homepage moved to `/mods`.**
+  Root `/` cannot reach the Worker in production (directory-index
+  asset served before Worker routing; exact zone routes are invalid
+  for assets Workers and broke the deploy). The canonical Reforger
+  mod list is now `/mods` — React route, SSR list route, sitemap hub,
+  canonical tags and nav links all point there; `/` keeps serving the
+  SPA (which renders the same list) with canonical `/mods`. The
+  deploy-breaking zone route from the previous attempt is removed.
 - **Root route added at the zone level.**
   Even unconditional worker-first did not invoke the Worker for `/` in
   production (wrangler tail: no invocation for root while `/servers`

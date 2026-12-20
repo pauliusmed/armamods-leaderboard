@@ -164,6 +164,7 @@ function App() {
             <Routes>
               {/* Reforger routes (default) */}
               <Route path="/" element={<ModList game="reforger" />} />
+              <Route path="/mods" element={<ModList game="reforger" />} />
               <Route path="/servers" element={<ServerList game="reforger" />} />
               <Route path="/server/:serverId" element={<ServerDetail game="reforger" />} />
               <Route path="/mod/:modId" element={<ModDetail game="reforger" />} />

@@ -27,7 +27,7 @@ export function BottomNav({ game }: { game?: string }) {
     || location.pathname === `${gp}/hosting`;
 
   const isActive = (path: string, exact: boolean) => {
-    if (exact) return location.pathname === (gp + path) || location.pathname === (gp || '/');
+    if (exact) return location.pathname === (gp + path) || location.pathname === (gp || '/') || (!gp && location.pathname === '/mods');
     return location.pathname.startsWith(gp + path);
   };
 
@@ -55,7 +55,7 @@ export function BottomNav({ game }: { game?: string }) {
         {NAV_ITEMS.map(({ path, label, Icon, matchExact }) => (
           <Link
             key={path}
-            to={gp + path}
+            to={path === '/' ? gp || '/mods' : gp + path}
             className={`flex-1 flex flex-col items-center justify-center py-2 min-h-[56px] transition-colors relative ${
               isActive(path, matchExact)
                 ? 'text-tactical-orange'

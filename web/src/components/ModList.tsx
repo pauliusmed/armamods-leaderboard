@@ -95,7 +95,7 @@ export function ModList({ game = 'reforger' }: ModListProps) {
   }
 
   const statPlaceholder = initialLoading ? '…' : undefined;
-  const listPath = game === 'arma3' ? '/arma3' : '/';
+  const listPath = game === 'arma3' ? '/arma3' : '/mods';
   const gameLabel = game === 'reforger' ? 'Arma Reforger' : 'Arma 3';
   const topForLd = listMods.slice(0, 10);
   const jsonLd = [
@@ -105,7 +105,7 @@ export function ModList({ game = 'reforger' }: ModListProps) {
           itemListJsonLd({
             name: `${gameLabel} Top Mods`,
             description: `Top mods by live player presence on ${gameLabel} servers.`,
-            url: `${SITE_ORIGIN}${listPath === '/' ? '/' : listPath}`,
+            url: `${SITE_ORIGIN}${listPath}`,
             items: topForLd.map((m) => ({
               name: m.name,
               url: modPageUrl(m.id, game),
