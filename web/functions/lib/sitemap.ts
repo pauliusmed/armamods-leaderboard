@@ -17,7 +17,7 @@ export type SitemapUrl = {
 /** Static marketing / tool hubs (both theaters where relevant). */
 export function staticSitemapUrls(): SitemapUrl[] {
   return [
-    { loc: `${SITE_ORIGIN}/`, changefreq: 'hourly', priority: 1.0 },
+    { loc: `${SITE_ORIGIN}/mods`, changefreq: 'hourly', priority: 1.0 },
     { loc: `${SITE_ORIGIN}/servers`, changefreq: 'hourly', priority: 0.9 },
     { loc: `${SITE_ORIGIN}/trending`, changefreq: 'daily', priority: 0.8 },
     { loc: `${SITE_ORIGIN}/scenarios`, changefreq: 'daily', priority: 0.8 },

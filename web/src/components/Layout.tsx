@@ -65,7 +65,7 @@ export function Layout({ children }: LayoutProps) {
 
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center shrink-0">
-            <Link to={gp || '/'} className={navItemClass(gp || '/')}>
+            <Link to={gp || '/mods'} className={navItemClass(gp || '/mods')}>
               Mods Database
             </Link>
             <Link to={`${gp}/servers`} className={navItemClass(`${gp}/servers`)}>
@@ -144,8 +144,8 @@ export function Layout({ children }: LayoutProps) {
             {/* Mobile Theater Switch */}
             <Link
               to={isArma3
-                ? location.pathname.replace(/^\/arma3/, '') || '/'
-                : `/arma3${location.pathname === '/' ? '' : location.pathname}`
+                ? location.pathname.replace(/^\/arma3/, '') || '/mods'
+                : `/arma3${location.pathname === '/' || location.pathname === '/mods' ? '' : location.pathname}`
               }
               className="lg:hidden flex items-center justify-center w-14 sm:w-16 border-l border-white/5 text-gray-400 hover:text-tactical-orange hover:bg-white/5 transition-colors"
               aria-label={`Switch to ${isArma3 ? 'Reforger' : 'Arma 3'}`}
@@ -245,7 +245,7 @@ export function Layout({ children }: LayoutProps) {
                 <a href="https://github.com/GrybasTV/armamods-leaderboard" target="_blank" rel="noopener noreferrer" className="block text-gray-400 hover:text-tactical-orange font-bold text-xs uppercase tracking-widest transition-colors tracking-[0.2em]">External GitHub</a>
                 <DiscordButton label="Join Discord" className="mt-2 px-4 py-2" />
                 <ul className="space-y-4">
-                  <li><Link to={isArma3 ? "/arma3" : "/"} className="text-gray-400 hover:text-tactical-orange transition-colors font-bold uppercase tracking-widest text-[10px]">Mod Database</Link></li>
+                  <li><Link to={isArma3 ? "/arma3" : "/mods"} className="text-gray-400 hover:text-tactical-orange transition-colors font-bold uppercase tracking-widest text-[10px]">Mod Database</Link></li>
                   <li><Link to={isArma3 ? "/arma3/servers" : "/servers"} className="text-gray-400 hover:text-tactical-orange transition-colors font-bold uppercase tracking-widest text-[10px]">Active Servers</Link></li>
                   <li><Link to={isArma3 ? "/arma3/scenarios" : "/scenarios"} className="text-gray-400 hover:text-tactical-orange transition-colors font-bold uppercase tracking-widest text-[10px]">Scenario Leaderboard</Link></li>
                   <li><Link to={isArma3 ? "/best-arma-3-hosting" : "/best-arma-reforger-hosting"} className="text-tactical-orange hover:underline transition-colors font-black uppercase tracking-widest text-[10px]">Best Hosting 2026</Link></li>

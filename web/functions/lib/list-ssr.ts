@@ -41,6 +41,7 @@ export function parseListRoute(pathname: string): ListRoute | null {
   const path = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
   switch (path) {
     case '/':
+    case '/mods':
       return { game: 'reforger', kind: 'mods', page: 1 };
     case '/servers':
       return { game: 'reforger', kind: 'servers', page: 1 };
@@ -75,7 +76,7 @@ function gameLabel(game: ShareGame): string {
 
 function basePath(route: ListRoute): string {
   if (route.kind === 'servers') return route.game === 'arma3' ? '/arma3/servers' : '/servers';
-  return route.game === 'arma3' ? '/arma3' : '/';
+  return route.game === 'arma3' ? '/arma3' : '/mods';
 }
 
 function detailUrl(route: ListRoute, id: string): string {
@@ -224,7 +225,7 @@ export function renderListSsrFallback(payload: ListSsrPayload): string {
         : '/servers'
       : route.game === 'arma3'
         ? '/arma3'
-        : '/';
+        : '/mods';
   const related = `<nav aria-label="Related"><ul><li><a href="${SITE_ORIGIN}${crossPath}">${crossKind === 'servers' ? 'Active Servers' : 'Mod Leaderboard'}</a></li></ul></nav>`;
 
   return `<main data-ssr><h1>${escapeHtml(payload.heading)}</h1><p>${escapeHtml(payload.description)}</p><p>Page ${route.page}</p><ul>${itemsHtml}</ul>${pagination}${related}</main>`;

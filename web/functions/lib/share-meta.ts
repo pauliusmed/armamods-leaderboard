@@ -420,7 +420,7 @@ function relatedNav(meta: ShareMetaPayload): string {
     meta.kind === 'server' && !gp
       ? `<li><a href="${SITE_ORIGIN}/arma-server-browser">Server browser guide</a></li>`
       : '';
-  return `<nav aria-label="Related"><ul><li><a href="${SITE_ORIGIN}${gp || '/'}">Mod leaderboard</a></li><li><a href="${SITE_ORIGIN}${gp}/servers">Server list</a></li>${guide}</ul></nav>`;
+  return `<nav aria-label="Related"><ul><li><a href="${SITE_ORIGIN}${gp || '/mods'}">Mod leaderboard</a></li><li><a href="${SITE_ORIGIN}${gp}/servers">Server list</a></li>${guide}</ul></nav>`;
 }
 
 function renderModSsrFallback(meta: ShareMetaPayload): string {

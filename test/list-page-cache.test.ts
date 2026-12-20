@@ -127,27 +127,28 @@ async function get(path: string, userAgent: string, entries?: Record<string, str
 }
 
 describe('parseListRoute / parseListPage', () => {
-  it('atpažįsta realius list route\'us, /mods nėra route', () => {
+  it('atpažįsta realius list route\'us', () => {
     assert.deepEqual(parseListRoute('/'), { game: 'reforger', kind: 'mods', page: 1 });
     assert.deepEqual(parseListRoute('/servers'), { game: 'reforger', kind: 'servers', page: 1 });
     assert.deepEqual(parseListRoute('/arma3'), { game: 'arma3', kind: 'mods', page: 1 });
     assert.deepEqual(parseListRoute('/arma3/servers'), { game: 'arma3', kind: 'servers', page: 1 });
-    assert.equal(parseListRoute('/mods'), null);
+    assert.deepEqual(parseListRoute('/mods'), { game: 'reforger', kind: 'mods', page: 1 });
     assert.equal(parseListRoute('/trending'), null);
   });
 
-  it('root routing: boolean run_worker_first + exact zone route abiejuose wrangler failuose', () => {
+  it('run_worker_first yra boolean true, be zone route, abiejuose wrangler failuose', () => {
     // Patternų forma prod'e root'o nematch'ina: bare "/" nematch'ina
     // root asset requesto, o "/*" edge glob'e reikalauja segmento
     // po slash'o (lokalus miniflare match'ina tuščią segmentą — todėl
-    // worker.fetch testai šios skylės nematė). Boolean true taip pat
-    // negelbėjo: directory-index assetas servinamas aplenkiant Workerį
-    // (patikrinta wrangler tail prod'e) — todėl exact zone route'is.
+    // worker.fetch testai šios skylės nematė). Exact root zone route'is
+    // assets Worker'yje nelegalus (deploy klaida: route turi baigtis
+    // /*) — kanoninis homepage yra /mods, kuris Workerį pasiekia
+    // kaip /servers.
     for (const file of ['wrangler.toml', 'web/wrangler.toml']) {
       const cfg = readFileSync(file, 'utf8');
       const line = cfg.split('\n').find((l) => l.trim().startsWith('run_worker_first')) ?? '';
       assert.ok(line.includes('run_worker_first = true'), `${file}: tikimasi boolean run_worker_first`);
-      assert.ok(cfg.includes('pattern = "reforgermods.com/"'), `${file}: trūksta exact root zone route'o`);
+      assert.ok(!cfg.includes('pattern = "reforgermods.com/"'), `${file}: exact root route laužo deploy`);
     }
   });
 
@@ -173,7 +174,7 @@ describe('/ — mods list kanoninis kūnas', () => {
 
     const { body } = human;
     assert.ok(body.includes('<title data-ssr>Arma Reforger Mods - Leaderboard</title>'));
-    assert.ok(body.includes('rel="canonical" href="https://reforgermods.com/"'));
+    assert.ok(body.includes('rel="canonical" href="https://reforgermods.com/mods"'));
     assert.ok(body.includes('application/ld+json'), 'ItemList JSON-LD');
     assert.ok(body.includes('"numberOfItems":26'), 'numberOfItems = visas datasetas, ne puslapio slice');
     assert.ok(body.includes('<div id="root"><main data-ssr>'), 'SSR fallback šaknies viduje');
@@ -197,6 +198,15 @@ describe('/ — mods list kanoninis kūnas', () => {
     assert.equal((body.match(/href="https:\/\/reforgermods\.com\/mod\//g) ?? []).length, 2);
     assert.ok(body.includes('?page=1'), 'Previous page nuoroda');
     assert.equal(body.includes('rel="next"'), false);
+  });
+
+  it('/mods: kanoninis mods listas servina SSR su canonical /mods', async () => {
+    const human = await get('/mods', UA.chrome);
+    const bot = await get('/mods', UA.googlebot);
+    assert.equal(bot.body, human.body);
+    assert.ok(human.body.includes('<link data-ssr rel="canonical" href="https://reforgermods.com/mods" />'));
+    assert.ok(human.body.includes('<div id="root"><main data-ssr>'));
+    assert.ok(human.body.includes('href="https://reforgermods.com/mod/MOD0">Mod 0</a>'));
   });
 
   it('non-default query ir tuščias puslapis krenta į SPA shell', async () => {
