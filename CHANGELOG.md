@@ -11,6 +11,13 @@ Release history before 1.23.58 is preserved in git:
 
 ### Added
 
+- **Mod pages now list servers running the mod (SEO).**
+  The collector writes a per-mod top-servers bundle (64 KV buckets,
+  top 50 servers by players per mod, both games); the mod SSR fallback
+  renders the server table from one bucket read instead of scanning
+  server shards at request time. New `mod-servers-bundle` lib with
+  unit tests. Heavy CI: required because KV schema and SEO generation
+  changed.
 - **Default list pages now serve canonical SSR HTML (SEO).**
   `/`, `/servers`, `/arma3` and `/arma3/servers` previously bypassed the
   Worker entirely (`run_worker_first`) and served an empty SPA shell —

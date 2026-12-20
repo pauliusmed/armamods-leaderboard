@@ -1,6 +1,12 @@
 import { cached } from './module-cache';
 import { ServerLookup } from './server-lookup';
 import { findMatchingBrace } from './json-scan';
+import {
+  extractModServers,
+  modServersBucketIndex,
+  modServersBucketKey,
+  type ModServerRef,
+} from './mod-servers-bundle';
 
 export const SITE_ORIGIN = 'https://reforgermods.com';
 
@@ -45,6 +51,7 @@ export interface ShareMetaPayload {
   workshopSummary?: string | null;
   workshopDescription?: string | null;
   coDeployed?: ShareCoDeployedMod[];
+  modServers?: ModServerRef[];
   scenarioName?: string | null;
   sqeTier?: string | number | null;
   mods?: ShareServerModRef[];
@@ -257,9 +264,16 @@ export async function buildShareMeta(
 
     // TIK cache hit'ai — jokių live workshop scrape request path'e (žr.
     // getCachedModWorkshopCopy motyvaciją workshop-fetch.ts).
-    const [workshopCopy, cachedAuthor] = await Promise.all([
+    const [workshopCopy, cachedAuthor, modServers] = await Promise.all([
       getCachedModWorkshopCopy(kv, route.game, route.id),
       getCachedModAuthor(kv, route.game, route.id),
+      (async () => {
+        const text = await kv.get(
+          modServersBucketKey(route.game, modServersBucketIndex(route.id)),
+          'text'
+        );
+        return extractModServers(text, route.id);
+      })(),
     ]);
 
     return {
@@ -281,6 +295,7 @@ export async function buildShareMeta(
       workshopSummary: workshopCopy.summary,
       workshopDescription: workshopCopy.description,
       coDeployed: sanitizeCoDeployed(mod.coDeployed),
+      modServers,
     };
   }
 
@@ -444,6 +459,19 @@ function renderModSsrFallback(meta: ShareMetaPayload): string {
       ? `<p><a href="https://reforger.armaplatform.com/workshop/${encodeURIComponent(meta.modId)}">Workshop page</a></p>`
       : '';
 
+  const modServers = (meta.modServers ?? []).slice(0, 50);
+  const serversSection = modServers.length
+    ? `<h2>Servers running this mod</h2><ul>${modServers
+        .map((s) => {
+          const parts: string[] = [];
+          if (s.maxPlayers > 0) parts.push(`${s.players}/${s.maxPlayers} players`);
+          else if (s.players > 0) parts.push(`${s.players} players`);
+          if (s.scenarioName) parts.push(s.scenarioName);
+          return `<li><a href="${escapeHtml(`${SITE_ORIGIN}${gamePrefix(meta)}/server/${encodeURIComponent(s.id)}`)}">${escapeHtml(s.name)}</a> <code>${escapeHtml(s.id)}</code>${parts.length ? ` — ${escapeHtml(parts.join(' · '))}` : ''}</li>`;
+        })
+        .join('')}</ul>`
+    : '';
+
   const coDeployed = (meta.coDeployed ?? []).slice(0, 10);
   const coList = coDeployed.length
     ? `<h2>Often deployed with</h2><ul>${coDeployed
@@ -454,7 +482,7 @@ function renderModSsrFallback(meta: ShareMetaPayload): string {
         .join('')}</ul>`
     : '';
 
-  return `<main data-ssr><h1>${escapeHtml(meta.name)}</h1><p>Mod ID: <code>${escapeHtml(meta.modId ?? '')}</code></p>${statList(stats)}${meta.author ? `<p>Author: ${escapeHtml(meta.author)}</p>` : ''}${summary ? `<p>${escapeHtml(summary)}</p>` : ''}${showDescription ? `<p>${escapeHtml(showDescription)}</p>` : ''}${workshopLink}${coList}${relatedNav(meta)}</main>`;
+  return `<main data-ssr><h1>${escapeHtml(meta.name)}</h1><p>Mod ID: <code>${escapeHtml(meta.modId ?? '')}</code></p>${statList(stats)}${meta.author ? `<p>Author: ${escapeHtml(meta.author)}</p>` : ''}${summary ? `<p>${escapeHtml(summary)}</p>` : ''}${showDescription ? `<p>${escapeHtml(showDescription)}</p>` : ''}${workshopLink}${serversSection}${coList}${relatedNav(meta)}</main>`;
 }
 
 function renderServerSsrFallback(meta: ShareMetaPayload): string {

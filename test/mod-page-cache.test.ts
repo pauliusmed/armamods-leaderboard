@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import worker from '../web/worker';
 import { clearModuleCache } from '../web/functions/lib/module-cache';
+import { modServersBucketIndex, modServersBucketKey } from '../web/functions/lib/mod-servers-bundle';
 
 /**
  * Kanoninis `/mod/:id` puslapis: tas pats kūnas žmogui, Googlebot'ui ir
@@ -39,6 +40,11 @@ const KV_ENTRIES: Record<string, string> = {
     description: 'Long description.',
   }),
   'cache:mod-author:reforger:6AD410684743A05C': 'someauthor',
+  [modServersBucketKey('reforger', modServersBucketIndex(MODREC.id))]: JSON.stringify({
+    [MODREC.id]: [
+      { id: '38035681', name: 'Test Server', players: 64, maxPlayers: 128, scenarioName: 'Everon', sqeRank: 1 },
+    ],
+  }),
 };
 
 const KV_WITHOUT_WORKSHOP: Record<string, string> = {
@@ -127,6 +133,10 @@ describe('/mod/:id — kanoninis kūnas', () => {
       assert.ok(
         body.includes('href="https://reforgermods.com/mod/5D0551624969C92E"'),
         'co-deploy nuoroda į kitą modą'
+      );
+      assert.ok(
+        body.includes('href="https://reforgermods.com/server/38035681">Test Server</a>'),
+        'serverio nuoroda iš mod-servers bundle'
       );
       assert.ok(
         body.includes('href="https://reforger.armaplatform.com/workshop/6AD410684743A05C"'),
