@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  extractIdsFromChunkJson,
+  extractEntitiesFromChunkJson,
   modDetailUrl,
   renderSitemapIndex,
   renderUrlset,
@@ -11,25 +11,44 @@ import {
   urlsFromIds,
 } from '../web/functions/lib/sitemap.ts';
 
-describe('extractIdsFromChunkJson', () => {
-  it('reads ids from a list chunk array', () => {
-    const ids = extractIdsFromChunkJson(
-      JSON.stringify([{ id: 'AAA' }, { id: 'BBB', name: 'Beta' }, { id: '0' }, { name: 'no-id' }])
+describe('extractEntitiesFromChunkJson', () => {
+  it('reads ids ir valid lastChangedAt iš list chunk array', () => {
+    const entities = extractEntitiesFromChunkJson(
+      JSON.stringify([
+        { id: 'AAA', lastChangedAt: '2026-12-01T00:00:00.000Z' },
+        { id: 'BBB', name: 'Beta', lastChangedAt: 'not-a-date' },
+        { id: '0' },
+        { name: 'no-id' },
+      ])
     );
-    assert.deepEqual(ids, ['AAA', 'BBB']);
+    assert.deepEqual(entities, [
+      { id: 'AAA', lastChangedAt: '2026-12-01T00:00:00.000Z' },
+      { id: 'BBB' },
+    ]);
   });
 
   it('throws on invalid JSON', () => {
-    assert.throws(() => extractIdsFromChunkJson('{'), /Invalid sitemap chunk JSON/);
+    assert.throws(() => extractEntitiesFromChunkJson('{'), /Invalid sitemap chunk JSON/);
   });
 });
 
 describe('urlsFromIds', () => {
-  it('dedupes and builds locs', () => {
-    const urls = urlsFromIds(['a', 'a', 'b'], (id) => modDetailUrl(id, 'reforger'), 'daily', 0.7);
+  it('dedupes, builds locs ir perkelia lastmod', () => {
+    const urls = urlsFromIds(
+      [
+        { id: 'a', lastChangedAt: '2026-12-01T00:00:00.000Z' },
+        { id: 'a', lastChangedAt: '2026-12-02T00:00:00.000Z' },
+        { id: 'b' },
+      ],
+      (id) => modDetailUrl(id, 'reforger'),
+      'daily',
+      0.7
+    );
     assert.equal(urls.length, 2);
     assert.equal(urls[0].loc, 'https://reforgermods.com/mod/a');
+    assert.equal(urls[0].lastmod, '2026-12-01T00:00:00.000Z');
     assert.equal(urls[1].loc, 'https://reforgermods.com/mod/b');
+    assert.equal(urls[1].lastmod, undefined);
   });
 });
 

@@ -58,8 +58,20 @@ export function kvListBaseKey(kind: 'mods' | 'servers', game: SitemapGame): stri
   return `cache:${kind}`;
 }
 
-/** Extract top-level entity ids from a KV list chunk (JSON array). */
-export function extractIdsFromChunkJson(text: string): string[] {
+/** Sitemap įrašas iš KV shard'o: id + verifikuojama lastChangedAt (jei yra). */
+export interface SitemapEntityRef {
+  id: string;
+  lastChangedAt?: string;
+}
+
+function validLastChangedAt(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Date.parse(value))
+    ? value
+    : undefined;
+}
+
+/** Extract top-level entity refs (id + lastChangedAt) from a KV list chunk (JSON array). */
+export function extractEntitiesFromChunkJson(text: string): SitemapEntityRef[] {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -69,30 +81,36 @@ export function extractIdsFromChunkJson(text: string): string[] {
   if (!Array.isArray(parsed)) {
     throw new Error('Sitemap chunk must be a JSON array');
   }
-  const ids: string[] = [];
+  const entities: SitemapEntityRef[] = [];
   for (const item of parsed) {
     if (!item || typeof item !== 'object') continue;
-    const id = (item as { id?: unknown }).id;
-    if (id == null) continue;
-    const s = String(id).trim();
+    const rec = item as { id?: unknown; lastChangedAt?: unknown };
+    if (rec.id == null) continue;
+    const s = String(rec.id).trim();
     if (!s || s === '0') continue;
-    ids.push(s);
+    const lastChangedAt = validLastChangedAt(rec.lastChangedAt);
+    entities.push(lastChangedAt ? { id: s, lastChangedAt } : { id: s });
   }
-  return ids;
+  return entities;
 }
 
 export function urlsFromIds(
-  ids: string[],
+  entities: SitemapEntityRef[],
   toLoc: (id: string) => string,
   changefreq: SitemapUrl['changefreq'],
   priority: number
 ): SitemapUrl[] {
   const seen = new Set<string>();
   const out: SitemapUrl[] = [];
-  for (const id of ids) {
-    if (seen.has(id)) continue;
-    seen.add(id);
-    out.push({ loc: toLoc(id), changefreq, priority });
+  for (const entity of entities) {
+    if (seen.has(entity.id)) continue;
+    seen.add(entity.id);
+    out.push({
+      loc: toLoc(entity.id),
+      ...(entity.lastChangedAt ? { lastmod: entity.lastChangedAt } : {}),
+      changefreq,
+      priority,
+    });
   }
   return out;
 }

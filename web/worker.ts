@@ -98,7 +98,7 @@ import {
   urlsFromIds,
   xmlResponse,
 } from './functions/lib/sitemap';
-import { loadListIdsFromKv } from './functions/lib/sitemap-kv';
+import { loadListEntitiesFromKv } from './functions/lib/sitemap-kv';
 import { cached } from './functions/lib/module-cache';
 import { collectChunkedMatches, loadChunkedData } from './functions/lib/chunked-scan';
 import {
@@ -2507,17 +2507,17 @@ async function buildSitemapPart(kv: KVNamespace, part: string): Promise<string |
     const urls: Array<{ loc: string; changefreq?: any; priority?: number }> = [];
     if (p === 'mods') {
       for (const game of ['reforger', 'arma3'] as const) {
-        let ids = await loadListIdsFromKv(kv, 'mods', game);
+        let entities = await loadListEntitiesFromKv(kv, 'mods', game);
         if (game === 'reforger') {
           const aliased = await loadAliasedModIdSet(kv, game);
-          if (aliased.size) ids = ids.filter((id) => !aliased.has(id.toUpperCase()));
+          if (aliased.size) entities = entities.filter((e) => !aliased.has(e.id.toUpperCase()));
         }
-        urls.push(...urlsFromIds(ids, (id) => modDetailUrl(id, game), 'daily', game === 'reforger' ? 0.7 : 0.6));
+        urls.push(...urlsFromIds(entities, (id) => modDetailUrl(id, game), 'daily', game === 'reforger' ? 0.7 : 0.6));
       }
     } else {
       for (const game of ['reforger', 'arma3'] as const) {
-        const ids = await loadListIdsFromKv(kv, 'servers', game);
-        urls.push(...urlsFromIds(ids, (id) => serverDetailUrl(id, game), 'daily', game === 'reforger' ? 0.6 : 0.5));
+        const entities = await loadListEntitiesFromKv(kv, 'servers', game);
+        urls.push(...urlsFromIds(entities, (id) => serverDetailUrl(id, game), 'daily', game === 'reforger' ? 0.6 : 0.5));
       }
     }
     return renderUrlset(urls as any);
