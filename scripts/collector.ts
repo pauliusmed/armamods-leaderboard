@@ -66,6 +66,12 @@ import {
   modServersBucketKey,
   MOD_SERVERS_BUCKETS,
 } from '../web/functions/lib/mod-servers-bundle.ts';
+import {
+  attachLastChanged,
+  buildPreviousMap,
+  modRecordFingerprint,
+  serverRecordFingerprint,
+} from '../web/functions/lib/last-changed.ts';
 
 type BattleMetricsServer = Awaited<ReturnType<BattleMetricsService['fetchAllServers']>>[number];
 
@@ -252,6 +258,31 @@ async function attachBmLastSeenTimestamps(
  * žlunga — grąžinam null su garsiu warn: autoriams šį run'ą pridengs
  * workshop warm, o chunk'ai liks be bundle laukų (t.y. senasis elgesys).
  */
+/** Ankstesnio run'o shard įrašai (lastChanged porginimui); klaida → tuščia (žymos reset'inamos su warn'u). */
+async function loadPreviousRecords(
+  kv: CloudflareKVClient,
+  baseKey: string
+): Promise<Array<Record<string, unknown>>> {
+  let meta: { chunks?: number } | null;
+  try {
+    meta = (await kv.get(`${baseKey}:meta`, 'json')) as { chunks?: number } | null;
+  } catch (err) {
+    console.warn(`[LAST_CHANGED] previous meta read failed for ${baseKey} — timestamps reset this run`, err);
+    return [];
+  }
+  if (!meta?.chunks) return [];
+  const out: Array<Record<string, unknown>> = [];
+  for (let i = 0; i < meta.chunks; i++) {
+    try {
+      const chunk = await kv.get(`${baseKey}:${i}`, 'json');
+      if (Array.isArray(chunk)) out.push(...(chunk as Array<Record<string, unknown>>));
+    } catch (err) {
+      console.warn(`[LAST_CHANGED] previous chunk ${i} read failed for ${baseKey} — its entities reset`, err);
+    }
+  }
+  return out;
+}
+
 async function loadFieldsBundleForCollector(kv: CloudflareKVClient): Promise<ModFieldsBundle | null> {
   try {
     return await loadModFieldsBundle(kv as unknown as KVNamespace);
@@ -823,6 +854,18 @@ interface ServerMod {
 
   try {
 
+    const runAt = new Date().toISOString();
+    const prevMods = buildPreviousMap(
+      await loadPreviousRecords(kv, KV_KEYS.MODS),
+      modRecordFingerprint
+    );
+    attachLastChanged(
+      modList as unknown as Array<Record<string, unknown>>,
+      prevMods,
+      modRecordFingerprint,
+      runAt
+    );
+
     // Split mods into size-safe chunks
     const modChunks = buildChunks(modList, CHUNK_SIZE_LIST);
 
@@ -845,11 +888,21 @@ interface ServerMod {
     console.log(`[SERVER_SCORING] Running for ${game} (pre-write)...`);
     const serverRanks = await runServerScoring(game, kv, serverList, modList);
 
-    const runAt = new Date().toISOString();
     await attachBmLastSeenTimestamps(kv, game, serverList, runAt, KV_KEYS.SERVER_BM_LAST_SEEN);
 
     // Sort servers by players (descending) before sharding
     serverList.sort((a, b) => (b.players || 0) - (a.players || 0));
+
+    const prevServers = buildPreviousMap(
+      await loadPreviousRecords(kv, KV_KEYS.SERVERS),
+      serverRecordFingerprint
+    );
+    attachLastChanged(
+      serverList as unknown as Array<Record<string, unknown>>,
+      prevServers,
+      serverRecordFingerprint,
+      runAt
+    );
 
     // Split servers into size-safe chunks
     const serverChunks = buildChunks(serverList, CHUNK_SIZE_LIST);

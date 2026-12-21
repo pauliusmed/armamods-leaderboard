@@ -11,6 +11,13 @@ Release history before 1.23.58 is preserved in git:
 
 ### Added
 
+- **Sitemap `<lastmod>` now carries verifiable per-entity timestamps.**
+  The collector stamps each mod/server record with `lastChangedAt`
+  (carried forward while the content fingerprint is unchanged, run
+  time when it changes) and sitemap generation emits it only when
+  parseable — no generation-date stamps. New `last-changed` lib with
+  unit tests. Heavy CI: required because KV schema and sitemap
+  generation changed.
 - **Mod pages now list servers running the mod (SEO).**
   The collector writes a per-mod top-servers bundle (64 KV buckets,
   top 50 servers by players per mod, both games); the mod SSR fallback
