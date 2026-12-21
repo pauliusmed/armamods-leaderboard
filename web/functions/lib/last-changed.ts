@@ -6,9 +6,8 @@
  * nepasikeitęs įrašas paveldi seną laiko žymą, pasikeitęs/naujas —
  * gauna run'o laiką. Žyma atspindi shard įrašo (leaderboard)
  * laukų pokyčius, ne generavimo laiką. Workshop copy puslapyje
- * ateina iš atskiro 48h cache'o — jos redagavimas shard
- * fingerprint'o nekeičia (kai copy laukai yra įraše, jie
- * įtraukiami į fingerprint'ą).
+ * ateina iš atskiro 48h cache'o ir į shard fingerprint'ą
+ * nepatenka — jos redagavimas žymos nekeičia.
  */
 
 export interface PreviousLastChanged {
@@ -32,7 +31,7 @@ export function isValidLastChangedAt(value: unknown): value is string {
   return typeof value === 'string' && ISO_8601_RE.test(value) && !Number.isNaN(Date.parse(value));
 }
 
-/** Mod įrašo turinio fingerprint'as (laukai, kuriuos mato puslapis/sitemap). */
+/** Mod įrašo leaderboard fingerprint'as (workshop copy į jį neįeina — žr. modulio komentarą). */
 export function modRecordFingerprint(rec: Rec): string {
   const coDeployed = Array.isArray(rec.coDeployed)
     ? rec.coDeployed
@@ -51,9 +50,6 @@ export function modRecordFingerprint(rec: Rec): string {
     numOrNull(rec.serverRank),
     numOrNull(rec.sizeBytes),
     strOrNull(rec.author),
-    strOrNull(rec.workshopSummary),
-    strOrNull(rec.workshopDescription),
-    strOrNull(rec.workshopModified),
     coDeployed,
   ]);
 }

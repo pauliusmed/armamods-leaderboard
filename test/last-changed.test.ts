@@ -47,6 +47,12 @@ describe('modRecordFingerprint / attachLastChanged', () => {
     assert.notEqual(modRecordFingerprint(a), modRecordFingerprint(c));
   });
 
+  it('workshop copy laukai neįtraukti į fingerprint\'ą (scope: leaderboard laukai)', () => {
+    const a = { ...base, workshopSummary: 'Old summary', workshopDescription: 'Old desc' };
+    const b = { ...base, workshopSummary: 'New summary', workshopDescription: 'New desc' };
+    assert.equal(modRecordFingerprint(a), modRecordFingerprint(b));
+  });
+
   it('naujas įrašas ir negaliojanti ankstesnė žyma gauna run laiką', () => {
     const prev = buildPreviousMap([{ ...base, lastChangedAt: 'not-a-date' }], modRecordFingerprint);
     const same: Record<string, unknown> = { ...base };
