@@ -41,6 +41,13 @@ Release history before 1.23.58 is preserved in git:
 
 ### Fixed
 
+- **Lastmod fingerprints no longer churn on rank reshuffles.**
+  Relative rank fields (`overallRank`/`playerRank`/`serverRank` on
+  mods, `sqeRank` on servers) are removed from collector fingerprints:
+  live verification showed every mod and nearly every Reforger server
+  got a fresh `<lastmod>` on the second run because ranks reshuffle
+  from other entities' movement. Absolute fields still move the
+  timestamp; dormant entities now keep theirs across runs.
 - **Canonical homepage moved to `/mods`.**
   Root `/` cannot reach the Worker in production (directory-index
   asset served before Worker routing; exact zone routes are invalid
