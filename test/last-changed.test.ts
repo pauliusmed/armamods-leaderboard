@@ -53,6 +53,13 @@ describe('modRecordFingerprint / attachLastChanged', () => {
     assert.equal(modRecordFingerprint(a), modRecordFingerprint(b));
   });
 
+  it('rank pokyčiai nekeičia fingerprint\'o (reliatyvus persimaišymas)', () => {
+    const prev = buildPreviousMap([{ ...base, lastChangedAt: OLD }], modRecordFingerprint);
+    const rec: Record<string, unknown> = { ...base, overallRank: 999, playerRank: 888, serverRank: 777 };
+    attachLastChanged([rec], prev, modRecordFingerprint, RUN_AT);
+    assert.equal(rec.lastChangedAt, OLD);
+  });
+
   it('naujas įrašas ir negaliojanti ankstesnė žyma gauna run laiką', () => {
     const prev = buildPreviousMap([{ ...base, lastChangedAt: 'not-a-date' }], modRecordFingerprint);
     const same: Record<string, unknown> = { ...base };
@@ -78,5 +85,22 @@ describe('serverRecordFingerprint', () => {
     assert.equal(serverRecordFingerprint(a), serverRecordFingerprint(b));
     const changed = { ...a, players: 11 };
     assert.notEqual(serverRecordFingerprint(a), serverRecordFingerprint(changed));
+  });
+
+  it('sqeRank pokytis nekeičia fingerprint\'o', () => {
+    const srv = {
+      id: 'srv1',
+      name: 'Srv',
+      players: 10,
+      maxPlayers: 64,
+      scenarioName: 'Everon',
+      sqeRank: 5,
+      sqeTier: 'A',
+      mods: [{ id: 'M1' }],
+    };
+    const prev = buildPreviousMap([{ ...srv, lastChangedAt: OLD }], serverRecordFingerprint);
+    const rec: Record<string, unknown> = { ...srv, sqeRank: 99 };
+    attachLastChanged([rec], prev, serverRecordFingerprint, RUN_AT);
+    assert.equal(rec.lastChangedAt, OLD);
   });
 });

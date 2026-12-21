@@ -5,7 +5,10 @@
  * KV shard'o įrašu pagal turinį keičiančius laukus (fingerprint):
  * nepasikeitęs įrašas paveldi seną laiko žymą, pasikeitęs/naujas —
  * gauna run'o laiką. Žyma atspindi shard įrašo (leaderboard)
- * laukų pokyčius, ne generavimo laiką. Workshop copy puslapyje
+ * laukų pokyčius, ne generavimo laiką. Reliatyvūs rank laukai
+ * (overall/player/server/SQE) į fingerprint'ą neįtraukti — jie
+ * persimaišo dėl kitų įrašų pokyčių ir žymą judintų kiekvieną
+ * run'ą net ir turiniui nekintant. Workshop copy puslapyje
  * ateina iš atskiro 48h cache'o ir į shard fingerprint'ą
  * nepatenka — jos redagavimas žymos nekeičia.
  */
@@ -45,9 +48,6 @@ export function modRecordFingerprint(rec: Rec): string {
     strOrNull(rec.name),
     numOrNull(rec.totalPlayers),
     numOrNull(rec.serverCount),
-    numOrNull(rec.overallRank),
-    numOrNull(rec.playerRank),
-    numOrNull(rec.serverRank),
     numOrNull(rec.sizeBytes),
     strOrNull(rec.author),
     coDeployed,
@@ -67,7 +67,6 @@ export function serverRecordFingerprint(rec: Rec): string {
     numOrNull(rec.players),
     numOrNull(rec.maxPlayers),
     strOrNull(rec.scenarioName),
-    numOrNull(rec.sqeRank),
     strOrNull(rec.sqeTier),
     modIds,
   ]);
