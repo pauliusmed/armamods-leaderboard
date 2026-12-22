@@ -15,7 +15,7 @@ interface ModConfigPanelProps {
 }
 
 const BTN =
-  'flex flex-1 items-center justify-center py-2.5 min-h-10 text-[10px] font-black uppercase tracking-widest transition-colors';
+  'flex flex-1 items-center justify-center py-2.5 min-h-10 text-sm font-medium transition-colors';
 
 export function ModConfigPanel({
   modId,
@@ -48,10 +48,10 @@ export function ModConfigPanel({
         <div className="flex items-start gap-3 min-w-0">
           <ModThumbnail modId={modId} modName={modName} game={game} size="sm" className="shrink-0" />
           <div className="min-w-0 pt-0.5">
-            <p className="text-[9px] text-gray-400 font-black uppercase tracking-[0.2em]">
+            <p className="text-sm text-gray-400 font-medium">
               Server config
             </p>
-            <p className="text-[11px] font-bold text-white leading-snug line-clamp-3 mt-1" title={modName}>
+            <p className="text-sm font-bold text-white leading-snug line-clamp-3 mt-1" title={modName}>
               {modName}
             </p>
           </div>
@@ -80,7 +80,7 @@ export function ModConfigPanel({
                   href={workshopPageUrl(modId, game)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${BTN} border border-tactical-orange/50 bg-tactical-orange/10 text-tactical-orange hover:bg-tactical-orange hover:text-black`}
+                  className={`${BTN} border border-tactical-orange/50 bg-tactical-orange/10 text-copper-text hover:bg-tactical-orange hover:text-black`}
                 >
                   Workshop ↗
                 </a>
@@ -91,13 +91,13 @@ export function ModConfigPanel({
               type="button"
               onClick={() => setSnippetOpen((open) => !open)}
               aria-expanded={snippetOpen}
-              className="w-full text-[9px] font-black uppercase tracking-[0.15em] text-gray-400 hover:text-tactical-orange transition-colors text-left"
+              className="w-full text-sm font-medium text-gray-400 hover:text-copper-text transition-colors text-left"
             >
               {snippetOpen ? '− Hide config snippet' : '+ Show config snippet'}
             </button>
 
             {snippetOpen && (
-              <pre className="w-full min-w-0 overflow-x-auto p-3 bg-black/40 border border-white/5 text-[10px] leading-relaxed text-emerald-200/90 font-mono whitespace-pre">
+              <pre className="w-full min-w-0 overflow-x-auto p-3 bg-black/40 border border-white/5 text-sm leading-relaxed text-emerald-200/90 font-mono whitespace-pre">
                 {previewSnippet}
               </pre>
             )}
@@ -107,7 +107,7 @@ export function ModConfigPanel({
             href={workshopPageUrl(modId, game)}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${BTN} w-full border border-tactical-orange/50 bg-tactical-orange/10 text-tactical-orange hover:bg-tactical-orange hover:text-black`}
+            className={`${BTN} w-full border border-tactical-orange/50 bg-tactical-orange/10 text-copper-text hover:bg-tactical-orange hover:text-black`}
           >
             {workshopLabel(game)} ↗
           </a>
@@ -116,8 +116,8 @@ export function ModConfigPanel({
         <p
           role="status"
           aria-live="polite"
-          className={`text-[9px] font-black uppercase tracking-[0.15em] text-center min-h-[14px] ${
-            hint ? 'text-tactical-orange' : 'text-transparent'
+          className={`text-sm font-medium text-center min-h-[14px] ${
+            hint ? 'text-copper-text' : 'text-transparent'
           }`}
         >
           {hint ?? '\u00a0'}

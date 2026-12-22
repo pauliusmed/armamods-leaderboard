@@ -194,7 +194,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
       setError(null);
     } catch (err) {
       if (signal?.aborted) return;
-      setError(err instanceof Error ? err.message : 'Failed to load mission data');
+      setError(err instanceof Error ? err.message : 'Failed to load mod data');
     } finally {
       if (!signal?.aborted) {
         setLoading(false);
@@ -237,13 +237,13 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
     const total = sortedDeployedServers.length;
     if (total === 0) return 'No active nodes';
     if (total <= DEPLOYED_SERVERS_PER_PAGE) {
-      return isMobileChart ? `${total} nodes` : `Displaying ${total} Intel Nodes`;
+      return isMobileChart ? `${total} servers` : `${total} servers`;
     }
     const from = (serversPage - 1) * DEPLOYED_SERVERS_PER_PAGE + 1;
     const to = Math.min(serversPage * DEPLOYED_SERVERS_PER_PAGE, total);
     return isMobileChart
       ? `${from}–${to} of ${total}`
-      : `Displaying ${from}–${to} of ${total} Intel Nodes`;
+      : `${from}–${to} of ${total} servers`;
   }, [sortedDeployedServers.length, serversPage, isMobileChart]);
 
   const paginatedDeployedServers = useMemo(() => {
@@ -271,11 +271,11 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
     <div className="space-y-8">
       <StatusState
         type="error"
-        message={error || 'Module not found in registry'}
+        message={error || 'Mod not found'}
         onAction={() => loadMod(selectedDays)}
         actionText="Re-scan"
       />
-      <Link to={`${gp}/`} className="block text-center text-tactical-orange font-black uppercase tracking-[0.4em] text-[10px] hover:underline">
+      <Link to={`${gp}/`} className="block text-center text-copper-text font-medium text-sm hover:underline">
         ← Return to Database
       </Link>
     </div>
@@ -321,9 +321,9 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
       />
       <Link
         to={`${gp}/`}
-        className="block mb-6 text-gray-400 hover:text-tactical-orange hover:bg-white/[0.02] text-[10px] font-black uppercase tracking-[0.3em] transition-colors"
+        className="block mb-6 text-gray-400 hover:text-copper-text hover:bg-white/[0.02] text-sm font-medium transition-colors"
       >
-        ← [ Back to Registry ]
+        ← Back to mods
       </Link>
 
       <ModWorkshopUnavailableBanner
@@ -350,8 +350,8 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
 
             <div className={`order-2 min-w-0 space-y-5 ${heroGalleryStatus === 'ready' ? 'lg:border-l lg:border-white/5 lg:pl-8' : ''}`}>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-tactical-orange font-black text-[10px] uppercase tracking-[0.5em]">GUI</span>
-                <code className="px-2.5 py-1 bg-zinc-900 border border-white/10 text-tactical-orange font-mono text-xs sm:text-sm font-bold tracking-widest select-all">
+                <span className="text-copper-text font-medium text-sm">{game === 'reforger' ? 'GUID' : 'ID'}</span>
+                <code className="px-2.5 py-1 bg-zinc-900 border border-white/10 text-copper-text font-mono text-sm sm:text-sm font-bold select-all">
                   {mod.id}
                 </code>
                 <button
@@ -359,8 +359,8 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                   onClick={async () => {
                     try { await navigator.clipboard.writeText(mod.id); setCopiedGui(true); setTimeout(() => setCopiedGui(false), 1500); } catch {}
                   }}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-zinc-900 border border-white/10 text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-white hover:border-white/20 transition-colors"
-                  aria-label="Copy GUI"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-zinc-900 border border-white/10 text-sm font-medium text-gray-400 hover:text-white hover:border-white/20 transition-colors"
+                  aria-label="Copy ID"
                 >
                   {copiedGui ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                   {copiedGui ? 'Copied' : 'Copy'}
@@ -380,7 +380,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                 )}
                 <div className="min-w-0 space-y-3 flex-1">
                   <div className="flex flex-wrap items-start gap-3">
-                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white uppercase tracking-tighter leading-none break-words flex-1 min-w-0">
+                    <h1 className="text-xl sm:text-3xl lg:text-4xl font-black text-white leading-tight break-words flex-1 min-w-0">
                       {mod.name}
                     </h1>
                     <FavoriteModButton
@@ -391,13 +391,13 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                     />
                   </div>
                   {mod.author && (
-                    <p className="text-gray-400 font-bold uppercase tracking-[0.2em] text-[10px] sm:text-xs">
+                    <p className="text-gray-400 font-medium text-sm sm:text-sm">
                       Workshop author ·{' '}
                       <ModAuthorLink author={mod.author} game={game} />
                     </p>
                   )}
                   {(mod.workshopCreated || mod.workshopModified) && (
-                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-bold uppercase tracking-[0.15em] text-gray-400">
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-gray-400">
                       {mod.workshopCreated && (
                         <span>
                           Created · <span className="text-gray-300 font-mono tabular-nums">{mod.workshopCreated}</span>
@@ -417,31 +417,31 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                   {mod.workshopSummary}
                 </p>
               ) : (
-                <p className="text-gray-400 font-bold uppercase tracking-[0.2em] text-[10px] sm:text-xs leading-relaxed">
+                <p className="text-gray-400 font-medium text-sm sm:text-sm leading-relaxed">
                   {MOD_DETAIL_LIVE_FALLBACK}
                 </p>
               )}
 
               <div className="space-y-2">
-                <p className="text-[9px] text-gray-400 font-black uppercase tracking-[0.3em]">Live stats</p>
+                <p className="text-sm text-gray-400 font-medium">Live stats</p>
                 <div className="grid grid-cols-3 gap-2 w-full">
                   <div className="px-3 py-3 bg-zinc-900/70 border border-white/10 min-w-0">
                     <p className="font-mono text-lg sm:text-xl font-black text-white tabular-nums truncate">
                       {(mod.stats?.totalPlayers || mod.totalPlayers || 0).toLocaleString()}
                     </p>
-                    <p className="text-[8px] text-gray-400 font-black uppercase tracking-[0.12em] mt-1">Personnel</p>
+                    <p className="text-[13px] text-gray-400 font-medium mt-1">Players</p>
                   </div>
                   <div className="px-3 py-3 bg-zinc-900/70 border border-white/10 min-w-0">
                     <p className="font-mono text-lg sm:text-xl font-black text-white tabular-nums truncate">
                       {(mod.stats?.serverCount || mod.serverCount || 0).toLocaleString()}
                     </p>
-                    <p className="text-[8px] text-gray-400 font-black uppercase tracking-[0.12em] mt-1">Servers</p>
+                    <p className="text-[13px] text-gray-400 font-medium mt-1">Servers</p>
                   </div>
                   <div className="px-3 py-3 bg-zinc-900/70 border border-white/10 min-w-0">
-                    <p className="font-mono text-lg sm:text-xl font-black text-tactical-orange tabular-nums truncate">
+                    <p className="font-mono text-lg sm:text-xl font-black text-copper-text tabular-nums truncate">
                       {(mod.stats?.marketShare || 0).toFixed(1)}%
                     </p>
-                    <p className="text-[8px] text-gray-400 font-black uppercase tracking-[0.12em] mt-1">Share</p>
+                    <p className="text-[13px] text-gray-400 font-medium mt-1">Share</p>
                   </div>
                 </div>
               </div>
@@ -449,15 +449,15 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
               <div className="grid grid-cols-2 gap-3 w-full">
                 {game === 'reforger' && (
                   <div className="px-4 py-4 bg-zinc-900 border border-white/10 text-center flex flex-col justify-center min-h-[88px]">
-                    <p className="text-[9px] text-gray-400 font-black uppercase tracking-[0.3em] mb-1">Download</p>
-                    <p className="text-lg sm:text-xl font-black font-mono text-tactical-orange tabular-nums leading-none">
+                    <p className="text-sm text-gray-400 font-medium mb-1">Download</p>
+                    <p className="text-lg sm:text-xl font-black font-mono text-copper-text tabular-nums leading-none">
                       {formatBytes(mod.sizeBytes)}
                     </p>
-                    <p className="text-[8px] text-gray-400 font-bold uppercase tracking-widest mt-1.5">Workshop ver.</p>
+                    <p className="text-[13px] text-gray-400 font-medium mt-1.5">Workshop ver.</p>
                   </div>
                 )}
                 <div className={`px-4 py-4 bg-zinc-900 border border-white/10 text-center flex flex-col justify-center min-h-[88px] ${game !== 'reforger' ? 'col-span-2' : ''}`}>
-                  <p className="text-[9px] text-gray-400 font-black uppercase tracking-[0.3em] mb-1">Overall Rank</p>
+                  <p className="text-sm text-gray-400 font-medium mb-1">Overall Rank</p>
                   <p className="text-3xl font-black text-white">#{mod.stats?.overallRank ?? mod.overallRank ?? '—'}</p>
                 </div>
               </div>
@@ -480,13 +480,10 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
           )}
         </header>
 
-          {/* Affiliate Section */}
-          <AffiliateBanner />
-
           <section className="space-y-6 sm:space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-white/5 pb-6">
-              <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter flex items-center gap-3">
-                <TrendingUp className="w-6 h-6 sm:w-7 sm:h-7 text-tactical-orange shrink-0" aria-hidden="true" />
+              <h2 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+                <TrendingUp className="w-6 h-6 sm:w-7 sm:h-7 text-copper-text shrink-0" aria-hidden="true" />
                 Performance Timeline
               </h2>
               <div className="flex gap-2 p-1 bg-zinc-900 border border-white/10">
@@ -498,7 +495,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                   <button
                     key={opt.label}
                     onClick={() => setSelectedDays(opt.value)}
-                    className={`min-h-11 px-4 py-2 sm:py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
+                    className={`min-h-11 px-4 py-2 sm:py-1 text-sm font-medium transition-all ${
                       selectedDays === opt.value
                         ? 'bg-tactical-orange text-black'
                         : 'text-gray-400 hover:text-white hover:bg-white/5'
@@ -514,10 +511,10 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
               <div
                 className={`flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 border rounded-lg ${PATCH_STATUS_STYLE[patchInsight.row.status]}`}
               >
-                <span className="text-[10px] font-black uppercase tracking-widest">
+                <span className="text-sm font-medium">
                   {AUDIT_STATUS_SHORT[patchInsight.row.status]}
                 </span>
-                <p className="text-[11px] opacity-90 flex-1">{patchInsight.row.title}</p>
+                <p className="text-sm opacity-90 flex-1">{patchInsight.row.title}</p>
                 {patchInsight.row.dropPct != null && patchInsight.row.dropPct > 0 && (
                   <span className="text-sm font-black text-red-400 shrink-0">
                     −{patchInsight.row.dropPct}%
@@ -526,7 +523,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                 {patchInsight.broken && (
                   <Link
                     to="/audit"
-                    className="inline-block min-h-11 leading-[44px] text-[9px] font-bold uppercase tracking-widest text-tactical-orange hover:underline shrink-0"
+                    className="inline-block min-h-11 leading-[44px] text-sm font-medium text-copper-text hover:underline shrink-0"
                   >
                     Config audit →
                   </Link>
@@ -537,18 +534,18 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
             <Card>
               <CardContent className="p-4 sm:p-6 lg:p-8 h-[340px] sm:h-[400px]">
                 {!chartHistory || chartHistory.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full text-gray-400 font-bold uppercase tracking-widest text-[10px] space-y-2 px-4 text-center">
+                  <div className="flex flex-col items-center justify-center h-full text-gray-400 font-medium text-sm space-y-2 px-4 text-center">
                     <span>{CHART_NO_DATA_TITLE}</span>
-                    <span className="text-[8px] opacity-70 font-medium normal-case tracking-normal">
+                    <span className="text-[13px] opacity-70 font-medium">
                       {freshness.isStale ? CHART_NO_DATA_SYNC_PAUSED : CHART_NO_DATA_INACTIVE}
                     </span>
                   </div>
                 ) : (
                   <div className="flex flex-col h-full gap-3 min-w-0">
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[9px] font-bold uppercase tracking-widest text-gray-400 shrink-0">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-gray-400 shrink-0">
                       <span className="inline-flex items-center gap-2">
                         <span className="w-4 h-0.5 bg-[#f97316] rounded" aria-hidden />
-                        Personnel
+                        Players
                       </span>
                       <span className="inline-flex items-center gap-2">
                         <span className="w-4 h-0.5 bg-[#db2777] rounded" aria-hidden />
@@ -565,7 +562,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                         >
                           <span className="w-3 h-3 rounded-sm bg-amber-500/25 border border-amber-500/40" aria-hidden />
                           {CHART_SYNC_GAP_LEGEND}
-                          <span className="font-mono normal-case tracking-normal">
+                          <span className="font-mono">
                             {formatGapSummary(syncGaps)}
                           </span>
                         </span>
@@ -612,7 +609,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                           }
                           return `${d.getMonth()+1}/${d.getDate()}`;
                         }}
-                        tick={{ fontSize: isMobileChart ? 9 : 10, fill: '#666', fontWeight: 'bold' }}
+                        tick={{ fontSize: 13, fill: '#A4ABB6', fontWeight: 500 }}
                         axisLine={false}
                         tickLine={false}
                         minTickGap={isMobileChart ? 24 : 16}
@@ -620,7 +617,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                       <YAxis
                         yAxisId="players"
                         stroke="#f97316"
-                        tick={{ fontSize: isMobileChart ? 9 : 10, fill: '#f97316', fontWeight: 'bold' }}
+                        tick={{ fontSize: 13, fill: '#f97316', fontWeight: 500 }}
                         axisLine={false}
                         tickLine={false}
                         width={isMobileChart ? 36 : 48}
@@ -646,15 +643,15 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                         ]}
                         stroke="#3b82f6"
                         tickFormatter={(val) => `#${val}`}
-                        tick={{ fontSize: 10, fill: '#3b82f6', fontWeight: 'bold' }}
+                        tick={{ fontSize: 13, fill: '#3b82f6', fontWeight: 500 }}
                         axisLine={false}
                         tickLine={false}
                         width={isMobileChart ? 0 : 40}
                       />
                       <Tooltip
                         contentStyle={{ backgroundColor: '#18181b', border: '1px solid #333', borderRadius: '4px' }}
-                        itemStyle={{ fontSize: '12px', fontWeight: 'bold' }}
-                        labelStyle={{ color: '#666', fontSize: '10px', fontWeight: 'bold', marginBottom: '8px' }}
+                        itemStyle={{ fontSize: '14px', fontWeight: 500 }}
+                        labelStyle={{ color: '#A4ABB6', fontSize: '13px', fontWeight: 'bold', marginBottom: '8px' }}
                         formatter={(value, name) => {
                           if (name === "Overall Rank") return [`#${value}`, name];
                           return [value, name];
@@ -687,7 +684,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                                       value: patch.label,
                                       position: 'insideTopLeft',
                                       fill: '#fbbf24',
-                                      fontSize: 10,
+                                      fontSize: 13,
                                       fontWeight: 700,
                                     }
                               }
@@ -699,7 +696,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                         yAxisId="players"
                         type="monotone"
                         dataKey="totalPlayers"
-                        name="Deployed Personnel"
+                        name="Players"
                         stroke="#f97316"
                         strokeWidth={3}
                         dot={false}
@@ -740,26 +737,26 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
               <div className="flex gap-4 p-4 bg-zinc-900/30 border border-white/5 rounded-sm">
                 <div className="w-1 h-full bg-[#f97316]" />
                 <div>
-                  <h4 className="text-[10px] font-black text-white uppercase tracking-[0.2em] mb-1">Deployed Personnel</h4>
-                  <p className="text-[9px] text-gray-400 font-bold leading-relaxed uppercase">
-                    Total player count. <span className="text-tactical-orange">Higher is better</span> – indicates a larger active player base.
+                  <h4 className="text-sm font-medium text-white mb-1">Players</h4>
+                  <p className="text-sm text-gray-400 font-medium leading-relaxed">
+                    Total player count. <span className="text-copper-text">Higher is better</span> – indicates a larger active player base.
                   </p>
                 </div>
               </div>
               <div className="flex gap-4 p-4 bg-zinc-900/30 border border-white/5 rounded-sm">
                 <div className="w-1 h-full bg-[#db2777]" />
                 <div>
-                  <h4 className="text-[10px] font-black text-white uppercase tracking-[0.2em] mb-1">Active Servers</h4>
-                  <p className="text-[9px] text-gray-400 font-bold leading-relaxed uppercase">
-                    Network presence. <span className="text-pink-500">Higher is better</span> – indicates wider deployment across server nodes.
+                  <h4 className="text-sm font-medium text-white mb-1">Active Servers</h4>
+                  <p className="text-sm text-gray-400 font-medium leading-relaxed">
+                    Servers running the mod. <span className="text-pink-500">Higher is better</span> – more servers run this mod.
                   </p>
                 </div>
               </div>
               <div className="flex gap-4 p-4 bg-zinc-900/30 border border-white/5 rounded-sm">
                 <div className="w-1 h-full bg-[#3b82f6]" />
                 <div>
-                  <h4 className="text-[10px] font-black text-white uppercase tracking-[0.2em] mb-1">Overall Rank</h4>
-                  <p className="text-[9px] text-gray-400 font-bold leading-relaxed uppercase">
+                  <h4 className="text-sm font-medium text-white mb-1">Overall Rank</h4>
+                  <p className="text-sm text-gray-400 font-medium leading-relaxed">
                     Global standing. <span className="text-blue-500">Higher visual position is better</span> – Rank #1 is at the top of the axis.
                   </p>
                 </div>
@@ -767,26 +764,29 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
             </div>
           </section>
 
+          {/* Affiliate Section */}
+          <AffiliateBanner />
+
           {/* Workshop-declared dependencies (Reforger) */}
           {game === 'reforger' && (
             <section className="space-y-6 sm:space-y-8 animate-in fade-in duration-700">
               <div className="border-b border-white/5 pb-6">
-                <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter flex items-center gap-3">
-                  <Package className="w-6 h-6 sm:w-7 sm:h-7 text-tactical-orange shrink-0" aria-hidden="true" />
+                <h2 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+                  <Package className="w-6 h-6 sm:w-7 sm:h-7 text-copper-text shrink-0" aria-hidden="true" />
                   Required Dependencies
                 </h2>
-                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1 max-w-2xl">
+                <p className="text-sm text-gray-400 font-medium mt-1 max-w-2xl">
                   Author-declared on Reforger Workshop — technical install requirements, not popularity stats
                 </p>
               </div>
 
               {depsLoading ? (
-                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest animate-pulse">
+                <p className="text-sm text-gray-400 font-medium animate-pulse">
                   Resolving workshop dependency tree…
                 </p>
               ) : dependencies.length === 0 ? (
                 <p className="text-sm text-gray-400 font-medium">
-                  No declared dependencies for this mod (standalone module).
+                  No declared dependencies for this mod (standalone mod).
                 </p>
               ) : (
                 <ModDependencyTable deps={dependencies} game={game} total={depsMeta} />
@@ -796,18 +796,18 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
 
           <section className="space-y-6 sm:space-y-8">
             <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between border-b border-white/5 pb-6">
-              <h2 className="text-xl sm:text-3xl font-black text-white uppercase tracking-tighter leading-tight flex items-center gap-3">
-                <ServerIcon className="w-5 h-5 sm:w-7 sm:h-7 text-tactical-orange shrink-0" aria-hidden="true" />
-                Active Deployed Servers
+              <h2 className="text-xl sm:text-3xl font-black text-white leading-tight flex items-center gap-3">
+                <ServerIcon className="w-5 h-5 sm:w-7 sm:h-7 text-copper-text shrink-0" aria-hidden="true" />
+                Servers using this mod
               </h2>
-              <span className="text-[10px] sm:text-[10px] font-black text-gray-400 uppercase tracking-wide sm:tracking-widest shrink-0">
+              <span className="text-sm sm:text-sm font-medium text-gray-400 shrink-0">
                 {deployedServersLabel}
               </span>
             </div>
 
             {sortedDeployedServers.length === 0 ? (
               <div className="p-12 sm:p-20 text-center border-2 border-dashed border-white/5">
-                <p className="text-lg sm:text-xl font-black text-gray-700 uppercase tracking-widest">No active deployments detected</p>
+                <p className="text-lg sm:text-xl font-black text-gray-400">No servers are running this mod right now</p>
               </div>
             ) : (
               <>

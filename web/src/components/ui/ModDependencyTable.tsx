@@ -38,7 +38,7 @@ export function DependencyRow({ dep, game = 'reforger' }: DependencyRowProps) {
           <ModThumbnail modId={dep.id} modName={dep.name} game={game} size="sm" />
           <Link
             to={`${gp}/mod/${dep.id}`}
-            className="min-w-0 text-[13px] font-bold tracking-tight text-white group-hover:text-tactical-orange transition-colors line-clamp-2"
+            className="min-w-0 text-[15px] font-bold text-white group-hover:text-copper-text transition-colors line-clamp-2"
             title={dep.name}
           >
             {dep.name}
@@ -47,25 +47,25 @@ export function DependencyRow({ dep, game = 'reforger' }: DependencyRowProps) {
       </td>
 
       <td className="py-3 md:py-2.5 px-4 align-middle whitespace-nowrap">
-        <span className="font-mono text-xs tabular-nums text-gray-400">
+        <span className="font-mono text-sm tabular-nums text-gray-400">
           {dep.version ? `v${dep.version}` : '—'}
         </span>
       </td>
 
       <td className="hidden md:table-cell py-3 md:py-2.5 px-4 align-middle">
         {hasLive ? (
-          <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+          <span className="text-sm font-medium text-gray-400">
             {(dep.totalPlayers ?? 0).toLocaleString()} players · {dep.serverCount ?? 0} servers
           </span>
         ) : (
-          <span className="text-[10px] font-bold uppercase tracking-widest text-gray-700">
+          <span className="text-sm font-medium text-gray-400">
             No BM telemetry
           </span>
         )}
       </td>
 
       <td className="hidden sm:table-cell py-3 md:py-2.5 px-4 text-right align-middle whitespace-nowrap">
-        <span className="font-mono text-xs tabular-nums text-gray-400">
+        <span className="font-mono text-sm tabular-nums text-gray-400">
           {formatBytes(dep.sizeBytes)}
         </span>
       </td>
@@ -77,7 +77,7 @@ export function DependencyRow({ dep, game = 'reforger' }: DependencyRowProps) {
             href={workshopUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 px-2.5 py-1.5 border border-tactical-orange/40 text-[9px] font-black uppercase tracking-widest text-tactical-orange hover:bg-tactical-orange hover:text-black transition-colors"
+            className="inline-flex items-center justify-center min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 px-2.5 py-1.5 border border-tactical-orange/40 text-sm font-medium text-copper-text hover:bg-tactical-orange hover:text-black transition-colors"
           >
             {game === 'arma3' ? 'Steam' : 'Workshop'} ↗
           </a>
@@ -120,17 +120,17 @@ export function ModDependencyTable({
   const allSizesKnown = total != null && total.totalSizeCount > 0 && total.knownSizeCount === total.totalSizeCount;
 
   return (
-    <div className="border border-white/5 bg-black/40">
+    <div className="border border-white/10 bg-surface-card">
       {total != null && total.totalBytes != null && total.totalSizeCount > 0 && (
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-3 border-b border-white/10 bg-white/[0.03]">
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">
+          <span className="text-sm font-medium text-gray-400">
             Total modpack size
           </span>
-          <span className="font-mono text-sm sm:text-base font-black text-tactical-orange tabular-nums">
+          <span className="font-mono text-sm sm:text-base font-black text-copper-text tabular-nums">
             {allSizesKnown ? formatBytes(total.totalBytes) : `~${formatBytes(total.totalBytes)}`}
           </span>
           {!allSizesKnown && (
-            <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400">
+            <span className="text-sm font-medium text-gray-400">
               sizes known {total.knownSizeCount}/{total.totalSizeCount}
             </span>
           )}
@@ -141,7 +141,7 @@ export function ModDependencyTable({
           <thead>
             <tr className="border-b border-white/10">
               <SortableTh
-                label="Required module"
+                label="Required mod"
                 sortKey="name"
                 activeSort={sortBy}
                 sortDir={sortDir}

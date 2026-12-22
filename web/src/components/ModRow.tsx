@@ -47,17 +47,17 @@ export function ModRow({
 
   return (
     <tr
-      className={`group border-b border-white/5 hover:bg-white/[0.03] transition-colors ${
+      className={`group border-b border-white/5 hover:bg-surface-elevated transition-colors ${
         pinned ? 'bg-tactical-orange/[0.04]' : ''
       }`}
     >
       <td className="w-14 py-3 md:py-2.5 pl-4 pr-2 align-middle">
         <span
           className={`font-mono text-sm tabular-nums ${
-            isTop3 ? 'text-tactical-orange font-bold' : 'text-gray-400'
+            isTop3 ? 'text-copper-text font-bold' : 'text-gray-400'
           }`}
         >
-          {rank != null ? String(rank).padStart(2, '0') : '–'}
+          {rank ?? '–'}
         </span>
       </td>
 
@@ -74,14 +74,14 @@ export function ModRow({
           <div className="min-w-0">
             <Link
               to={`${gp}/mod/${mod.id}`}
-              className="block text-[13px] font-bold tracking-tight text-white group-hover:text-tactical-orange transition-colors line-clamp-1"
+              className="block text-[15px] font-bold text-white group-hover:text-copper-text transition-colors line-clamp-1"
               title={mod.name}
             >
               {mod.name}
             </Link>
             <ModWorkshopStatusBadge status={workshopStatus} game={game} className="mt-1" />
             <div className="mt-1 flex items-center gap-1 md:hidden">
-              <code className="px-1 py-0.5 bg-zinc-900 border border-white/10 text-[8px] font-mono text-gray-400 tracking-widest select-all max-w-[110px] truncate" title={mod.id}>
+              <code className="px-1 py-0.5 bg-zinc-900 border border-white/10 text-[13px] font-mono text-gray-400 select-all max-w-[110px] truncate" title={mod.id}>
                 {mod.id}
               </code>
               <button
@@ -104,8 +104,8 @@ export function ModRow({
                 <span className="md:hidden">
                   <ModAuthorCell modId={mod.id} game={game} author={mod.author} className="mt-0.5" />
                 </span>
-                <p className="md:hidden mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-[10px] font-mono tabular-nums text-gray-400">
-                  <span>{mod.serverCount} deploy</span>
+                <p className="md:hidden mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-sm font-mono tabular-nums text-gray-400">
+                  <span>{mod.serverCount} servers</span>
                   <span>{share.toFixed(1)}% share</span>
                   {game === 'reforger' && mod.sizeBytes != null && (
                     <span>{formatBytes(mod.sizeBytes)}</span>
@@ -126,7 +126,7 @@ export function ModRow({
       {isLeaderboard && (
         <td className="hidden md:table-cell w-[132px] py-3 md:py-2.5 px-3 align-middle">
           <div className="flex items-center justify-center gap-1">
-            <code className="px-1.5 py-0.5 bg-zinc-900 border border-white/10 text-[9px] font-mono text-gray-400 tracking-widest select-all max-w-[86px] truncate" title={mod.id}>
+            <code className="px-1.5 py-0.5 bg-zinc-900 border border-white/10 text-sm font-mono text-gray-400 select-all max-w-[86px] truncate" title={mod.id}>
               {mod.id}
             </code>
             <button
@@ -155,18 +155,18 @@ export function ModRow({
       </td>
 
       <td className="hidden md:table-cell w-[4.5rem] py-3 md:py-2.5 px-4 text-right align-middle tabular-nums">
-        <span className="font-mono text-sm tabular-nums text-gray-300">{mod.serverCount}</span>
+        <span className="font-mono text-sm tabular-nums text-gray-300">{(mod.serverCount || 0).toLocaleString('en-US')}</span>
       </td>
 
       <td className="hidden md:table-cell w-[5rem] py-3 md:py-2.5 px-4 text-right align-middle tabular-nums">
-        <span className="font-mono text-xs tabular-nums text-gray-400">
+        <span className="font-mono text-sm tabular-nums text-gray-400">
           {formatBytes(mod.sizeBytes)}
         </span>
       </td>
 
       <td className="hidden md:table-cell w-[7.5rem] py-3 md:py-2.5 pl-4 pr-4 align-middle">
         <div className="flex items-center justify-end gap-3">
-          <span className="font-mono text-xs tabular-nums text-tactical-orange/80">
+          <span className="font-mono text-sm tabular-nums text-copper-text">
             {share.toFixed(1)}%
           </span>
           <div className="w-16 h-[3px] bg-white/5 overflow-hidden">

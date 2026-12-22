@@ -82,7 +82,7 @@ export function GalleryLightbox({
         <button
           type="button"
           onClick={() => go(-1)}
-          className="absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-20 min-h-11 min-w-11 flex items-center justify-center bg-black/70 border border-white/10 text-white hover:border-tactical-orange/50 hover:text-tactical-orange transition-colors text-xl"
+          className="absolute left-0 sm:-left-4 top-1/2 -translate-y-1/2 z-20 min-h-11 min-w-11 flex items-center justify-center bg-black/70 border border-white/10 text-white hover:border-tactical-orange/50 hover:text-copper-text transition-colors text-xl"
           aria-label="Previous screenshot"
         >
           ‹
@@ -101,7 +101,7 @@ export function GalleryLightbox({
         <button
           type="button"
           onClick={() => go(1)}
-          className="absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-20 min-h-11 min-w-11 flex items-center justify-center bg-black/70 border border-white/10 text-white hover:border-tactical-orange/50 hover:text-tactical-orange transition-colors text-xl"
+          className="absolute right-0 sm:-right-4 top-1/2 -translate-y-1/2 z-20 min-h-11 min-w-11 flex items-center justify-center bg-black/70 border border-white/10 text-white hover:border-tactical-orange/50 hover:text-copper-text transition-colors text-xl"
           aria-label="Next screenshot"
         >
           ›
@@ -136,7 +136,7 @@ export function GalleryLightbox({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between w-full mb-3 gap-4">
-          <p className="text-[10px] font-black uppercase tracking-[0.25em] text-gray-400 truncate">
+          <p className="text-sm font-medium text-gray-400 truncate">
             {label}
             {hasMultiple && (
               <span className="text-gray-400 ml-2 tabular-nums">
@@ -149,14 +149,14 @@ export function GalleryLightbox({
               href={image.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-tactical-orange transition-colors px-2 py-1 border border-white/10 hover:border-tactical-orange/40"
+              className="text-sm font-medium text-gray-400 hover:text-copper-text transition-colors px-2 py-1 border border-white/10 hover:border-tactical-orange/40"
             >
               Full size ↗
             </a>
             <button
               type="button"
               onClick={onClose}
-              className="min-h-11 min-w-11 flex items-center justify-center border border-white/10 text-white hover:border-tactical-orange/50 hover:text-tactical-orange transition-colors text-lg leading-none"
+              className="min-h-11 min-w-11 flex items-center justify-center border border-white/10 text-white hover:border-tactical-orange/50 hover:text-copper-text transition-colors text-lg leading-none"
               aria-label="Close preview"
             >
               ×

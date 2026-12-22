@@ -356,8 +356,8 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
         onAction={() => loadServer(selectedDays)}
         actionText="Re-establish Connection"
       />
-      <Link to={`${gp}/servers`} className="block text-center text-tactical-orange font-black uppercase tracking-[0.4em] text-[10px] hover:underline">
-        ← Return to Network Map
+      <Link to={`${gp}/servers`} className="block text-center text-copper-text font-medium text-sm hover:underline">
+        ← Back to servers
       </Link>
     </div>
   );
@@ -391,14 +391,14 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
         ])}
       />
       <header className="space-y-6">
-        <Link to={`${gp}/servers`} className="inline-flex items-center gap-4 text-gray-400 hover:text-tactical-orange font-black uppercase tracking-[0.3em] text-[10px] transition-all hover:-translate-x-2">
-          ← [ Back to Network ]
+        <Link to={`${gp}/servers`} className="inline-flex items-center gap-4 text-gray-400 hover:text-copper-text font-medium text-sm transition-all hover:-translate-x-2">
+          ← Back to servers
         </Link>
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-white/10 pb-12">
           <div className="space-y-4">
-            <span className="text-tactical-orange font-black text-[10px] uppercase tracking-[0.5em]">SERVER NODE: {server.id}</span>
+            <span className="text-copper-text font-medium text-sm">Server ID {server.id}</span>
             <div className="flex flex-wrap items-start gap-4">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white uppercase tracking-tighter leading-none flex-1 min-w-0">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-none flex-1 min-w-0">
                 {server.name}
               </h1>
               <FavoriteServerButton
@@ -412,15 +412,15 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
               <ServerStatusBadge status={server.bmStatus} size="md" />
               <BmLastSeenHint status={server.bmStatus} lastSeenAt={server.bmLastSeenAt} />
             </div>
-            <p className="text-xl font-mono text-gray-400 font-bold uppercase tracking-widest">
+            <p className="text-xl font-mono text-gray-400 font-bold">
               {server.ip}:{server.port}
             </p>
             {server.scenarioName && (
-              <p className="text-sm font-bold uppercase tracking-[0.15em] text-gray-400 max-w-3xl">
+              <p className="text-sm font-bold text-gray-400 max-w-3xl">
                 Scenario ·{' '}
                 <Link
                   to={`${gp}/scenarios?s=${encodeURIComponent(server.scenarioName)}`}
-                  className="text-gray-400 hover:text-tactical-orange transition-colors"
+                  className="text-gray-400 hover:text-copper-text transition-colors"
                 >
                   {server.scenarioName}
                 </Link>
@@ -430,8 +430,8 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
           <div className="flex flex-col gap-3">
             <div className="flex gap-4">
               <div className="px-10 py-6 bg-zinc-900 border border-white/10 text-center">
-                <p className="text-[9px] text-gray-400 font-black uppercase tracking-[0.3em] mb-1">Overall Rank</p>
-                <p className="text-3xl font-black text-tactical-orange tracking-tighter italic">#{server.sqeRank || '-'}</p>
+                <p className="text-sm text-gray-400 font-medium mb-1">Overall Rank</p>
+                <p className="text-3xl font-black text-copper-text">#{server.sqeRank || '-'}</p>
                 {server.sqeTier && (
                   <div className="mt-2 flex justify-center">
                     <TierBadge tier={server.sqeTier} size="md" />
@@ -442,21 +442,21 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
             <button
               type="button"
               onClick={() => setEmbedOpen((o) => !o)}
-              className="self-end min-h-11 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-tactical-orange border border-white/5 hover:border-tactical-orange/40 px-4 py-2 bg-zinc-900 transition-colors"
+              className="self-end min-h-11 text-sm font-medium text-gray-400 hover:text-copper-text border border-white/5 hover:border-tactical-orange/40 px-4 py-2 bg-zinc-900 transition-colors"
             >
-              {embedOpen ? 'Close Embed' : 'Embed Badge'}
+              {embedOpen ? 'Close' : 'Embed badge'}
             </button>
             {embedOpen && (
               <div className="self-end w-full max-w-md bg-zinc-900 border border-white/5 p-5 space-y-4">
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400">Badge Preview</p>
+                <p className="text-sm font-medium text-gray-400">Badge Preview</p>
                 <div className="bg-black/40 border border-white/5 p-3 flex justify-center">
                   <img src={badgeUrl} alt={`${server.name} rank badge`} className="max-w-full h-auto" />
                 </div>
-                <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">
+                <p className="text-sm text-gray-400 font-medium">
                   Updates automatically — shows your live tier and rank.
                 </p>
                 {import.meta.env.DEV && (
-                  <p className="text-[8px] text-gray-700 font-bold uppercase tracking-widest">
+                  <p className="text-[13px] text-gray-400 font-medium">
                     Preview loads from production — broken image locally until badge API is deployed; tier may show — until collector runs.
                   </p>
                 )}
@@ -467,16 +467,16 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                 ] as const).map(({ key, label, value }) => (
                   <div key={key} className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400">{label}</span>
+                      <span className="text-sm font-medium text-gray-400">{label}</span>
                       <button
                         type="button"
                         onClick={() => void handleCopy(key, value)}
-                        className="min-h-11 px-3 text-[9px] font-black uppercase tracking-widest text-gray-400 hover:text-tactical-orange transition-colors"
+                        className="min-h-11 px-3 text-sm font-medium text-gray-400 hover:text-copper-text transition-colors"
                       >
                         {copiedKey === key ? 'Copied' : 'Copy'}
                       </button>
                     </div>
-                    <pre className="text-[9px] font-mono text-gray-400 bg-black/40 border border-white/5 p-2 overflow-x-auto whitespace-pre-wrap break-all">
+                    <pre className="text-sm font-mono text-gray-400 bg-black/40 border border-white/5 p-2 overflow-x-auto whitespace-pre-wrap break-all">
                       {value}
                     </pre>
                   </div>
@@ -489,36 +489,36 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
 
       <StatsHero
         stats={[
-          { label: 'Personnel Present', value: `${server.players || 0} / ${server.maxPlayers || 0}` },
-          { label: 'Module Count', value: server.mods?.length || 0 },
+          { label: 'players', value: `${server.players || 0} / ${server.maxPlayers || 0}` },
+          { label: 'mods', value: server.mods?.length || 0 },
           ...(game === 'reforger' && storagePack
             ? [{
-                label: 'Modpack Size',
+                label: 'modpack',
                 value: `${formatBytes(storagePack.estimatedBytes)} (${Math.round(storagePack.coverage * 100)}%)`,
               }]
             : []),
-          { label: 'Server Rank', value: `#${server.sqeRank || '-'}` },
-          { label: 'Capacity Used', value: `${Math.round(fillPercent)}%` }
+          { label: 'server rank', value: `#${server.sqeRank || '-'}` },
+          { label: 'full', value: `${Math.round(fillPercent)}%` }
         ]}
-        title="Field Intelligence Report"
-        subtitle="Detailed analysis of deployed assets and personnel distribution"
+        title="Overview"
+        subtitle="Players, modpack and rank right now."
       />
 
       {game === 'reforger' && (
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-4 px-1">
-          <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest max-w-2xl">
+          <p className="text-sm text-gray-400 font-medium max-w-2xl">
             Console player? Use Storage Planner to compare this server with others and see what fits your free space.
           </p>
           <div className="flex flex-wrap gap-3 shrink-0">
             <Link
               to={`/dependency-blockers?server=${encodeURIComponent(server.id)}`}
-              className="px-5 py-3 border border-white/10 text-gray-400 text-[10px] font-black uppercase tracking-[0.2em] hover:border-tactical-orange hover:text-tactical-orange transition-colors text-center"
+              className="px-5 py-3 border border-white/10 text-gray-400 text-sm font-medium hover:border-tactical-orange hover:text-copper-text transition-colors text-center"
             >
               Dependency Blockers →
             </Link>
             <Link
               to={`/storage-planner?main=${encodeURIComponent(server.id)}`}
-              className="px-5 py-3 border border-tactical-orange/40 text-tactical-orange text-[10px] font-black uppercase tracking-[0.2em] hover:bg-tactical-orange hover:text-black transition-colors text-center"
+              className="px-5 py-3 border border-tactical-orange/40 text-copper-text text-sm font-medium hover:bg-tactical-orange hover:text-black transition-colors text-center"
             >
               Open Storage Planner →
             </Link>
@@ -526,12 +526,9 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
         </div>
       )}
 
-      {/* Affiliate Section */}
-      <AffiliateBanner />
-
       <section className="space-y-6 sm:space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-white/5 pb-6">
-            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter">
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
               Server History
             </h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -544,7 +541,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                   <button
                     key={opt.label}
                     onClick={() => setSelectedDays(opt.value)}
-                    className={`min-h-11 px-4 py-2 sm:py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
+                    className={`min-h-11 px-4 py-2 sm:py-1 text-sm font-medium transition-all ${
                       selectedDays === opt.value
                         ? 'bg-tactical-orange text-black'
                         : 'text-gray-400 hover:text-white hover:bg-white/5'
@@ -562,16 +559,16 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                 historyLoading ? (
                   <div className="w-full h-full bg-black/20 animate-pulse rounded" aria-label="Loading chart" />
                 ) : (
-                  <div className="flex flex-col items-center justify-center h-full text-gray-400 font-bold uppercase tracking-widest text-[10px] space-y-2 px-4 text-center">
+                  <div className="flex flex-col items-center justify-center h-full text-gray-400 font-medium text-sm space-y-2 px-4 text-center">
                     <span>{CHART_NO_DATA_TITLE}</span>
-                    <span className="text-[8px] opacity-70 font-medium normal-case tracking-normal">
+                    <span className="text-[13px] opacity-70 font-medium">
                       {freshness.isStale ? CHART_NO_DATA_SYNC_PAUSED : CHART_NO_DATA_SERVER}
                     </span>
                   </div>
                 )
               ) : (
                 <div className="flex flex-col h-full gap-3">
-                  <div className="flex flex-wrap items-center gap-4 text-[9px] font-bold uppercase tracking-widest text-gray-400">
+                  <div className="flex flex-wrap items-center gap-4 text-sm font-medium text-gray-400">
                     <span className="inline-flex items-center gap-2">
                       <span className="w-4 h-0.5 bg-[#f97316] rounded" aria-hidden />
                       Server rank
@@ -606,26 +603,26 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
             <div className="flex gap-4 p-4 bg-zinc-900/30 border border-white/5 rounded-sm">
               <div className="w-1 h-full bg-[#f97316]" />
               <div>
-                <h3 className="text-[10px] font-black text-white uppercase tracking-[0.2em] mb-1">Server Rank</h3>
-                <p className="text-[9px] text-gray-400 font-bold leading-relaxed uppercase">
-                  Network hierarchy. <span className="text-tactical-orange">Lower # is better</span> – SQE points reward live player activity first, then consistent uptime, a lean modpack (fewer required mods ranks better), and distinctive niche mods over generic setups.
+                <h3 className="text-sm font-medium text-white mb-1">Server Rank</h3>
+                <p className="text-sm text-gray-400 font-medium leading-relaxed">
+                  <span className="text-copper-text">Lower # is better</span> – SQE points reward live player activity first, then consistent uptime, a lean modpack (fewer required mods ranks better), and distinctive niche mods over generic setups.
                 </p>
               </div>
             </div>
             <div className="flex gap-4 p-4 bg-zinc-900/30 border border-white/5 rounded-sm">
               <div className="w-1 h-full bg-[#22c55e]" />
               <div>
-                <h3 className="text-[10px] font-black text-white uppercase tracking-[0.2em] mb-1">Active Player Load</h3>
-                <p className="text-[9px] text-gray-400 font-bold leading-relaxed uppercase">
-                  Raw personnel count over time. <span className="text-[#22c55e]">Higher is better</span> – direct indicator of server popularity.
+                <h3 className="text-sm font-medium text-white mb-1">Players</h3>
+                <p className="text-sm text-gray-400 font-medium leading-relaxed">
+                  Players online over time. <span className="text-[#22c55e]">Higher is better</span> – direct indicator of server popularity.
                 </p>
               </div>
             </div>
             <div className="flex gap-4 p-4 bg-zinc-900/30 border border-white/5 rounded-sm">
               <div className="w-1 h-full bg-rose-500/70" />
               <div>
-                <h3 className="text-[10px] font-black text-white uppercase tracking-[0.2em] mb-1">Offline periods</h3>
-                <p className="text-[9px] text-gray-400 font-bold leading-relaxed uppercase">
+                <h3 className="text-sm font-medium text-white mb-1">Offline periods</h3>
+                <p className="text-sm text-gray-400 font-medium leading-relaxed">
                   Rose shading when a day or week was <span className="text-rose-400">mostly offline</span> (&lt;50% of network scans saw the server up). Brief restarts do not mark the whole period offline.
                 </p>
               </div>
@@ -633,15 +630,18 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
           </div>
         </section>
 
+      {/* Affiliate Section */}
+      <AffiliateBanner />
+
       {/* Similar Servers Section — below-fold, mount'as tik artėjant prie viewport */}
       {similarServers.length > 0 && (
         <DeferredSection className="space-y-6 sm:space-y-8">
           <div className="border-b border-white/5 pb-6">
-            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter flex items-center gap-3">
-              <ServerIcon className="w-6 h-6 sm:w-7 sm:h-7 text-tactical-orange shrink-0" aria-hidden="true" />
+            <h2 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
+              <ServerIcon className="w-6 h-6 sm:w-7 sm:h-7 text-copper-text shrink-0" aria-hidden="true" />
               Similar Deployed Servers
             </h2>
-            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1">
+            <p className="text-sm text-gray-400 font-medium mt-1">
               Alternative nodes running similar mod configurations and player activity
             </p>
           </div>
@@ -654,17 +654,17 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                 className="group relative block bg-[#172635] border border-white/5 hover:border-tactical-orange/40 p-6 transition-all"
               >
                 <div className="space-y-2.5">
-                  <span className="inline-block text-[7px] text-tactical-orange/70 uppercase tracking-widest">{reason}</span>
-                  <span className="inline-block text-[8px] font-mono text-gray-400 uppercase tracking-widest ml-1">{overlapPercent}% overlap</span>
-                  <h3 className="text-sm font-black text-white uppercase truncate group-hover:text-tactical-orange transition-colors">
+                  <span className="inline-block text-[13px] text-copper-text">{reason}</span>
+                  <span className="inline-block text-[13px] font-mono text-gray-400 ml-1">{overlapPercent}% overlap</span>
+                  <h3 className="text-sm font-black text-white truncate group-hover:text-copper-text transition-colors">
                     {other.name}
                   </h3>
                   <div className="pt-1 flex items-end justify-between border-t border-white/5">
                     <div className="space-y-0.5">
-                      <span className="text-[7px] text-gray-400 font-black uppercase tracking-wider">Active load</span>
+                      <span className="text-[13px] text-gray-400 font-medium">Active load</span>
                       <p className="text-lg font-black text-white font-mono">{other.players}/{other.maxPlayers}</p>
                     </div>
-                    <span className="text-[8px] text-gray-400 font-bold uppercase group-hover:text-white transition-colors">
+                    <span className="text-[13px] text-gray-400 font-medium group-hover:text-white transition-colors">
                       Inspect →
                     </span>
                   </div>
@@ -679,13 +679,13 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
       <DeferredSection className="space-y-6 sm:space-y-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-white/5 pb-6">
           <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter">
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
               Mod Changes
             </h2>
-            <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">
+            <p className="mt-2 text-sm font-medium text-gray-400">
               Daily added / removed vs previous snapshot
             </p>
-            <p className="mt-1 text-[9px] font-bold uppercase tracking-widest text-gray-400">
+            <p className="mt-1 text-sm font-medium text-gray-400">
               Updates once daily (~00:00 UTC)
               {modChangesMeta?.lastSnapshotDate ? ` · data as of ${modChangesMeta.lastSnapshotDate}` : ''}
             </p>
@@ -696,7 +696,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                 key={value}
                 type="button"
                 onClick={() => setModChangeDays(value)}
-                className={`min-h-11 px-4 py-2 sm:py-1 text-[10px] font-bold uppercase tracking-widest transition-all ${
+                className={`min-h-11 px-4 py-2 sm:py-1 text-sm font-medium transition-all ${
                   modChangeDays === value
                     ? 'bg-tactical-orange text-black'
                     : 'text-gray-400 hover:text-white hover:bg-white/5'
@@ -727,34 +727,34 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                 <Card key={day.date}>
                   <CardContent className="p-3 sm:p-4 space-y-3">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 font-mono">
+                      <span className="text-sm font-medium text-gray-400 font-mono">
                         {day.date}
                       </span>
                       {day.added.length === 0 && day.removed.length === 0 ? (
-                        <span className="text-[9px] font-black uppercase tracking-widest text-gray-400">—</span>
+                        <span className="text-sm font-medium text-gray-400">—</span>
                       ) : (
                         <>
                           {day.added.length > 0 ? (
                             <button
                               type="button"
                               onClick={() => toggle(addedKey)}
-                              className="text-[9px] font-black uppercase tracking-widest text-emerald-400 cursor-pointer hover:opacity-80"
+                              className="text-sm font-medium text-emerald-400 cursor-pointer hover:opacity-80"
                             >
-                              Added ({day.added.length}) <span className="text-gray-400 text-[8px]">{addedExpanded ? '▲' : '▼'}</span>
+                              Added ({day.added.length}) <span className="text-gray-400 text-[13px]">{addedExpanded ? '▲' : '▼'}</span>
                             </button>
                           ) : (
-                            <span className="text-[9px] font-black uppercase tracking-widest text-emerald-400/40">Added (0)</span>
+                            <span className="text-sm font-medium text-emerald-400/40">Added (0)</span>
                           )}
                           {day.removed.length > 0 ? (
                             <button
                               type="button"
                               onClick={() => toggle(removedKey)}
-                              className="text-[9px] font-black uppercase tracking-widest text-rose-400 cursor-pointer hover:opacity-80"
+                              className="text-sm font-medium text-rose-400 cursor-pointer hover:opacity-80"
                             >
-                              Removed ({day.removed.length}) <span className="text-gray-400 text-[8px]">{removedExpanded ? '▲' : '▼'}</span>
+                              Removed ({day.removed.length}) <span className="text-gray-400 text-[13px]">{removedExpanded ? '▲' : '▼'}</span>
                             </button>
                           ) : (
-                            <span className="text-[9px] font-black uppercase tracking-widest text-rose-400/40">Removed (0)</span>
+                            <span className="text-sm font-medium text-rose-400/40">Removed (0)</span>
                           )}
                         </>
                       )}
@@ -767,7 +767,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                               <li key={`a-${day.date}-${m.id}`}>
                                 <Link
                                   to={`${gp}/mod/${encodeURIComponent(m.id)}`}
-                                  className="text-sm text-white hover:text-tactical-orange transition-colors break-words"
+                                  className="text-sm text-white hover:text-copper-text transition-colors break-words"
                                 >
                                   {m.name}
                                 </Link>
@@ -781,7 +781,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                               <li key={`r-${day.date}-${m.id}`}>
                                 <Link
                                   to={`${gp}/mod/${encodeURIComponent(m.id)}`}
-                                  className="text-sm text-white hover:text-tactical-orange transition-colors break-words"
+                                  className="text-sm text-white hover:text-copper-text transition-colors break-words"
                                 >
                                   {m.name}
                                 </Link>
@@ -803,8 +803,8 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
       <DeferredSection className="space-y-8">
         <div className="border-b border-white/5 pb-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter">
-              Installed Mod Stack
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
+              Installed mods
             </h2>
             {game === 'reforger' && (
               <CopyServerModsButton mods={server.mods ?? []} />
@@ -823,7 +823,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                 ariaLabel: 'Search mods on this server',
                 hint:
                   sortedAndFilteredMods.length !== (server.mods?.length ?? 0) ? (
-                    <p className="mt-2 text-[9px] font-black uppercase tracking-[0.3em] text-gray-400">
+                    <p className="mt-2 text-sm font-medium text-gray-400">
                       Showing {sortedAndFilteredMods.length} of {server.mods?.length ?? 0} mods
                     </p>
                   ) : undefined,
@@ -868,7 +868,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
               ]}
             />
           ) : (
-            <p className="text-gray-400 text-xs uppercase tracking-widest">
+            <p className="text-gray-400 text-sm">
               Vanilla server — no mods installed
             </p>
           )}
@@ -876,17 +876,17 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
 
         {(server.mods?.length ?? 0) === 0 ? null : sortedAndFilteredMods.length === 0 ? (
           <div className="p-20 text-center border-2 border-dashed border-white/5 space-y-4">
-            <p className="text-xl font-black text-gray-700 uppercase tracking-widest">No mods match your filters</p>
+            <p className="text-xl font-black text-gray-400">No mods match your filters</p>
             <button
               type="button"
               onClick={resetModFilters}
-              className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-tactical-orange"
+              className="text-sm font-medium text-gray-400 hover:text-copper-text"
             >
               Reset filters
             </button>
           </div>
         ) : (
-          <div className="border border-white/5 bg-black/40">
+          <div className="border border-white/10 bg-surface-card">
             <div className="overflow-x-auto">
               <table className="w-full border-collapse">
                 <thead>

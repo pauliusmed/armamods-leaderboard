@@ -78,7 +78,7 @@ export default function ModHistoryChart({
               }
               return `${d.getMonth() + 1}/${d.getDate()}`;
             }}
-            tick={{ fontSize: isMobileChart ? 9 : 10, fill: '#666', fontWeight: 'bold' }}
+            tick={{ fontSize: 13, fill: '#A4ABB6', fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
             minTickGap={isMobileChart ? 24 : 16}
@@ -86,7 +86,7 @@ export default function ModHistoryChart({
           <YAxis
             yAxisId="players"
             stroke="#f97316"
-            tick={{ fontSize: isMobileChart ? 9 : 10, fill: '#f97316', fontWeight: 'bold' }}
+            tick={{ fontSize: 13, fill: '#f97316', fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
             width={isMobileChart ? 36 : 48}
@@ -112,15 +112,15 @@ export default function ModHistoryChart({
             ]}
             stroke="#3b82f6"
             tickFormatter={(val) => `#${val}`}
-            tick={{ fontSize: 10, fill: '#3b82f6', fontWeight: 'bold' }}
+            tick={{ fontSize: 13, fill: '#3b82f6', fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
             width={isMobileChart ? 0 : 40}
           />
           <Tooltip
             contentStyle={{ backgroundColor: '#18181b', border: '1px solid #333', borderRadius: '4px' }}
-            itemStyle={{ fontSize: '12px', fontWeight: 'bold' }}
-            labelStyle={{ color: '#666', fontSize: '10px', fontWeight: 'bold', marginBottom: '8px' }}
+            itemStyle={{ fontSize: '14px', fontWeight: 500 }}
+            labelStyle={{ color: '#A4ABB6', fontSize: '13px', fontWeight: 'bold', marginBottom: '8px' }}
             formatter={(value, name) => {
               if (name === 'Overall Rank') return [`#${value}`, name];
               return [value, name];
@@ -153,7 +153,7 @@ export default function ModHistoryChart({
                           value: patch.label,
                           position: 'insideTopLeft',
                           fill: '#fbbf24',
-                          fontSize: 10,
+                          fontSize: 13,
                           fontWeight: 700,
                         }
                   }
@@ -165,7 +165,7 @@ export default function ModHistoryChart({
             yAxisId="players"
             type="monotone"
             dataKey="totalPlayers"
-            name="Deployed Personnel"
+            name="Players"
             stroke="#f97316"
             strokeWidth={3}
             dot={false}
