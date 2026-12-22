@@ -28,9 +28,9 @@ export function Layout({ children }: LayoutProps) {
   };
 
   const navItemClass = (path: string) => `
-    px-4 py-4 font-bold uppercase tracking-[0.2em] text-[10px] transition-all duration-300 relative group
+    px-4 py-4 font-medium text-sm transition-all duration-300 relative group
     ${isActive(path)
-      ? 'text-tactical-orange bg-white/5 border-l-2 border-r-2 border-tactical-orange'
+      ? 'text-copper-text bg-white/5 border-l-2 border-r-2 border-tactical-orange'
       : 'text-gray-400 hover:text-white hover:bg-white/5'
     }
   `;
@@ -43,9 +43,9 @@ export function Layout({ children }: LayoutProps) {
         isActive('/arma-reforger-console-mod-storage'))) ||
     isActive(`${gp}/hosting`);
   const toolsNavClass = `
-    px-4 py-4 font-bold uppercase tracking-[0.2em] text-[10px] transition-all duration-300 relative group/tools
+    px-4 py-4 font-medium text-sm transition-all duration-300 relative group/tools
     ${toolsActive
-      ? 'text-tactical-orange bg-white/5 border-l-2 border-r-2 border-tactical-orange'
+      ? 'text-copper-text bg-white/5 border-l-2 border-r-2 border-tactical-orange'
       : 'text-gray-400 hover:text-white hover:bg-white/5'
     }
   `;
@@ -66,13 +66,13 @@ export function Layout({ children }: LayoutProps) {
           {/* Desktop Navigation */}
           <nav className="hidden lg:flex items-center shrink-0">
             <Link to={gp || '/mods'} className={navItemClass(gp || '/mods')}>
-              Mods Database
+              Mods
             </Link>
             <Link to={`${gp}/servers`} className={navItemClass(`${gp}/servers`)}>
-              Active Servers
+              Servers
             </Link>
             <Link to={`${gp}/trending`} className={navItemClass(`${gp}/trending`)}>
-              Trending Intel
+              Trending
             </Link>
             <Link to={`${gp}/scenarios`} className={navItemClass(`${gp}/scenarios`)}>
               Scenarios
@@ -80,47 +80,47 @@ export function Layout({ children }: LayoutProps) {
             <div className="relative group/tools">
               <button type="button" className={toolsNavClass}>
                 Tools
-                <svg className="inline-block ml-1 w-2 h-2 text-tactical-orange group-hover/tools:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <svg className="inline-block ml-1 w-2 h-2 text-copper-text group-hover/tools:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
               <div className="absolute top-full left-0 w-56 bg-[#1C2E3F] border border-white/10 opacity-0 invisible group-hover/tools:opacity-100 group-hover/tools:visible transition-all duration-200 py-2 z-50">
                 <div className="px-4 py-2 border-b border-white/5 mb-2">
-                  <span className="text-[8px] text-gray-400 font-black uppercase tracking-[0.3em]">Utilities</span>
+                  <span className="text-[13px] text-gray-400 font-medium">Utilities</span>
                 </div>
                 {!isArma3 && (
                   <Link
                     to="/audit"
-                    className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${isActive('/audit') ? 'text-tactical-orange' : 'text-gray-400'}`}
+                    className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${isActive('/audit') ? 'text-copper-text' : 'text-gray-400'}`}
                   >
                     <div className={`w-1 h-4 ${isActive('/audit') ? 'bg-tactical-orange' : 'bg-transparent'}`} />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Config Audit</span>
+                    <span className="text-sm font-medium">Config Audit</span>
                   </Link>
                 )}
                 {!isArma3 && (
                   <Link
                     to="/dependency-blockers"
-                    className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${isActive('/dependency-blockers') ? 'text-tactical-orange' : 'text-gray-400'}`}
+                    className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${isActive('/dependency-blockers') ? 'text-copper-text' : 'text-gray-400'}`}
                   >
                     <div className={`w-1 h-4 ${isActive('/dependency-blockers') ? 'bg-tactical-orange' : 'bg-transparent'}`} />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Dependency Blockers</span>
+                    <span className="text-sm font-medium">Dependency Blockers</span>
                   </Link>
                 )}
                 {!isArma3 && (
                   <Link
                     to="/storage-planner"
-                    className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${isActive('/storage-planner') ? 'text-tactical-orange' : 'text-gray-400'}`}
+                    className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${isActive('/storage-planner') ? 'text-copper-text' : 'text-gray-400'}`}
                   >
                     <div className={`w-1 h-4 ${isActive('/storage-planner') ? 'bg-tactical-orange' : 'bg-transparent'}`} />
-                    <span className="text-[10px] font-black uppercase tracking-widest">Storage Planner</span>
+                    <span className="text-sm font-medium">Storage Planner</span>
                   </Link>
                 )}
                 <Link
                   to={`${gp}/hosting`}
-                  className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${isActive(`${gp}/hosting`) ? 'text-tactical-orange' : 'text-gray-400'}`}
+                  className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${isActive(`${gp}/hosting`) ? 'text-copper-text' : 'text-gray-400'}`}
                 >
                   <div className={`w-1 h-4 ${isActive(`${gp}/hosting`) ? 'bg-tactical-orange' : 'bg-transparent'}`} />
-                  <span className="text-[10px] font-black uppercase tracking-widest">Get Hosting</span>
+                  <span className="text-sm font-medium">Get Hosting</span>
                 </Link>
               </div>
             </div>
@@ -133,7 +133,7 @@ export function Layout({ children }: LayoutProps) {
               title="System Status"
               aria-label="System Status"
               className={`flex items-center justify-center w-12 sm:w-14 border-l border-white/5 transition-colors ${
-                isActive(`${gp}/status`) ? 'text-tactical-orange bg-white/5' : 'text-gray-400 hover:text-tactical-orange hover:bg-white/5'
+                isActive(`${gp}/status`) ? 'text-copper-text bg-white/5' : 'text-gray-400 hover:text-copper-text hover:bg-white/5'
               }`}
             >
               <span className="text-sm" aria-hidden="true">
@@ -147,10 +147,10 @@ export function Layout({ children }: LayoutProps) {
                 ? location.pathname.replace(/^\/arma3/, '') || '/mods'
                 : `/arma3${location.pathname === '/' || location.pathname === '/mods' ? '' : location.pathname}`
               }
-              className="lg:hidden flex items-center justify-center w-14 sm:w-16 border-l border-white/5 text-gray-400 hover:text-tactical-orange hover:bg-white/5 transition-colors"
+              className="lg:hidden flex items-center justify-center w-14 sm:w-16 border-l border-white/5 text-gray-400 hover:text-copper-text hover:bg-white/5 transition-colors"
               aria-label={`Switch to ${isArma3 ? 'Reforger' : 'Arma 3'}`}
             >
-              <span className="text-[9px] font-black uppercase tracking-widest">
+              <span className="text-sm font-medium">
                 {isArma3 ? 'A3' : 'AR'}
               </span>
             </Link>
@@ -159,10 +159,10 @@ export function Layout({ children }: LayoutProps) {
             <button className="flex items-center gap-3 py-6 group">
               <span className="w-2 h-2 bg-tactical-orange animate-pulse"></span>
               <div className="text-left">
-                <span className="text-[7px] text-gray-400 font-bold tracking-[0.2em] uppercase block">Current Deployment</span>
-                <span className="text-[10px] text-white font-black tracking-[0.2em] uppercase flex items-center gap-2">
-                  {isArma3 ? 'Arma 3 Network' : 'Reforger Network'}
-                  <svg className="w-2 h-2 text-tactical-orange group-hover:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <span className="text-[13px] text-gray-400 font-medium block">Game</span>
+                <span className="text-sm text-white font-medium flex items-center gap-2">
+                  {isArma3 ? 'Arma 3' : 'Arma Reforger'}
+                  <svg className="w-2 h-2 text-copper-text group-hover:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M19 9l-7 7-7-7" />
                   </svg>
                 </span>
@@ -172,25 +172,22 @@ export function Layout({ children }: LayoutProps) {
             {/* Tactical Dropdown Menu */}
             <div className="absolute top-full right-0 w-64 bg-[#1C2E3F] border border-white/10 opacity-0 invisible group-hover/dropdown:opacity-100 group-hover/dropdown:visible transition-all duration-200 py-2">
               <div className="px-4 py-2 border-b border-white/5 mb-2">
-                <span className="text-[8px] text-gray-400 font-black uppercase tracking-[0.3em]">Switch Theater</span>
+                <span className="text-[13px] text-gray-400 font-medium">Switch game</span>
               </div>
               <Link 
                 to={location.pathname.replace('/arma3', '') || '/'} 
-                className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${!isArma3 ? 'text-tactical-orange' : 'text-gray-400'}`}
+                className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${!isArma3 ? 'text-copper-text' : 'text-gray-400'}`}
               >
                 <div className={`w-1 h-4 ${!isArma3 ? 'bg-tactical-orange' : 'bg-transparent'}`} />
-                <span className="text-[10px] font-black uppercase tracking-widest">Arma Reforger</span>
+                <span className="text-sm font-medium">Arma Reforger</span>
               </Link>
               <Link 
                 to={`/arma3${location.pathname.replace('/arma3', '')}`} 
-                className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${isArma3 ? 'text-tactical-orange' : 'text-gray-400'}`}
+                className={`flex items-center gap-4 px-4 py-3 hover:bg-white/5 transition-colors ${isArma3 ? 'text-copper-text' : 'text-gray-400'}`}
               >
                 <div className={`w-1 h-4 ${isArma3 ? 'bg-tactical-orange' : 'bg-transparent'}`} />
-                <span className="text-[10px] font-black uppercase tracking-widest">Arma 3 Legacy</span>
+                <span className="text-sm font-medium">Arma 3</span>
               </Link>
-              <div className="mt-2 px-4 py-2 bg-tactical-orange/5 border-t border-white/5">
-                <span className="text-[7px] text-tactical-orange/60 font-bold uppercase tracking-[0.2em]">Status: Encryption Active</span>
-              </div>
             </div>
             </div>
           </div>
@@ -220,78 +217,72 @@ export function Layout({ children }: LayoutProps) {
             <div className="md:col-span-2 space-y-6 sm:space-y-8">
               <div className="flex items-center gap-3 sm:gap-4">
                 <div className="w-1.5 h-8 sm:w-2 sm:h-10 bg-tactical-orange"></div>
-                <h2 className="text-lg sm:text-2xl font-black text-white tracking-widest uppercase">
-                  Operation: <span className="text-tactical-orange">Mods Analysis</span>
+                <h2 className="text-lg sm:text-2xl font-black text-white">
+                  Arma mod and server stats
                 </h2>
               </div>
-              <p className="text-gray-400 text-xs sm:text-sm font-medium leading-[2] max-w-lg uppercase tracking-wider">
-                This platform provides strategic overview of the Arma Reforger ecosystem. We track
-                server telemetry and player deployment across various custom modules.
+              <p className="text-gray-400 text-sm sm:text-sm font-medium leading-[2] max-w-lg">
+                See which Arma Reforger and Arma 3 mods and servers people are playing right now.
                 {freshness.isStale
                   ? ` ${DATA_STALE_FOOTER}.`
-                  : ' Data synchronized every 2 hours via external collector.'}
+                  : ' Data updates about every hour.'}
               </p>
               <Link
                 to="/support"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-tactical-orange/10 border border-tactical-orange/20 text-tactical-orange hover:bg-tactical-orange hover:text-black text-[10px] font-black uppercase tracking-widest transition-all"
+                className="inline-flex items-center gap-2 px-4 py-2 bg-tactical-orange/10 border border-tactical-orange/20 text-copper-text hover:bg-tactical-orange hover:text-black text-sm font-medium transition-all"
               >
-                Community Sync Fund ({DONATION_GOAL_MET ? 'goal met' : DONATION_GOAL_LABEL})
+                Community fund ({DONATION_GOAL_MET ? 'goal met' : DONATION_GOAL_LABEL})
               </Link>
             </div>
 
             <div className="space-y-4 sm:space-y-6">
-              <h3 className="font-black text-white uppercase tracking-[0.3em] text-[10px] border-b border-white/10 pb-4">Telecommunication</h3>
+              <h3 className="font-medium text-white text-sm border-b border-white/10 pb-4">Links</h3>
               <div className="space-y-3 sm:space-y-4">
-                <a href="https://github.com/GrybasTV/armamods-leaderboard" target="_blank" rel="noopener noreferrer" className="block text-gray-400 hover:text-tactical-orange font-bold text-xs uppercase tracking-widest transition-colors tracking-[0.2em]">External GitHub</a>
+                <a href="https://github.com/GrybasTV/armamods-leaderboard" target="_blank" rel="noopener noreferrer" className="block text-gray-400 hover:text-copper-text font-medium text-sm transition-colors">GitHub</a>
                 <DiscordButton label="Join Discord" className="mt-2 px-4 py-2" />
                 <ul className="space-y-4">
-                  <li><Link to={isArma3 ? "/arma3" : "/mods"} className="text-gray-400 hover:text-tactical-orange transition-colors font-bold uppercase tracking-widest text-[10px]">Mod Database</Link></li>
-                  <li><Link to={isArma3 ? "/arma3/servers" : "/servers"} className="text-gray-400 hover:text-tactical-orange transition-colors font-bold uppercase tracking-widest text-[10px]">Active Servers</Link></li>
-                  <li><Link to={isArma3 ? "/arma3/scenarios" : "/scenarios"} className="text-gray-400 hover:text-tactical-orange transition-colors font-bold uppercase tracking-widest text-[10px]">Scenario Leaderboard</Link></li>
-                  <li><Link to={isArma3 ? "/best-arma-3-hosting" : "/best-arma-reforger-hosting"} className="text-tactical-orange hover:underline transition-colors font-black uppercase tracking-widest text-[10px]">Best Hosting 2026</Link></li>
+                  <li><Link to={isArma3 ? "/arma3" : "/mods"} className="text-gray-400 hover:text-copper-text transition-colors font-medium text-sm">Mods</Link></li>
+                  <li><Link to={isArma3 ? "/arma3/servers" : "/servers"} className="text-gray-400 hover:text-copper-text transition-colors font-medium text-sm">Servers</Link></li>
+                  <li><Link to={isArma3 ? "/arma3/scenarios" : "/scenarios"} className="text-gray-400 hover:text-copper-text transition-colors font-medium text-sm">Scenarios</Link></li>
+                  <li><Link to={isArma3 ? "/best-arma-3-hosting" : "/best-arma-reforger-hosting"} className="text-copper-text hover:underline transition-colors font-medium text-sm">Best Hosting 2026</Link></li>
                   {!isArma3 && (<>
-                    <li><Link to="/arma-reforger-console-mod-storage" className="text-gray-400 hover:text-tactical-orange transition-colors font-bold uppercase tracking-widest text-[10px]">Console Mod Storage</Link></li>
-                    <li><Link to="/how-to-find-popular-arma-reforger-mods" className="text-gray-400 hover:text-tactical-orange transition-colors font-bold uppercase tracking-widest text-[10px]">How to Find Mods</Link></li>
-                    <li><Link to="/how-to-check-arma-reforger-modpack-size" className="text-gray-400 hover:text-tactical-orange transition-colors font-bold uppercase tracking-widest text-[10px]">How to Check Modpack Size</Link></li>
+                    <li><Link to="/arma-reforger-console-mod-storage" className="text-gray-400 hover:text-copper-text transition-colors font-medium text-sm">Console Mod Storage</Link></li>
+                    <li><Link to="/how-to-find-popular-arma-reforger-mods" className="text-gray-400 hover:text-copper-text transition-colors font-medium text-sm">How to Find Mods</Link></li>
+                    <li><Link to="/how-to-check-arma-reforger-modpack-size" className="text-gray-400 hover:text-copper-text transition-colors font-medium text-sm">How to Check Modpack Size</Link></li>
                   </>)}
                 </ul>
-                <Link to="/support" className="block text-gray-400 hover:text-tactical-orange font-bold text-xs uppercase tracking-widest transition-colors tracking-[0.2em]">Community Fund</Link>
+                <Link to="/support" className="block text-gray-400 hover:text-copper-text font-medium text-sm transition-colors">Community Fund</Link>
               </div>
             </div>
 
             <div className="space-y-4 sm:space-y-6">
-              <h3 className="font-black text-white uppercase tracking-[0.3em] text-[10px] border-b border-white/10 pb-4">Infrastructure</h3>
-              <p className="text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em] leading-loose">
-                Registry: <span className="text-gray-300">reforgermods</span><br/>
-                Sync:{' '}
+              <h3 className="font-medium text-white text-sm border-b border-white/10 pb-4">Data</h3>
+              <p className="text-gray-400 text-sm font-medium leading-loose">
+                Updated:{' '}
                 <span className={freshness.isStale ? 'text-amber-400' : 'text-gray-300'}>
                   {freshness.isStale
-                    ? `STALE · last ${formatSyncAge(freshness.staleHours)}`
-                    : '~2h network scan'}
+                    ? `paused, last ${formatSyncAge(freshness.staleHours)}`
+                    : 'about every hour'}
                 </span>
                 <br/>
-                Compute: <span className="text-gray-300">Edge Workers</span><br/>
-                Hosting: <a href={isArma3 ? "/api/click/empower?game=arma3" : "/api/click/empower?game=reforger"} target="_blank" rel="noopener noreferrer" className="text-tactical-orange hover:underline">High-Performance Nodes</a>
+                Hosting: <a href={isArma3 ? "/api/click/empower?game=arma3" : "/api/click/empower?game=reforger"} target="_blank" rel="noopener noreferrer" className="text-copper-text hover:underline">Rent an Arma server (affiliate)</a>
               </p>
-              <p className="text-gray-400 text-[9px] font-medium normal-case tracking-normal leading-relaxed">
+              <p className="text-gray-400 text-sm font-medium leading-relaxed">
                 {freshness.isStale ? DATA_STALE_FOOTER : DATA_SYNC_NOTE}. {DATA_SOURCE_ATTRIBUTION}.
               </p>
             </div>
           </div>
 
           <div className="mt-12 sm:mt-20 pt-8 sm:pt-10 border-t border-white/5 flex flex-col sm:flex-row justify-between items-center gap-4 sm:gap-6">
-            <p className="text-gray-400 font-bold text-[8px] sm:text-[9px] uppercase tracking-[0.4em] text-center sm:text-left">
-              © 2026 COMMUNITY INTELLIGENCE PROJECT. NOT PART OF BOHEMIA INTERACTIVE.
+            <p className="text-gray-400 font-medium text-[13px] sm:text-sm text-center sm:text-left">
+              © 2026 Arma Mods, a community project. Not affiliated with Bohemia Interactive.
             </p>
             <Link
               to="/privacy"
-              className="text-gray-400 hover:text-tactical-orange font-bold text-[8px] sm:text-[9px] uppercase tracking-[0.4em] transition-colors"
+              className="text-gray-400 hover:text-copper-text font-medium text-[13px] sm:text-sm transition-colors"
             >
               Privacy Policy
             </Link>
-            <p className="text-gray-400 font-bold text-[8px] sm:text-[9px] uppercase tracking-[0.4em]">
-              EST: ALPHA-0.3
-            </p>
           </div>
         </div>
       </footer>

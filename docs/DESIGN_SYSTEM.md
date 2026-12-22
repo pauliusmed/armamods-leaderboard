@@ -9,22 +9,18 @@ The site positions itself as a **tactical intelligence dashboard** — a deliber
 
 ### Voice & Terminology
 
-| Term | Meaning |
+Interface copy uses plain words; the tactical character comes from the visuals
+(navy surfaces, copper accent, square shapes), not from vocabulary.
+
+| Use | Not |
 |------|---------|
-| Mods Database | Mod leaderboard |
-| Active Servers | Server list |
-| Trending Intel | Mod trending |
-| Personnel | Player count |
-| Deploy | Server count |
-| Network Slice | Page number |
-| Previous Intel / Next Sector | Pagination |
-| System Diagnostics | Status page |
-| Telemetry | Data / analytics |
-| Encryption Active | Site is operational |
-| CONNECTION FAILED | Network error |
-| Establishing Uplink | Loading state |
-| Uplink Lost | Connection lost |
-| Signal Strength | Connection quality indicator |
+| Mods, Servers, Trending | Mods Database, Active Servers, Trending Intel |
+| Players | Personnel |
+| Servers (count) | Deploy |
+| Page, Previous, Next | Network Slice, Previous Intel, Next Sector |
+| System status | System Diagnostics |
+| Page-outline skeleton | "Establishing Uplink" screen |
+| Connection lost | Uplink Lost |
 
 See also: `src/lib/siteCopy.ts` for user-facing copy constants.
 
@@ -125,8 +121,8 @@ Fonts are self-hosted via `@fontsource` (WOFF2, `font-display: swap`) — no thi
 |------|------|--------|-------|
 | Systematic body text | ≥ 14px (0.875rem) | Medium (500) | MIL-STD minimum; prevents eye fatigue during data analysis |
 | Data values | 14px (0.875rem) | Black (800) | Monospaced with tabular-nums; JetBrains Mono max weight is 800 (no 900 exists in the typeface) |
-| Labels | 10–11px (0.625–0.6875rem) | Black (900) | UPPERCASE, wide tracking |
-| Nav links | 10px (0.625rem) | Bold (700) | UPPERCASE, wide tracking |
+| Labels | 14px (0.875rem); 13px only for badges and captions | Medium (500) | Sentence case, no extra tracking |
+| Nav links | 14px (0.875rem) | Medium (500) | Sentence case |
 | Section headings | 18–30px (1.125–1.875rem) | Black (900) | Minimal usage; data density over decorative titles |
 
 ### Typographic Standards (MIL-STD-1472H)
@@ -142,7 +138,7 @@ Fonts are self-hosted via `@fontsource` (WOFF2, `font-display: swap`) — no thi
 
 ### Conventions
 
-- All labels are **UPPERCASE** with `tracking-[0.1em]` to `tracking-[0.4em]`
+- Sentence case everywhere; no uppercase or tracked-out labels. Smallest text is 13px
 - No leading zeros on numeric displays (MIL-STD-1472H §5.5.3)
 - Numbers grouped with thin spaces every 3–5 digits
 - Decimal-aligned columns in tables (`text-right` on numbers)
@@ -226,7 +222,7 @@ File: `src/components/ui/Card.tsx`
 
 | Variant | Style |
 |---------|-------|
-| Primary | `background: #B8784A, color: #000, font: Barlow Black uppercase, wide tracking` |
+| Primary | `background: #B8784A, color: #000, font: Barlow Medium, sentence case` |
 | Secondary (ghost) | `background: transparent, border: 1px rgba(255,255,255,0.1), color: #7A828E` |
 | Tonal | `background: rgba(184,120,74,0.1), border: 1px rgba(184,120,74,0.2), color: #B8784A` |
 | Destructive | `background: rgba(255,56,56,0.1), border: 1px rgba(255,56,56,0.2), color: #FF3838` |

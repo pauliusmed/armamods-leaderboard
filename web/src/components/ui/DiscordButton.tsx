@@ -20,7 +20,7 @@ export function DiscordButton({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${label} (opens Discord)`}
-      className={`${TOUCH_TARGET_BUTTON} inline-flex items-center gap-2 px-6 py-3 bg-[#5865F2] text-white font-black uppercase tracking-widest text-[10px] hover:bg-[#4752C4] transition-colors ${className}`}
+      className={`${TOUCH_TARGET_BUTTON} inline-flex items-center gap-2 px-6 py-3 bg-[#5865F2] text-white font-medium text-sm hover:bg-[#4752C4] transition-colors ${className}`}
     >
       <svg
         width="16"

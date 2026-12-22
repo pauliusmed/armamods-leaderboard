@@ -30,12 +30,12 @@ export function CopyModConfigButton({ modId, modName, className = '' }: CopyModC
       type="button"
       onClick={() => void handleCopy()}
       aria-label={`Copy ${modName} config snippet`}
-      className={`${TOUCH_TARGET_BUTTON} px-2.5 py-1.5 sm:py-1.5 border text-[9px] font-black uppercase tracking-widest transition-colors ${
+      className={`${TOUCH_TARGET_BUTTON} px-2.5 py-1.5 sm:py-1.5 border text-sm font-medium transition-colors ${
         hint === 'copied'
           ? 'border-white/20 bg-white text-black'
           : hint === 'failed'
             ? 'border-red-500/40 text-red-300'
-            : 'border-white/20 text-gray-300 hover:border-tactical-orange/50 hover:text-tactical-orange'
+            : 'border-white/20 text-gray-300 hover:border-tactical-orange/50 hover:text-copper-text'
       } ${className}`}
     >
       {label}

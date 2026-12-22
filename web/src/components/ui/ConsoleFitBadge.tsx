@@ -21,7 +21,7 @@ export function ConsoleFitBadge({ server, limitGb, limitBytes }: ConsoleFitBadge
 
   return (
     <span
-      className={`inline-flex items-center px-1.5 py-0.5 text-[7px] font-black uppercase tracking-widest border ${className}`}
+      className={`inline-flex items-center px-1.5 py-0.5 text-[13px] font-medium border ${className}`}
       title={
         status === 'fits'
           ? `Estimated modpack fits ${limitGb} GB console workshop limit`

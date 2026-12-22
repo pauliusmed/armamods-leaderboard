@@ -130,7 +130,7 @@ class ErrorBoundary extends Component<Props, State> {
           <h1 className="text-4xl font-black mb-8">CRITICAL SYSTEM FAILURE</h1>
           <div className="bg-red-950/20 border border-red-900/50 p-8 rounded-lg mb-8">
             <p className="font-bold mb-4">Error Details:</p>
-            <pre className="text-xs bg-black/40 p-4 border border-white/5 overflow-auto max-h-[400px]">
+            <pre className="text-sm bg-black/40 p-4 border border-white/5 overflow-auto max-h-[400px]">
               {this.state.error?.stack || this.state.error?.message}
             </pre>
           </div>

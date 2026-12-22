@@ -3,6 +3,11 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.23.61] - 2026-12-23
+
+- The new, easier-to-read look now covers the whole site: servers, scenarios, trending, mod and server pages, and all tools.
+- Plain words instead of jargon, larger chart text, and pages show their outline while loading.
+
 ## [1.23.60] - 2026-12-22
 
 - The mod list has a new look: larger text, clearer column names and less clutter, on desktop and phones.

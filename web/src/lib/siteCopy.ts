@@ -4,7 +4,7 @@ export const NETWORK_LABEL = 'live network data';
 export const NETWORK_SHORT = 'network';
 
 export const DATA_SYNC_NOTE =
-  'Server and player stats aggregated from public network sources · synced every ~2 hours';
+  'Server and player stats aggregated from public network sources · updated about every hour';
 
 /** Shown when /api/health reports isStale (collector snapshot older than ~3h). */
 export const DATA_STALE_BANNER = (ageLabel: string) =>
@@ -27,13 +27,13 @@ export const CHART_NO_DATA_SYNC_PAUSED =
 export const CHART_SYNC_GAP_LEGEND = 'Sync gap · collector offline';
 
 export const CHART_NO_DATA_INACTIVE =
-  'Data may be archived or this module is currently inactive';
+  'This mod may be inactive right now';
 
 export const CHART_NO_DATA_SERVER =
   'Server may be offline or monitoring was suspended';
 
 export const DATA_SOURCE_ATTRIBUTION =
-  'Telemetry includes BattleMetrics server listings · workshop metadata from Bohemia';
+  'Server data from BattleMetrics · workshop metadata from Bohemia';
 
 export const MOD_DETAIL_LIVE_FALLBACK =
   'Live network player counts · workshop shows subscribe totals, we show who is playing now';
@@ -45,12 +45,12 @@ export const SERVER_STATUS_FILTER_ARIA = 'Filter servers by online status';
 
 export const SERVER_STATUS_TITLE = (label: string) => `Server status: ${label}`;
 
-export const SCENARIO_EMPTY = 'No active scenarios in our registry yet.';
+export const SCENARIO_EMPTY = 'No active scenarios yet.';
 
-export const SCENARIO_SUBTITLE = 'Aggregated by active mission from live network telemetry';
+export const SCENARIO_SUBTITLE = 'What people are playing right now, grouped by scenario.';
 
 export const STORAGE_LANDING_SOURCES =
-  'Live server mod lists from our registry · workshop download sizes · no account required';
+  'Live server mod lists · workshop download sizes · no account required';
 
 export const WORKSHOP_NOT_NETWORK_STATS = (workshopName: string) =>
   `Summary & description from ${workshopName} — not live network stats`;

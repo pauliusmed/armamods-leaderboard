@@ -50,7 +50,7 @@ export function ServerRow({
 
   return (
     <tr
-      className={`group border-b border-white/5 hover:bg-white/[0.03] transition-colors ${
+      className={`group border-b border-white/5 hover:bg-surface-elevated transition-colors ${
         pinned ? 'bg-tactical-orange/[0.04]' : featured ? 'bg-tactical-orange/[0.06]' : ''
       }`}
     >
@@ -59,10 +59,10 @@ export function ServerRow({
         <div className="flex items-center gap-2">
           <span
             className={`font-mono text-sm tabular-nums ${
-              isTop3 ? 'text-tactical-orange font-bold' : 'text-gray-400'
+              isTop3 ? 'text-copper-text font-bold' : 'text-gray-400'
             }`}
           >
-            {rank != null ? String(rank).padStart(2, '0') : '–'}
+            {rank ?? '–'}
           </span>
           <TierBadge tier={server.sqeTier} />
         </div>
@@ -75,10 +75,10 @@ export function ServerRow({
           className="block min-w-0"
           title={server.scenarioName ? `${server.name} · ${server.scenarioName}` : server.name}
         >
-          <span className="block text-[13px] font-bold tracking-tight text-white group-hover:text-tactical-orange transition-colors line-clamp-1">
+          <span className="block text-[15px] font-bold text-white group-hover:text-copper-text transition-colors line-clamp-1">
             {server.name}
             {featured ? (
-              <span className="ml-2 align-middle inline-block text-[8px] font-black uppercase tracking-widest text-black bg-tactical-orange px-1.5 py-0.5">
+              <span className="ml-2 align-middle inline-block text-[13px] font-medium text-black bg-tactical-orange px-1.5 py-0.5">
                 Featured
               </span>
             ) : null}
@@ -91,7 +91,7 @@ export function ServerRow({
               className="hidden sm:inline max-w-[14rem] truncate"
             />
             {server.scenarioName && (
-              <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-gray-400 line-clamp-1 min-w-0">
+              <span className="text-sm font-medium text-gray-400 line-clamp-1 min-w-0">
                 {server.scenarioName}
               </span>
             )}
@@ -109,13 +109,13 @@ export function ServerRow({
       {/* Players = current / capacity (each value shown once) */}
       <td className="py-3 md:py-2.5 px-3 sm:px-4 text-right align-middle whitespace-nowrap">
         <span className="font-mono text-sm tabular-nums text-white">{players}</span>
-        <span className="font-mono text-xs tabular-nums text-gray-400"> / {max}</span>
+        <span className="font-mono text-sm tabular-nums text-gray-400"> / {max}</span>
       </td>
 
       {/* Mod count + mobile modpack size */}
       <td className="py-3 md:py-2.5 pl-2 pr-4 text-right align-middle whitespace-nowrap">
         {isVanilla ? (
-          <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Vanilla</span>
+          <span className="text-sm font-medium text-gray-400">Vanilla</span>
         ) : (
           <div className="flex flex-col items-end gap-1">
             <div className="flex items-center gap-2">
@@ -125,7 +125,7 @@ export function ServerRow({
               )}
             </div>
             <span
-              className="lg:hidden font-mono text-[9px] tabular-nums text-tactical-orange/90"
+              className="lg:hidden font-mono text-sm tabular-nums text-copper-text"
               title={
                 server.modpackCoverage != null && server.modpackCoverage < 1
                   ? `${Math.round((server.modpackCoverage ?? 0) * 100)}% of mods sized — estimate`
@@ -141,11 +141,11 @@ export function ServerRow({
       {/* Modpack download size (desktop) */}
       <td className="hidden lg:table-cell py-3 md:py-2.5 pl-4 pr-4 text-right align-middle">
         {isVanilla ? (
-          <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">—</span>
+          <span className="text-sm font-medium text-gray-400">—</span>
         ) : (
           <>
             <span
-              className="font-mono text-xs tabular-nums text-tactical-orange/90"
+              className="font-mono text-sm tabular-nums text-copper-text"
               title={
                 server.modpackCoverage != null && server.modpackCoverage < 1
                   ? `${Math.round((server.modpackCoverage ?? 0) * 100)}% of mods sized — estimate`
@@ -155,7 +155,7 @@ export function ServerRow({
               {formatBytes(modpackBytes)}
             </span>
             {server.modpackCoverage != null && server.modpackCoverage > 0 && server.modpackCoverage < 1 && (
-              <span className="block text-[8px] font-bold text-gray-400 uppercase tracking-widest">
+              <span className="block text-[13px] font-medium text-gray-400">
                 ~{Math.round(server.modpackCoverage * 100)}% sized
               </span>
             )}

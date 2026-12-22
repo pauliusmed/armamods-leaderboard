@@ -17,7 +17,7 @@ export function ModWorkshopStatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-amber-200 bg-amber-500/10 border border-amber-500/30 ${className}`}
+      className={`inline-flex items-center px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-amber-200 bg-amber-500/10 border border-amber-500/30 ${className}`}
       title="No longer on Reforger Workshop"
     >
       Off Workshop
@@ -41,17 +41,17 @@ export function ModWorkshopUnavailableBanner({
 
   return (
     <div
-      className="mb-6 border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-[11px] leading-relaxed text-amber-100/90"
+      className="mb-6 border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm leading-relaxed text-amber-100/90"
       role="status"
     >
-      <p className="font-black uppercase tracking-[0.2em] text-amber-200 mb-1">
+      <p className="font-black text-amber-200 mb-1">
         No longer on Workshop
       </p>
       <p>
         This mod was removed or is no longer available on the official Reforger Workshop. Telemetry
         still shows servers that have it installed — rankings may drop as owners remove it.
         {checkedAt ? (
-          <span className="block mt-1 text-[10px] text-amber-200/70 font-mono tabular-nums">
+          <span className="block mt-1 text-sm text-amber-200/70 font-mono tabular-nums">
             Checked: {new Date(checkedAt).toLocaleString()}
           </span>
         ) : null}

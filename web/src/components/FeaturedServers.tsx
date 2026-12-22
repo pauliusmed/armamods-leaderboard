@@ -24,10 +24,10 @@ export function FeaturedServers({ game, servers, isMobile = false }: FeaturedSer
   return (
     <div className="border border-tactical-orange/30 bg-[#172635]">
       <div className="px-4 py-2.5 border-b border-tactical-orange/20">
-        <p className="text-[10px] font-black uppercase tracking-[0.25em] text-tactical-orange">
+        <p className="text-sm font-medium text-copper-text">
           Featured
         </p>
-        <p className="mt-0.5 text-[8px] font-bold text-gray-400 uppercase tracking-widest">
+        <p className="mt-0.5 text-[13px] font-medium text-gray-400">
           Sponsored placement — never affects rankings
         </p>
       </div>

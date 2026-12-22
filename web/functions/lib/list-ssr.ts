@@ -117,7 +117,7 @@ function finishPayload(
     canonical: `${SITE_ORIGIN}${basePath(route)}`,
     image:
       route.kind === 'servers' ? `${SITE_ORIGIN}/og-servers.png` : `${SITE_ORIGIN}/og-image.png`,
-    heading: route.kind === 'mods' ? `${label} mods` : 'Active Server Network',
+    heading: route.kind === 'mods' ? `${label} mods` : `${label} servers`,
     items,
     total,
     hasPrev: route.page > 1,
