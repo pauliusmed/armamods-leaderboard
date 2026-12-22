@@ -36,7 +36,7 @@ export function TrendCard({
         <span className={`font-mono text-sm tabular-nums mt-1 shrink-0 w-7 ${isTop3 ? 'text-copper-text font-bold' : 'text-gray-400'}`}>
           {rank ?? '–'}
         </span>
-        <ModThumbnail modId={mod.id} modName={mod.name} game={game} size="sm" />
+        <ModThumbnail modId={mod.id} modName={mod.name} game={game} size="sm" thumbnailUrl={mod.thumbnail} />
         <div className="min-w-0 flex-1">
           <p className="text-[15px] font-bold text-white line-clamp-1" title={mod.name}>
             {mod.name}

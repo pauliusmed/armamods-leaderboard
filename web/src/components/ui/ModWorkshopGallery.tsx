@@ -4,6 +4,9 @@ import { modsApi } from '../../api/client';
 import type { ModGalleryImage } from '../../types';
 import { GalleryLightbox } from './GalleryLightbox';
 
+/** More dots than this overflow the column; the counter and arrows remain. */
+const MAX_DOTS = 8;
+
 function isLandscapeImage(image: ModGalleryImage): boolean {
   return Boolean(image.width && image.height && image.width > image.height);
 }
@@ -194,7 +197,7 @@ export function ModWorkshopGallery({
 
       {hasMultiple && (
         <div className={`flex items-center justify-center gap-2 ${footerPad} border-t border-white/5`}>
-          {images.map((image, index) => (
+          {images.length <= MAX_DOTS && images.map((image, index) => (
             <button
               key={image.url}
               type="button"
@@ -212,7 +215,7 @@ export function ModWorkshopGallery({
               />
             </button>
           ))}
-          <span className="ml-2 text-sm text-gray-400 font-medium">
+          <span className="whitespace-nowrap text-sm text-gray-300 font-medium tabular-nums">
             {active + 1} / {images.length}
           </span>
         </div>

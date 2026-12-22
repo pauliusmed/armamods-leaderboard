@@ -58,7 +58,7 @@ export function ModLeaderboardRow({
             modName={mod.name}
             game={game}
             size="md"
-            thumbnailUrl={mod.thumbnail}
+            thumbnailUrl={mod.thumbnail ?? undefined}
             priority={priority}
           />
           <div className="min-w-0">

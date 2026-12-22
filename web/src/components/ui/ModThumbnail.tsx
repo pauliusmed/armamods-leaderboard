@@ -14,7 +14,10 @@ interface ModThumbnailProps {
   game?: GameType;
   size?: keyof typeof SIZE_CLASS;
   className?: string;
-  /** CDN URL from leaderboard list — skips extra API round-trips. */
+  /**
+   * CDN URL from the list payload. `undefined` asks the Worker for it, one request
+   * per image; `null` means there is none to show, so the initial is used.
+   */
   thumbnailUrl?: string | null;
   /** Hero/detail thumbnails should load immediately, not wait for scroll. */
   priority?: 'eager' | 'lazy';
@@ -103,7 +106,7 @@ export function ModThumbnail({
     return () => observer.disconnect();
   }, [modId, priority]);
 
-  if (failed) {
+  if (failed || thumbnailUrl === null) {
     return <Fallback modName={modName} sizeClass={sizeClass} className={className} />;
   }
 
@@ -119,7 +122,7 @@ export function ModThumbnail({
           width={size === 'lg' ? 96 : size === 'md' ? 48 : 32}
           height={size === 'lg' ? 96 : size === 'md' ? 48 : 32}
           onError={handleError}
-          className={`${sizeClass} object-cover border border-white/10 bg-black/60`}
+          className={`${sizeClass} object-cover border border-white/10 bg-white/5`}
         />
       ) : (
         <Placeholder sizeClass={sizeClass} className="" />

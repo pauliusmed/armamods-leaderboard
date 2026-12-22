@@ -347,14 +347,19 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
     return sortServerMods(filtered, modSort, totalServers, modSortDir);
   }, [server?.mods, modSearch, modSort, modSortDir, activityFilter, rankFilter, sizeFilter, storagePack, totalServers]);
 
+  const modFields = useMemo(
+    () => new Map((storagePack?.mods ?? []).map((m) => [m.id, m])),
+    [storagePack]
+  );
+
   if (loading) return <StatusState type="loading" retryCount={retryCount} />;
   if (error || !server) return (
     <div className="space-y-8">
       <StatusState
         type="error"
-        message={error || 'Server connection lost'}
+        message={error || 'Could not load this server'}
         onAction={() => loadServer(selectedDays)}
-        actionText="Re-establish Connection"
+        actionText="Try again"
       />
       <Link to={`${gp}/servers`} className="block text-center text-copper-text font-medium text-sm hover:underline">
         ← Back to servers
@@ -398,7 +403,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
           <div className="space-y-4">
             <span className="text-copper-text font-medium text-sm">Server ID {server.id}</span>
             <div className="flex flex-wrap items-start gap-4">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-none flex-1 min-w-0">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-tight break-words flex-1 min-w-0">
                 {server.name}
               </h1>
               <FavoriteServerButton
@@ -973,6 +978,10 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                           sizeBytes: mod.sizeBytes,
                           playerRank: mod.playerRank,
                           serverRank: mod.serverRank,
+                          // Never undefined: that would make each row ask the Worker separately.
+                          author: modFields.get(mod.id)?.author ?? null,
+                          thumbnail: modFields.get(mod.id)?.thumbnail ?? (game === 'reforger' ? null : undefined),
+                          workshopStatus: modFields.get(mod.id)?.workshopStatus ?? 'unknown',
                         }}
                         rank={modSort === 'rank' ? mod.playerRank : mod.overallRank}
                         game={game}

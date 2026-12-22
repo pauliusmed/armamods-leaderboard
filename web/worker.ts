@@ -1487,6 +1487,10 @@ app.get('/servers/:serverId/storage', async (c) => {
     name: String(server.name ?? 'Server'),
     mods: Array.isArray(server.mods) ? server.mods as Array<{ id: string; name: string }> : [],
   });
+  // Serverio puslapio lentelei: vienas bundle read'as vietoj iki trijų Workerio
+  // užklausų kiekvienam modui (autorius, būsena, paveikslėlis).
+  const fieldsBundle = await loadModFieldsBundle(c.env.TRENDING_KV);
+  if (fieldsBundle) applyModFieldsToRows(fieldsBundle, pack.mods);
 
   const response = c.json({
     data: pack,

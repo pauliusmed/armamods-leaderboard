@@ -42,7 +42,8 @@ export function TrendRow({
   const magnitude = Math.abs(delta);
   const { status: workshopStatus, isUnavailable: workshopUnavailable } = useWorkshopStatus(
     mod.id,
-    game
+    game,
+    mod.workshopStatus !== undefined ? { initialStatus: mod.workshopStatus } : undefined
   );
 
   return (
@@ -65,7 +66,7 @@ export function TrendRow({
       {/* Module name — thumbnail + primary CTA */}
       <td className="py-3 md:py-2.5 pr-4 align-middle">
         <div className="flex items-center gap-2.5 min-w-0">
-          <ModThumbnail modId={mod.id} modName={mod.name} game={game} size="sm" />
+          <ModThumbnail modId={mod.id} modName={mod.name} game={game} size="sm" thumbnailUrl={mod.thumbnail} />
           <div className="min-w-0">
             <Link
               to={`${gp}/mod/${mod.id}`}

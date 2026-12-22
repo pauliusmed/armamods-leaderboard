@@ -12,6 +12,7 @@ interface ModConfigPanelProps {
   modName: string;
   game?: GameType;
   workshopStatus?: WorkshopAvailability;
+  thumbnailUrl?: string;
 }
 
 const BTN =
@@ -22,6 +23,7 @@ export function ModConfigPanel({
   modName,
   game = 'reforger',
   workshopStatus: initialWorkshopStatus,
+  thumbnailUrl,
 }: ModConfigPanelProps) {
   const [snippetOpen, setSnippetOpen] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -46,7 +48,7 @@ export function ModConfigPanel({
     <div className="border border-white/10 bg-zinc-900/50 flex flex-col w-full">
       <div className="p-4 flex flex-col gap-3 w-full">
         <div className="flex items-start gap-3 min-w-0">
-          <ModThumbnail modId={modId} modName={modName} game={game} size="sm" className="shrink-0" />
+          <ModThumbnail modId={modId} modName={modName} game={game} size="sm" className="shrink-0" thumbnailUrl={thumbnailUrl} />
           <div className="min-w-0 pt-0.5">
             <p className="text-sm text-gray-400 font-medium">
               Server config
