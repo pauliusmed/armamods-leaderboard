@@ -32,8 +32,8 @@ export function CopyServerModsButton({
 
   const pad =
     size === 'sm'
-      ? `${TOUCH_TARGET_BUTTON} px-2 sm:px-2 sm:py-1 text-[8px] sm:text-[8px]`
-      : 'px-3 py-2 sm:py-1.5 text-[9px] min-h-11 sm:min-h-0';
+      ? `${TOUCH_TARGET_BUTTON} px-2.5 text-sm`
+      : 'px-3 py-2 sm:py-1.5 text-sm min-h-11 sm:min-h-0';
 
   return (
     <button
@@ -45,10 +45,10 @@ export function CopyServerModsButton({
           ? 'No mods to copy'
           : `Copy ${mods.length} mods as config.json entries`
       }
-      className={`inline-flex items-center justify-center font-black uppercase tracking-widest border transition-colors shrink-0 ${pad} ${
+      className={`inline-flex items-center justify-center font-medium whitespace-nowrap border transition-colors shrink-0 ${pad} ${
         disabled
-          ? 'border-white/5 text-gray-700 cursor-not-allowed'
-          : 'border-tactical-orange/40 text-tactical-orange hover:bg-tactical-orange hover:text-black'
+          ? 'border-white/5 text-gray-400 cursor-not-allowed'
+          : 'border-tactical-orange/40 text-copper-text hover:bg-tactical-orange hover:text-black'
       } ${className}`}
     >
       {hint ?? 'Copy mods'}

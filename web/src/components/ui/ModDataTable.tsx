@@ -4,15 +4,15 @@ import { SortableTh } from './SortableTh';
 /** Shared dense mod table chrome — matches ModList / TrendingPage rows. */
 export function ModDataTable({ children }: { children: ReactNode }) {
   return (
-    <div className="border border-white/5 bg-black/40">
+    <div className="border border-white/10 bg-surface-card">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b border-white/10">
               <th className="pl-4 pr-2 py-3 text-left text-sm font-medium text-gray-400">Rank</th>
-              <th className="pr-4 py-3 text-left text-sm font-medium text-gray-400">Module</th>
-              <th className="px-4 py-3 text-right text-sm font-medium text-gray-400">Personnel</th>
-              <th className="hidden md:table-cell px-4 py-3 text-right text-sm font-medium text-gray-400">Deploy</th>
+              <th className="pr-4 py-3 text-left text-sm font-medium text-gray-400">Mod</th>
+              <th className="px-4 py-3 text-right text-sm font-medium text-gray-400">Players</th>
+              <th className="hidden md:table-cell px-4 py-3 text-right text-sm font-medium text-gray-400">Servers</th>
               <th className="hidden md:table-cell pl-4 pr-4 py-3 text-right text-sm font-medium text-gray-400">Share</th>
               <th className="pl-2 pr-4 py-3" aria-label="Workshop link" />
             </tr>
@@ -40,7 +40,7 @@ export function ServerDataTable({
 }) {
   const sortable = sortBy && sortDir && onSort;
   return (
-    <div className="border border-white/5 bg-black/40">
+    <div className="border border-white/10 bg-surface-card">
       <div className="overflow-x-auto -mx-px">
         <table className="w-full min-w-[320px] border-collapse">
           <thead>

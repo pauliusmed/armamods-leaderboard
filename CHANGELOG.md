@@ -9,6 +9,23 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.23.61] - 2026-12-23
+
+### Changed
+
+- **The readable style now covers every public page.**
+  Text is 13 px or larger in sentence case on lists, detail pages, tools,
+  hosting pages, navigation and footer. Military jargon in labels is replaced
+  with plain words (docs/DESIGN_SYSTEM.md lists them). Chart axes are larger.
+- **Loading shows a page outline** instead of the full-screen "Establishing
+  uplink" message.
+- **Hosting banner moved below the charts** on mod and server pages. Its
+  "Trusted by N servers" line now says how many servers the site tracks, which
+  is what the number measures.
+- **SSR heading of the server list** is now "Arma Reforger servers" / "Arma 3
+  servers". Heavy CI: required because SSR output changed.
+- Update interval in the copy corrected from every 2 hours to about every hour.
+
 ## [1.23.60] - 2026-12-22
 
 ### Changed

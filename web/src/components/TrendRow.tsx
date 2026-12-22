@@ -47,7 +47,7 @@ export function TrendRow({
 
   return (
     <tr
-      className={`group border-b border-white/5 hover:bg-white/[0.03] transition-colors ${
+      className={`group border-b border-white/5 hover:bg-surface-elevated transition-colors ${
         pinned ? 'bg-tactical-orange/[0.04]' : ''
       }`}
     >
@@ -55,10 +55,10 @@ export function TrendRow({
       <td className="py-3 md:py-2.5 pl-4 pr-2 align-middle">
         <span
           className={`font-mono text-sm tabular-nums ${
-            isTop3 ? 'text-tactical-orange font-bold' : 'text-gray-400'
+            isTop3 ? 'text-copper-text font-bold' : 'text-gray-400'
           }`}
         >
-          {rank != null ? String(rank).padStart(2, '0') : '–'}
+          {rank ?? '–'}
         </span>
       </td>
 
@@ -69,7 +69,7 @@ export function TrendRow({
           <div className="min-w-0">
             <Link
               to={`${gp}/mod/${mod.id}`}
-              className="block text-[13px] font-bold tracking-tight text-white group-hover:text-tactical-orange transition-colors line-clamp-1"
+              className="block text-[15px] font-bold text-white group-hover:text-copper-text transition-colors line-clamp-1"
               title={mod.name}
             >
               {mod.name}
@@ -88,18 +88,18 @@ export function TrendRow({
       {/* Change — the trending signal */}
       <td className="py-3 md:py-2.5 px-4 align-middle whitespace-nowrap">
         {category === 'new' ? (
-          <span className="text-[10px] font-black uppercase tracking-widest text-tactical-orange">New</span>
+          <span className="text-sm font-medium text-copper-text">New</span>
         ) : hasChange ? (
           <span
             title={`#${prevRank} → #${currentRank}`}
-            className={`font-mono text-xs font-bold tabular-nums ${
+            className={`font-mono text-sm font-bold tabular-nums ${
               delta > 0 ? 'text-signal-ok' : 'text-signal-critical'
             }`}
           >
             {delta > 0 ? '↑' : '↓'} {magnitude}
           </span>
         ) : (
-          <span className="text-gray-700">–</span>
+          <span className="text-gray-400">–</span>
         )}
       </td>
 
@@ -112,7 +112,7 @@ export function TrendRow({
 
       {/* Deployments — hidden on mobile */}
       <td className="hidden md:table-cell py-3 md:py-2.5 px-4 text-right align-middle">
-        <span className="font-mono text-sm tabular-nums text-gray-300">{mod.serverCount}</span>
+        <span className="font-mono text-sm tabular-nums text-gray-300">{(mod.serverCount || 0).toLocaleString('en-US')}</span>
       </td>
 
       {/* Actions */}

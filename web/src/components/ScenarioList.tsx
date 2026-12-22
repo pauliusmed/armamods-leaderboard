@@ -39,38 +39,38 @@ function ScenarioNameCell({
         <Link
           to={detailHref}
           onClick={(e) => e.stopPropagation()}
-          className={`block text-[13px] font-bold tracking-tight line-clamp-2 transition-colors ${
-            isSelected ? 'text-tactical-orange' : 'text-white hover:text-tactical-orange'
+          className={`block text-[15px] font-bold line-clamp-2 transition-colors ${
+            isSelected ? 'text-copper-text' : 'text-white hover:text-copper-text'
           }`}
         >
           {label}
         </Link>
       ) : (
         <span
-          className={`block text-[13px] font-bold tracking-tight line-clamp-2 transition-colors ${
-            isSelected ? 'text-tactical-orange' : 'text-white group-hover:text-tactical-orange'
+          className={`block text-[15px] font-bold line-clamp-2 transition-colors ${
+            isSelected ? 'text-copper-text' : 'text-white group-hover:text-copper-text'
           }`}
         >
           {scenario.name}
         </span>
       )}
       {scenario.name !== label && (
-        <span className="block text-[10px] text-gray-400 font-mono truncate">{scenario.name}</span>
+        <span className="block text-sm text-gray-400 font-mono truncate">{scenario.name}</span>
       )}
       {scenario.kind !== 'unknown' && (
         <span
-          className={`md:hidden inline-block text-[9px] font-black uppercase tracking-[0.15em] px-2 py-0.5 border ${scenarioKindBadgeClass(scenario.kind)}`}
+          className={`md:hidden inline-block text-sm font-medium px-2 py-0.5 border ${scenarioKindBadgeClass(scenario.kind)}`}
         >
           {scenarioKindLabel(scenario.kind)}
         </span>
       )}
-      <div className="md:hidden flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono text-gray-400">
+      <div className="md:hidden flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm font-mono text-gray-400">
         <span>{Math.round(scenario.avgFillPercent)}% fill</span>
         {scenario.topServer && (
           <Link
             to={`${gamePrefix}/server/${scenario.topServer.id}`}
             onClick={(e) => e.stopPropagation()}
-            className="font-bold text-gray-400 hover:text-tactical-orange break-words max-w-full"
+            className="font-bold text-gray-400 hover:text-copper-text break-words max-w-full"
           >
             {scenario.topServer.name}
           </Link>
@@ -189,7 +189,7 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
   }
 
   return (
-    <div className="space-y-12 animate-in fade-in duration-700">
+    <div className="space-y-6 animate-in fade-in duration-700">
       <SEO
         title={`${gameLabel} Scenario Leaderboard`}
         description={`Popular scenarios and missions across ${gameLabel} modded servers — ranked by active players and deployments.`}
@@ -198,21 +198,21 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
       />
 
       <StatsHero
-        title="Scenario Leaderboard"
+        title="Scenarios"
         subtitle={SCENARIO_SUBTITLE}
         note={freshness.isStale ? DATA_STALE_HERO_NOTE(formatSyncAge(freshness.staleHours)) : null}
         noteTone={freshness.isStale ? 'warning' : 'default'}
         stats={[
-          { label: 'Scenarios', value: stats.uniqueScenarios },
-          { label: 'Servers', value: stats.totalServers },
-          { label: 'Players', value: stats.totalPlayers.toLocaleString() },
-          { label: 'No Scenario', value: stats.unknownServers },
+          { label: 'scenarios', value: stats.uniqueScenarios },
+          { label: 'servers', value: stats.totalServers },
+          { label: 'players', value: stats.totalPlayers.toLocaleString() },
+          { label: 'servers without a scenario', value: stats.unknownServers },
         ]}
       />
 
       <p className="text-sm text-gray-400">
         Workshop scenarios link to their mod page ·{' '}
-        <Link to={`${gp}/scenarios/official`} className="text-tactical-orange hover:underline">
+        <Link to={`${gp}/scenarios/official`} className="text-copper-text hover:underline">
           Official scenarios reference
         </Link>
       </p>
@@ -226,7 +226,7 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
           ariaLabel: 'Search scenarios',
           hint:
             searchInput && totalItems === 0 ? (
-              <p className="mt-2 text-[9px] font-black uppercase tracking-[0.3em] text-gray-400">
+              <p className="mt-2 text-sm font-medium text-gray-400">
                 No scenarios match &quot;{searchInput}&quot;
               </p>
             ) : undefined,
@@ -244,7 +244,7 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
         columns={2}
       />
 
-      <div className="border border-white/5 bg-black/40">
+      <div className="border border-white/10 bg-surface-card">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">
             <thead>
@@ -311,17 +311,17 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
                   <tr
                     key={scenario.name}
                     className={`group border-b border-white/5 transition-colors cursor-pointer ${
-                      isSelected ? 'bg-tactical-orange/10' : 'hover:bg-white/[0.03]'
+                      isSelected ? 'bg-tactical-orange/10' : 'hover:bg-surface-elevated'
                     }`}
                     onClick={() => toggleScenario(scenario.name)}
                   >
                     <td className="py-3 pl-4 pr-2 align-middle">
                       <span
                         className={`font-mono text-sm tabular-nums ${
-                          isTop3 ? 'text-tactical-orange font-bold' : 'text-gray-400'
+                          isTop3 ? 'text-copper-text font-bold' : 'text-gray-400'
                         }`}
                       >
-                        {String(displayRank).padStart(2, '0')}
+                        {displayRank}
                       </span>
                     </td>
                     <td className="py-3 pr-4 align-middle">
@@ -340,12 +340,12 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
                     <td className="hidden md:table-cell py-3 px-4 align-middle">
                       {scenario.kind !== 'unknown' ? (
                         <span
-                          className={`text-[9px] font-black uppercase tracking-[0.15em] px-2 py-0.5 border ${scenarioKindBadgeClass(scenario.kind)}`}
+                          className={`text-sm font-medium px-2 py-0.5 border ${scenarioKindBadgeClass(scenario.kind)}`}
                         >
                           {scenarioKindLabel(scenario.kind)}
                         </span>
                       ) : (
-                        <span className="text-gray-700">—</span>
+                        <span className="text-gray-400">—</span>
                       )}
                     </td>
                     <td className="hidden md:table-cell py-3 px-4 text-right align-middle">
@@ -358,12 +358,12 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
                         <Link
                           to={`${gp}/server/${scenario.topServer.id}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="text-[11px] font-bold text-gray-400 hover:text-tactical-orange transition-colors line-clamp-1"
+                          className="text-sm font-bold text-gray-400 hover:text-copper-text transition-colors line-clamp-1"
                         >
                           {scenario.topServer.name}
                         </Link>
                       ) : (
-                        <span className="text-gray-700">—</span>
+                        <span className="text-gray-400">—</span>
                       )}
                     </td>
                   </tr>
@@ -380,22 +380,22 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
         <section className="space-y-6 animate-in fade-in duration-500">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/5 pb-6">
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400 mb-2">
-                // SCENARIO_DEPLOYMENTS
+              <p className="text-sm font-medium text-gray-400 mb-2">
+                Servers running this scenario
               </p>
-              <h2 className="text-2xl font-black text-white uppercase tracking-tighter">
+              <h2 className="text-2xl font-black text-white">
                 {selectedScenario.displayName ?? selectedScenario.name}
               </h2>
               {selectedScenario.displayName && selectedScenario.displayName !== selectedScenario.name && (
-                <p className="text-[10px] font-mono text-gray-400 mt-1">{selectedScenario.name}</p>
+                <p className="text-sm font-mono text-gray-400 mt-1">{selectedScenario.name}</p>
               )}
-              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1">
+              <p className="text-sm text-gray-400 font-medium mt-1">
                 {selectedScenario.serverCount} servers · {selectedScenario.totalPlayers.toLocaleString()} players
               </p>
               {scenarioDetailHref(selectedScenario, gp) && (
                 <Link
                   to={scenarioDetailHref(selectedScenario, gp)!}
-              className="inline-block mt-3 min-h-11 text-[10px] font-black uppercase tracking-[0.2em] text-tactical-orange border border-tactical-orange/30 hover:bg-tactical-orange/10 px-3 py-1.5 transition-colors"
+              className="inline-block mt-3 min-h-11 text-sm font-medium text-copper-text border border-tactical-orange/30 hover:bg-tactical-orange/10 px-3 py-1.5 transition-colors"
               >
                 {selectedScenario.kind === 'workshop' ? 'Open workshop mod →' : 'Official scenario →'}
                 </Link>
@@ -408,16 +408,16 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
                 next.delete('s');
                 setSearchParams(next, { replace: true });
               }}
-              className="self-start sm:self-auto min-h-11 text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-tactical-orange border border-white/5 hover:border-tactical-orange/40 px-4 py-2 bg-zinc-900 transition-colors"
+              className="self-start sm:self-auto min-h-11 text-sm font-medium text-gray-400 hover:text-copper-text border border-white/5 hover:border-tactical-orange/40 px-4 py-2 bg-zinc-900 transition-colors"
               >
               Close
             </button>
           </div>
 
-          <div className="border border-white/5 bg-black/40">
+          <div className="border border-white/10 bg-surface-card">
             {serversLoading ? (
-              <div className="p-12 text-center text-[10px] font-black uppercase tracking-widest text-gray-400">
-                Loading deployments…
+              <div className="p-12 text-center text-sm font-medium text-gray-400">
+                Loading servers…
               </div>
             ) : (
             <div className="overflow-x-auto">

@@ -13,7 +13,7 @@ export function ModAuthorLink({ author, game = 'reforger', className = '' }: Mod
   return (
     <Link
       to={modListHref(game, author)}
-      className={`hover:text-tactical-orange transition-colors ${className}`}
+      className={`hover:text-copper-text transition-colors ${className}`}
       title={`View all mods by ${author}`}
     >
       {author}

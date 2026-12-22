@@ -3,8 +3,8 @@ import type { GameType } from '../../api/client';
 import { modThumbnailUrl } from '../../lib/workshop';
 
 const SIZE_CLASS = {
-  sm: 'w-8 h-8 text-[10px]',
-  md: 'w-12 h-12 text-xs',
+  sm: 'w-8 h-8 text-sm',
+  md: 'w-12 h-12 text-sm',
   lg: 'w-20 h-20 sm:w-24 sm:h-24 text-lg',
 } as const;
 
@@ -36,7 +36,7 @@ function Fallback({
 }) {
   return (
     <div
-      className={`${sizeClass} shrink-0 bg-tactical-orange/15 border border-tactical-orange/30 flex items-center justify-center text-tactical-orange font-black ${className}`}
+      className={`${sizeClass} shrink-0 bg-tactical-orange/15 border border-tactical-orange/30 flex items-center justify-center text-copper-text font-black ${className}`}
       aria-hidden
     >
       {fallbackInitial(modName)}

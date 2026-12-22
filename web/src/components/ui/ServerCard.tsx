@@ -28,26 +28,26 @@ export function ServerCard({
   return (
     <Link
       to={`${gp}/server/${server.id}`}
-      className={`block px-4 py-3 border-b border-white/5 hover:bg-white/[0.02] transition-colors ${pinned ? 'bg-tactical-orange/[0.04]' : featured ? 'bg-tactical-orange/[0.06]' : ''}`}
+      className={`block px-4 py-3 border-b border-white/5 hover:bg-surface-elevated transition-colors ${pinned ? 'bg-tactical-orange/[0.04]' : featured ? 'bg-tactical-orange/[0.06]' : ''}`}
       title={server.scenarioName ? `${server.name} · ${server.scenarioName}` : server.name}
     >
       <div className="flex items-start gap-3">
-        <span className={`font-mono text-sm tabular-nums mt-1 shrink-0 w-7 ${isTop3 ? 'text-tactical-orange font-bold' : 'text-gray-400'}`}>
-          {rank != null ? String(rank).padStart(2, '0') : '–'}
+        <span className={`font-mono text-sm tabular-nums mt-1 shrink-0 w-7 ${isTop3 ? 'text-copper-text font-bold' : 'text-gray-400'}`}>
+          {rank ?? '–'}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-bold tracking-tight text-white line-clamp-1">
+          <p className="text-[15px] font-bold text-white line-clamp-1">
             {server.name}
             {featured ? (
-              <span className="ml-2 align-middle inline-block text-[8px] font-black uppercase tracking-widest text-black bg-tactical-orange px-1.5 py-0.5">
+              <span className="ml-2 align-middle inline-block text-[13px] font-medium text-black bg-tactical-orange px-1.5 py-0.5">
                 Featured
               </span>
             ) : null}
           </p>
-          <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] font-mono tabular-nums text-gray-400">
+          <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-sm font-mono tabular-nums text-gray-400">
             <span>{players} / {max} players</span>
             {isVanilla ? (
-              <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">Vanilla</span>
+              <span className="text-sm font-medium text-gray-400">Vanilla</span>
             ) : (
               <>
                 <span>{modCount} mods</span>
