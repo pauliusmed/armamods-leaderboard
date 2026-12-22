@@ -210,7 +210,7 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
         ]}
       />
 
-      <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest -mt-6">
+      <p className="text-sm text-gray-400">
         Workshop scenarios link to their mod page ·{' '}
         <Link to={`${gp}/scenarios/official`} className="text-tactical-orange hover:underline">
           Official scenarios reference
