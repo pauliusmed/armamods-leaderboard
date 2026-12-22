@@ -10,10 +10,10 @@ import { workshopPageUrl } from '../lib/workshop';
 import { loadFavoriteServerIds, subscribeServerFavoritesChanged } from '../lib/serverFavorites';
 
 const pickerInputClass =
-  'w-full px-4 py-3 bg-black/40 border border-white/10 text-[10px] font-black text-white uppercase tracking-widest outline-none focus:border-tactical-orange placeholder:text-gray-700';
+  'w-full px-4 py-3 bg-black/40 border border-white/10 text-sm font-medium text-white outline-none focus:border-tactical-orange placeholder:text-gray-400';
 
 const pickerLabelClass =
-  'block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-2 italic';
+  'block text-sm font-medium text-gray-400 mb-2';
 
 interface DependencyBlockersPageProps {
   game?: GameType;
@@ -201,7 +201,7 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
 
       <section className="bg-zinc-900/50 p-4 border border-white/5 space-y-3">
         <label htmlFor="dep-blockers-server-search" className={pickerLabelClass}>
-          // SERVER
+          Server
         </label>
         <input
           id="dep-blockers-server-search"
@@ -214,14 +214,14 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
         />
         {serverId && (
             <div className="border border-white/5 bg-[#172635] px-3 py-3">
-            <p className="text-[9px] font-black text-tactical-orange uppercase tracking-widest mb-1">
+            <p className="text-sm font-medium text-copper-text mb-1">
               Selected server
             </p>
-            <p className="text-[10px] font-black text-white uppercase truncate">
+            <p className="text-sm font-medium text-white truncate">
               {selectedServer?.name ?? serverId}
             </p>
             {loadingServer && (
-              <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mt-1 animate-pulse">
+              <p className="text-sm text-gray-400 font-medium mt-1 animate-pulse">
                 Loading mod list…
               </p>
             )}
@@ -232,7 +232,7 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
         ) : (
           <div className="max-h-48 overflow-y-auto space-y-1 border border-white/5">
             {filteredServers.length === 0 ? (
-              <p className="p-4 text-[10px] text-gray-400 font-bold uppercase">No servers match search</p>
+              <p className="p-4 text-sm text-gray-400 font-medium">No servers match search</p>
             ) : (
               filteredServers.map((server) => (
                 <button
@@ -243,15 +243,15 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
                     setTargetModId('');
                     setResult(null);
                   }}
-                  className={`w-full text-left min-h-11 px-3 py-2 text-[10px] font-bold uppercase tracking-wide transition-colors ${
+                  className={`w-full text-left min-h-11 px-3 py-2 text-sm font-medium transition-colors ${
                     serverId === server.id
-                      ? 'bg-tactical-orange/20 text-tactical-orange'
+                      ? 'bg-tactical-orange/20 text-copper-text'
                       : 'text-gray-400 hover:bg-white/5 hover:text-white'
                   }`}
                 >
-                  {favoriteIds.includes(server.id) && <span className="text-tactical-orange mr-1">★</span>}
+                  {favoriteIds.includes(server.id) && <span className="text-copper-text mr-1">★</span>}
                   {server.name}
-                  <span className="block text-[8px] text-gray-400 font-mono">
+                  <span className="block text-[13px] text-gray-400 font-mono">
                     {server.mods?.length ?? 0} mods · {server.id}
                   </span>
                 </button>
@@ -264,7 +264,7 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
       {serverDetail && (
         <section className="bg-zinc-900/50 p-4 border border-white/5 space-y-3">
           <label htmlFor="dep-blockers-mod-search" className={pickerLabelClass}>
-            // MOD TO REMOVE
+            Mod to remove
           </label>
           <input
             id="dep-blockers-mod-search"
@@ -277,31 +277,31 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
           />
           {targetModId && (
           <div className="border border-white/5 bg-[#172635] px-3 py-3">
-              <p className="text-[9px] font-black text-tactical-orange uppercase tracking-widest mb-1">
+              <p className="text-sm font-medium text-copper-text mb-1">
                 Target mod
               </p>
-              <p className="text-[10px] font-black text-white uppercase truncate">
+              <p className="text-sm font-medium text-white truncate">
                 {selectedMod?.name ?? targetModId}
               </p>
             </div>
           )}
           <div className="max-h-56 overflow-y-auto space-y-1 border border-white/5">
             {filteredMods.length === 0 ? (
-              <p className="p-4 text-[10px] text-gray-400 font-bold uppercase">No mods match search</p>
+              <p className="p-4 text-sm text-gray-400 font-medium">No mods match search</p>
             ) : (
               filteredMods.map((mod) => (
                 <button
                   key={mod.id}
                   type="button"
                   onClick={() => setTargetModId(mod.id)}
-                  className={`w-full text-left min-h-11 px-3 py-2 text-[10px] font-bold uppercase tracking-wide transition-colors ${
+                  className={`w-full text-left min-h-11 px-3 py-2 text-sm font-medium transition-colors ${
                     targetModId.toUpperCase() === mod.id.toUpperCase()
-                      ? 'bg-tactical-orange/20 text-tactical-orange'
+                      ? 'bg-tactical-orange/20 text-copper-text'
                       : 'text-gray-400 hover:bg-white/5 hover:text-white'
                   }`}
                 >
                   {mod.name}
-                  <span className="block text-[8px] text-gray-400 font-mono">{mod.id}</span>
+                  <span className="block text-[13px] text-gray-400 font-mono">{mod.id}</span>
                 </button>
               ))
             )}
@@ -310,7 +310,7 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
             type="button"
             disabled={!targetModId || analyzing}
             onClick={() => void runAnalysis()}
-            className="min-h-11 px-6 py-3 bg-tactical-orange text-black text-[10px] font-black uppercase tracking-widest disabled:opacity-40 hover:bg-white transition-colors"
+            className="min-h-11 px-6 py-3 bg-tactical-orange text-black text-sm font-medium disabled:opacity-40 hover:bg-white transition-colors"
           >
             {analyzing ? 'Scanning…' : 'Find blockers'}
           </button>
@@ -322,23 +322,23 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
       {analyzing && !result && !error && <StatusState type="loading" />}
 
       {result && !analyzing && (
-        <section className="space-y-6 border border-white/5 bg-black/40 p-4 sm:p-6">
+        <section className="space-y-6 border border-white/10 bg-surface-card p-4 sm:p-6">
           <div className="border-b border-white/10 pb-4">
-            <h2 className="text-lg font-black text-white uppercase tracking-tight">
-              Remove <span className="text-tactical-orange">{result.target.name}</span>
+            <h2 className="text-lg font-black text-white">
+              Remove <span className="text-copper-text">{result.target.name}</span>
             </h2>
-            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-2">
+            <p className="text-sm text-gray-400 font-medium mt-2">
               {result.dependents.length === 0
                 ? 'No other mods on this server declare a workshop dependency on this mod.'
                 : `Remove these ${result.dependents.length} mod(s) first — or keep the target.`}
             </p>
             {result.uncachedModIds.length > 0 && (
-              <p className="text-[9px] text-amber-200/80 font-bold uppercase tracking-widest mt-2">
+              <p className="text-sm text-amber-200/80 font-medium mt-2">
                 {result.uncachedModIds.length} mod(s) had no cached dependency data — re-run after visiting mod pages or wait for workshop cache warm.
               </p>
             )}
             {metaDisclaimer && (
-              <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest mt-2">{metaDisclaimer}</p>
+              <p className="text-sm text-gray-400 font-medium mt-2">{metaDisclaimer}</p>
             )}
           </div>
 
@@ -346,7 +346,7 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
             <div className="overflow-x-auto">
               <table className="w-full border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-white/10 text-[10px] font-black uppercase tracking-widest text-gray-400">
+                  <tr className="border-b border-white/10 text-sm font-medium text-gray-400">
                     <SortableTh
                       label="Blocker mod"
                       sortKey="blocker"
@@ -364,19 +364,19 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
                       <td className="py-3 pl-2 pr-4">
                         <Link
                           to={`${gp}/mod/${hit.id}`}
-                          className="font-bold text-white hover:text-tactical-orange"
+                          className="font-bold text-white hover:text-copper-text"
                         >
                           {hit.name}
                         </Link>
-                        <p className="text-[9px] font-mono text-gray-400 mt-1">{hit.id}</p>
+                        <p className="text-sm font-mono text-gray-400 mt-1">{hit.id}</p>
                       </td>
-                      <td className="py-3 pr-2 text-gray-400 text-xs leading-relaxed">
+                      <td className="py-3 pr-2 text-gray-400 text-sm leading-relaxed">
                         {hit.dependencies.map((d) => (
                           <span key={d.id} className="inline-block mr-2 mb-1">
                             <span
                               className={
                                 d.id.toUpperCase() === result.target.id.toUpperCase()
-                                  ? 'text-tactical-orange font-bold'
+                                  ? 'text-copper-text font-bold'
                                   : ''
                               }
                             >
@@ -393,7 +393,7 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
           ) : (
             <p className="text-sm text-gray-400">
               You can remove{' '}
-              <Link to={`${gp}/mod/${result.target.id}`} className="text-tactical-orange hover:underline">
+              <Link to={`${gp}/mod/${result.target.id}`} className="text-copper-text hover:underline">
                 {result.target.name}
               </Link>{' '}
               without breaking workshop-declared dependencies of other mods on this server.
@@ -403,7 +403,7 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
           <div className="flex flex-wrap gap-4 pt-2 border-t border-white/5">
             <Link
               to={`${gp}/server/${serverId}`}
-              className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-tactical-orange"
+              className="text-sm font-medium text-gray-400 hover:text-copper-text"
             >
               ← Server detail
             </Link>
@@ -411,13 +411,13 @@ export function DependencyBlockersPage({ game = 'reforger' }: DependencyBlockers
               href={workshopPageUrl(result.target.id, game)}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-tactical-orange"
+              className="text-sm font-medium text-gray-400 hover:text-copper-text"
             >
               Workshop page ↗
             </a>
             <Link
               to={`/storage-planner?main=${encodeURIComponent(serverId)}`}
-              className="text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-tactical-orange"
+              className="text-sm font-medium text-gray-400 hover:text-copper-text"
             >
               Storage Planner →
             </Link>

@@ -16,7 +16,7 @@ const FAQ = [
   },
   {
     q: 'Can I see which mods a server uses?',
-    a: 'Yes — each server detail page lists the full Installed Mod Stack with global ranks, player counts, and download sizes. You can also see co-deployed mods and workshop dependencies for every mod on the server.',
+    a: 'Yes — each server detail page lists the full installed mod list with global ranks, player counts, and download sizes. You can also see co-deployed mods and workshop dependencies for every mod on the server.',
   },
   {
     q: 'Does this work for Arma 3 too?',
@@ -24,7 +24,7 @@ const FAQ = [
   },
   {
     q: 'How often is the server list updated?',
-    a: 'The collector runs every 2 hours via GitHub Actions and writes fresh data to Cloudflare KV. You are always seeing the latest network snapshot, cached at the edge for fast loading.',
+    a: 'The collector runs about every hour via GitHub Actions and writes fresh data to Cloudflare KV. You are always seeing the latest network snapshot, cached at the edge for fast loading.',
   },
 ] as const;
 
@@ -51,7 +51,7 @@ export function ServerSearchLanding() {
       <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
 
       <GraphicHero
-        eyebrow="// MODERN SERVER NETWORK"
+        eyebrow="Server browser"
         title={
           <>
             Find the Best{' '}
@@ -65,21 +65,21 @@ export function ServerSearchLanding() {
       >
         <Link
           to="/servers"
-          className="inline-flex min-h-11 items-center bg-tactical-orange px-7 py-3 text-[10px] font-black uppercase tracking-[0.25em] text-black transition-colors hover:bg-white sm:px-10 sm:py-4"
+          className="inline-flex min-h-11 items-center bg-tactical-orange px-7 py-3 text-sm font-medium text-black transition-colors hover:bg-white sm:px-10 sm:py-4"
         >
           Browse active servers →
         </Link>
       </GraphicHero>
 
       <section className="max-w-4xl mx-auto px-4 space-y-8">
-        <h2 className="text-2xl font-black text-white uppercase tracking-tight text-center">
+        <h2 className="text-2xl font-black text-white text-center">
           Why use our server browser?
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             {
               title: 'Live network data',
-              body: 'No stale player counts. See exactly how many players are on each server right now, updated every 2 hours from public network scans.',
+              body: 'No stale player counts. See exactly how many players are on each server right now, updated about every hour from public network scans.',
             },
             {
               title: 'SQE quality ranking',
@@ -92,8 +92,8 @@ export function ServerSearchLanding() {
           ].map((item) => (
             <Card key={item.title} className="border-l-4 border-l-tactical-orange/60">
               <CardContent className="p-5 space-y-2">
-                <h3 className="text-[10px] font-black text-white uppercase tracking-widest">{item.title}</h3>
-                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wide leading-relaxed">
+                <h3 className="text-sm font-medium text-white">{item.title}</h3>
+                <p className="text-sm text-gray-400 font-medium leading-relaxed">
                   {item.body}
                 </p>
               </CardContent>
@@ -103,7 +103,7 @@ export function ServerSearchLanding() {
       </section>
 
       <section className="max-w-4xl mx-auto px-4 space-y-8">
-        <h2 className="text-2xl font-black text-white uppercase tracking-tight text-center">
+        <h2 className="text-2xl font-black text-white text-center">
           How to find your next server
         </h2>
         <ol className="space-y-4">
@@ -120,7 +120,7 @@ export function ServerSearchLanding() {
               <span className="shrink-0 w-8 h-8 flex items-center justify-center bg-[#172635] border border-white/10 text-signal-neutral font-black text-sm">
                 {i + 1}
               </span>
-              <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wide leading-relaxed pt-1">
+              <p className="text-sm text-gray-400 font-medium leading-relaxed pt-1">
                 {step}
               </p>
             </li>
@@ -129,7 +129,7 @@ export function ServerSearchLanding() {
       </section>
 
       <section className="max-w-3xl mx-auto px-4 space-y-6">
-        <h2 className="text-2xl font-black text-white uppercase tracking-tight text-center">
+        <h2 className="text-2xl font-black text-white text-center">
           FAQ
         </h2>
         <div className="space-y-4">
@@ -138,10 +138,10 @@ export function ServerSearchLanding() {
               key={item.q}
               className="group border border-white/5 bg-[#172635] open:border-tactical-orange/30"
             >
-              <summary className="cursor-pointer list-none px-5 py-4 text-[11px] font-black text-white uppercase tracking-wide hover:text-tactical-orange transition-colors">
+              <summary className="cursor-pointer list-none px-5 py-4 text-sm font-medium text-white hover:text-copper-text transition-colors">
                 {item.q}
               </summary>
-              <p className="px-5 pb-4 text-[10px] text-gray-400 font-bold uppercase tracking-wide leading-relaxed border-t border-white/5 pt-3">
+              <p className="px-5 pb-4 text-sm text-gray-400 font-medium leading-relaxed border-t border-white/5 pt-3">
                 {item.a}
               </p>
             </details>
@@ -150,29 +150,29 @@ export function ServerSearchLanding() {
       </section>
 
       <section className="max-w-2xl mx-auto px-4 text-center space-y-4 border border-white/5 bg-[#172635] p-8">
-        <h2 className="text-xl font-black text-white uppercase tracking-tight">
+        <h2 className="text-xl font-black text-white">
           Ready to explore the network?
         </h2>
-        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest leading-relaxed">
-          Server and player stats aggregated from public network sources · synced every ~2 hours
+        <p className="text-sm text-gray-400 font-medium leading-relaxed">
+          Server and player stats aggregated from public network sources · updated about every hour
         </p>
         <Link
           to="/servers"
-          className="inline-block px-10 py-4 bg-tactical-orange text-black font-black uppercase tracking-[0.3em] text-[10px] hover:bg-white transition-colors"
+          className="inline-block px-10 py-4 bg-tactical-orange text-black font-medium text-sm hover:bg-white transition-colors"
         >
           Open Server Browser
         </Link>
-        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest pt-2">
+        <p className="text-sm text-gray-400 font-medium pt-2">
           Also explore{' '}
-          <Link to="/" className="text-tactical-orange hover:underline">
+          <Link to="/" className="text-copper-text hover:underline">
             mod rankings
           </Link>
           {' · '}
-          <Link to="/trending" className="text-tactical-orange hover:underline">
+          <Link to="/trending" className="text-copper-text hover:underline">
             trending mods
           </Link>
           {' · '}
-          <Link to="/arma-reforger-console-mod-storage" className="text-tactical-orange hover:underline">
+          <Link to="/arma-reforger-console-mod-storage" className="text-copper-text hover:underline">
             console storage planner
           </Link>
         </p>

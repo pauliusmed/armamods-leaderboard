@@ -50,7 +50,7 @@ export function HowToModpackSizePage() {
 
       <GraphicHero
         compact
-        eyebrow="// MODPACK STORAGE GUIDE"
+        eyebrow="Modpack storage guide"
         title="How to Check Modpack Size on Console"
         description={description}
         imageSrc={storageModules1600}
@@ -61,29 +61,29 @@ export function HowToModpackSizePage() {
       <ol className="space-y-8 list-decimal list-inside">
         {STEPS.map((step) => (
           <li key={step.name} className="text-white font-bold space-y-2">
-            <span className="uppercase tracking-wide">{step.name}</span>
-            <p className="text-gray-400 text-sm font-medium normal-case tracking-normal pl-0 sm:pl-6">
+            <span className=" ">{step.name}</span>
+            <p className="text-gray-400 text-sm font-medium pl-0 sm:pl-6">
               {step.text}
             </p>
           </li>
         ))}
       </ol>
 
-      <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-6 text-[9px] font-black uppercase tracking-widest" aria-label="Related tools">
+      <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-6 text-sm font-medium" aria-label="Related tools">
         <span className="text-gray-400">Related tools</span>
-        <Link to="/arma-reforger-console-mod-storage" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-tactical-orange">
+        <Link to="/arma-reforger-console-mod-storage" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-copper-text">
           Console storage
         </Link>
-        <span className="text-gray-700" aria-hidden="true">·</span>
-        <Link to="/storage-planner" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-tactical-orange">
+        <span className="text-gray-400" aria-hidden="true">·</span>
+        <Link to="/storage-planner" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-copper-text">
           Open planner
         </Link>
-        <span className="text-gray-700" aria-hidden="true">·</span>
-        <Link to="/servers" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-tactical-orange">
+        <span className="text-gray-400" aria-hidden="true">·</span>
+        <Link to="/servers" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-copper-text">
           Browse servers
         </Link>
-        <span className="text-gray-700" aria-hidden="true">·</span>
-        <Link to="/how-to-find-popular-arma-reforger-mods" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-tactical-orange">
+        <span className="text-gray-400" aria-hidden="true">·</span>
+        <Link to="/how-to-find-popular-arma-reforger-mods" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-copper-text">
           Find popular mods
         </Link>
       </nav>

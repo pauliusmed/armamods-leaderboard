@@ -50,7 +50,7 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
       type="error" 
       message={error} 
       onAction={loadStatus} 
-      actionText="Reconnect Diagnostics" 
+      actionText="Retry" 
     />
   );
 
@@ -88,15 +88,15 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
       <div className="border-b border-white/10 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-black text-white uppercase tracking-tighter">
-              System Diagnostics
+            <h1 className="text-3xl font-black text-white">
+              System status
             </h1>
-            <div className="flex items-center gap-1.5 px-2 py-0.5 bg-tactical-orange/10 border border-tactical-orange/20 text-tactical-orange text-[9px] font-black tracking-widest uppercase">
+            <div className="flex items-center gap-1.5 px-2 py-0.5 bg-tactical-orange/10 border border-tactical-orange/20 text-copper-text text-sm font-medium">
               {data?.version || 'v1.4.0'}
             </div>
           </div>
-          <p className="text-gray-400 text-[10px] font-bold uppercase tracking-[0.2em]">
-            Real-time Edge node telemetry and ingestion network intelligence
+          <p className="text-gray-400 text-sm font-medium">
+            Is the data fresh and is everything working?
           </p>
         </div>
 
@@ -107,9 +107,9 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
             <span className="relative inline-flex rounded-full h-3 w-3 bg-signal-ok"></span>
           </div>
           <div className="space-y-0.5">
-            <p className="text-[8px] text-gray-400 font-bold uppercase tracking-widest">Main Engine</p>
-            <p className="text-[11px] text-white font-black uppercase tracking-wider">
-              {data?.status === 'HEALTHY' ? 'SYSTEM_STABLE_100' : 'SYSTEM_WARNING'}
+            <p className="text-[13px] text-gray-400 font-medium">Data service</p>
+            <p className="text-sm text-white font-medium">
+              {data?.status === 'HEALTHY' ? 'All systems working' : 'Needs attention'}
             </p>
           </div>
         </div>
@@ -120,27 +120,27 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
         {/* Metric 1 */}
         <Card>
           <CardContent className="p-6 space-y-2">
-            <p className="text-[9px] text-gray-400 font-black uppercase tracking-[0.2em]">Global Registries</p>
-            <p className="text-4xl font-black text-white tracking-tight font-mono">{stats.totalMods.toLocaleString()}</p>
-            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Tracked Modifications</p>
+            <p className="text-sm text-gray-400 font-medium">Mods</p>
+            <p className="text-4xl font-black text-white font-mono">{stats.totalMods.toLocaleString()}</p>
+            <p className="text-sm text-gray-400 font-medium">Tracked mods</p>
           </CardContent>
         </Card>
 
         {/* Metric 2 */}
         <Card>
           <CardContent className="p-6 space-y-2">
-            <p className="text-[9px] text-gray-400 font-black uppercase tracking-[0.2em]">Active Deployments</p>
-            <p className="text-4xl font-black text-white tracking-tight font-mono">{stats.totalServers.toLocaleString()}</p>
-            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Monitored Game Servers</p>
+            <p className="text-sm text-gray-400 font-medium">Servers</p>
+            <p className="text-4xl font-black text-white font-mono">{stats.totalServers.toLocaleString()}</p>
+            <p className="text-sm text-gray-400 font-medium">Tracked servers</p>
           </CardContent>
         </Card>
 
         {/* Metric 3 */}
         <Card>
           <CardContent className="p-6 space-y-2">
-            <p className="text-[9px] text-gray-400 font-black uppercase tracking-[0.2em]">Combat Personnel</p>
-            <p className="text-4xl font-black text-white tracking-tight font-mono">{stats.totalPlayers.toLocaleString()}</p>
-            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Active Players Telemetry</p>
+            <p className="text-sm text-gray-400 font-medium">Players</p>
+            <p className="text-4xl font-black text-white font-mono">{stats.totalPlayers.toLocaleString()}</p>
+            <p className="text-sm text-gray-400 font-medium">Players online</p>
           </CardContent>
         </Card>
       </div>
@@ -150,8 +150,8 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
         
         {/* Database Health Section */}
         <div className="space-y-4">
-          <h3 className="text-xs font-black text-white uppercase tracking-[0.25em] border-b border-white/5 pb-2">
-            // Telemetry Ingestion Pipeline
+          <h3 className="text-sm font-medium text-white border-b border-white/5 pb-2">
+            Data pipeline
           </h3>
           
           <div className="bg-[#172635] border border-white/5 p-6 rounded-lg space-y-6">
@@ -159,52 +159,52 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
             {/* Collector Status Row */}
             <div className="flex items-center justify-between border-b border-white/5 pb-4">
               <div className="space-y-1">
-                <p className="text-[9px] text-gray-400 font-black uppercase tracking-widest">Collector Status</p>
-                <p className="text-xs font-bold text-white uppercase tracking-wider">
+                <p className="text-sm text-gray-400 font-medium">Collector Status</p>
+                <p className="text-sm font-medium text-white">
                   {isCollectorDelayed() ? 'Refresh Delayed' : 'Synchronized'}
                 </p>
               </div>
-              <span className={`text-[9px] font-black uppercase tracking-widest ${
+              <span className={`text-sm font-medium ${
                 isCollectorDelayed() 
                   ? 'text-signal-warning' 
                   : 'text-signal-ok'
               }`}>
-                {isCollectorDelayed() ? 'STALE' : 'OK'}
+                {isCollectorDelayed() ? 'Outdated' : 'OK'}
               </span>
             </div>
 
             {/* Time Stamp Row */}
             <div className="flex items-center justify-between border-b border-white/5 pb-4">
               <div className="space-y-1">
-                <p className="text-[9px] text-gray-400 font-black uppercase tracking-widest">Last Database Sync</p>
-                <p className="text-xs font-bold text-white uppercase font-mono">
+                <p className="text-sm text-gray-400 font-medium">Last Database Sync</p>
+                <p className="text-sm font-medium text-white font-mono">
                   {lastUpdate ? new Date(lastUpdate).toLocaleString() : 'Never'}
                 </p>
               </div>
-              <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider">Every 2 Hours</p>
+              <p className="text-sm text-gray-400 font-medium">About every hour</p>
             </div>
 
             {/* History Range Row */}
             <div className="flex items-center justify-between border-b border-white/5 pb-4">
               <div className="space-y-1">
-                <p className="text-[9px] text-gray-400 font-black uppercase tracking-widest">History Span</p>
-                <p className="text-xs font-bold text-white uppercase font-mono">
+                <p className="text-sm text-gray-400 font-medium">History Span</p>
+                <p className="text-sm font-medium text-white font-mono">
                   {historyRange.start && historyRange.end 
                     ? `${new Date(historyRange.start).toLocaleDateString()} - ${new Date(historyRange.end).toLocaleDateString()}`
                     : 'N/A'
                   }
                 </p>
               </div>
-              <p className="text-xs font-black text-tactical-orange font-mono">
+              <p className="text-sm font-medium text-copper-text font-mono">
                 {historyRange.count || 0} Snapshots
               </p>
             </div>
 
             {/* Latency Performance Meter */}
             <div className="space-y-2 pt-2">
-              <div className="flex items-center justify-between text-[9px]">
-                <span className="text-gray-400 font-black uppercase tracking-widest">Client-to-Edge Latency</span>
-                <span className="text-tactical-orange font-black uppercase tracking-widest font-mono">{latency}ms (RTT)</span>
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-gray-400 font-black">Client-to-Edge Latency</span>
+                <span className="text-copper-text font-black font-mono">{latency}ms (RTT)</span>
               </div>
               
               {/* Latency progress bar */}
@@ -216,9 +216,9 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
                   style={{ width: `${Math.min(100, Math.max(10, 100 - (latency / 3)))}%` }}
                 ></div>
               </div>
-              <p className="text-[8px] text-gray-400 font-bold uppercase tracking-[0.15em]">
+              <p className="text-[13px] text-gray-400 font-medium">
                 {latency < 60 
-                  ? 'Edge node responded instantaneously. Cache HIT active.' 
+                  ? 'Fast response from the nearest server.' 
                   : 'Slight network routing overhead. Edge cache miss.'
                 }
               </p>
@@ -229,19 +229,19 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
 
         {/* KV Storage Sharding Engine Section */}
         <div className="space-y-4">
-          <h3 className="text-xs font-black text-white uppercase tracking-[0.25em] border-b border-white/5 pb-2">
-            // Cloudflare KV Sharding Status
+          <h3 className="text-sm font-medium text-white border-b border-white/5 pb-2">
+            Stored data
           </h3>
           
           <div className="bg-[#172635] border border-white/5 p-6 rounded-lg space-y-4">
-            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider leading-relaxed">
+            <p className="text-sm text-gray-400 font-medium leading-relaxed">
               Cloudflare KV restricts values to 25MB. In order to scale, the system splits large datasets into size-optimized 5MB memory chunks.
             </p>
 
             {/* KV Tables */}
             <div className="space-y-3 pt-2">
               {/* Table header */}
-              <div className="grid grid-cols-4 text-[8px] text-gray-400 font-black uppercase tracking-widest border-b border-white/10 pb-2">
+              <div className="grid grid-cols-4 text-[13px] text-gray-400 font-medium border-b border-white/10 pb-2">
                 <span>Namespace Key</span>
                 <span className="text-center">Shards</span>
                 <span className="text-center">Total Entries</span>
@@ -250,9 +250,9 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
 
               {/* Shard Row 1 */}
               {kv.mods && (
-                <div className="grid grid-cols-4 text-[11px] text-white font-mono items-center py-2 border-b border-white/5">
+                <div className="grid grid-cols-4 text-sm text-white font-mono items-center py-2 border-b border-white/5">
                   <span className="text-gray-400 font-sans font-bold">cache:mods</span>
-                  <span className="text-center font-black text-tactical-orange">{kv.mods.chunks || 0}</span>
+                  <span className="text-center font-black text-copper-text">{kv.mods.chunks || 0}</span>
                   <span className="text-center">{kv.mods.total || 0}</span>
                   <span className="text-right font-black text-signal-ok">{formatBytes(kv.mods.size)}</span>
                 </div>
@@ -260,9 +260,9 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
 
               {/* Shard Row 2 */}
               {kv.servers && (
-                <div className="grid grid-cols-4 text-[11px] text-white font-mono items-center py-2 border-b border-white/5">
+                <div className="grid grid-cols-4 text-sm text-white font-mono items-center py-2 border-b border-white/5">
                   <span className="text-gray-400 font-sans font-bold">cache:servers</span>
-                  <span className="text-center font-black text-tactical-orange">{kv.servers.chunks || 0}</span>
+                  <span className="text-center font-black text-copper-text">{kv.servers.chunks || 0}</span>
                   <span className="text-center">{kv.servers.total || 0}</span>
                   <span className="text-right font-black text-signal-ok">{formatBytes(kv.servers.size)}</span>
                 </div>
@@ -270,9 +270,9 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
 
               {/* Shard Row 3 */}
               {kv.history && (
-                <div className="grid grid-cols-4 text-[11px] text-white font-mono items-center py-2 border-b border-white/5">
+                <div className="grid grid-cols-4 text-sm text-white font-mono items-center py-2 border-b border-white/5">
                   <span className="text-gray-400 font-sans font-bold">history:daily</span>
-                  <span className="text-center font-black text-tactical-orange">{kv.history.chunks || 0}</span>
+                  <span className="text-center font-black text-copper-text">{kv.history.chunks || 0}</span>
                   <span className="text-center">{kv.history.total || 0}</span>
                   <span className="text-right font-black text-signal-ok">{formatBytes(kv.history.size)}</span>
                 </div>
@@ -281,16 +281,16 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
 
             {/* Sharding visualization bars */}
             <div className="space-y-3 pt-4">
-              <p className="text-[8px] text-gray-400 font-black uppercase tracking-widest">Visual Chunk Grid Mapping</p>
+              <p className="text-[13px] text-gray-400 font-medium">Visual Chunk Grid Mapping</p>
               <div className="flex gap-2">
                 {Array.from({ length: kv.mods?.chunks || 1 }).map((_, idx) => (
                   <div 
                     key={idx} 
                     className="flex-1 h-8 bg-[#172635] border border-white/5 flex items-center justify-center relative group"
                   >
-                    <span className="text-[8px] font-black text-tactical-orange font-mono">C{idx}</span>
+                    <span className="text-[13px] font-medium text-copper-text font-mono">C{idx}</span>
                     {/* Hover Tooltip */}
-                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black border border-white/10 text-[7px] text-white font-black uppercase tracking-widest whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
+                    <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 bg-black border border-white/10 text-[13px] text-white font-medium whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all">
                       Mod Shard {idx} Active
                     </div>
                   </div>
@@ -307,10 +307,10 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
       {health && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-xs font-black text-white uppercase tracking-[0.25em] border-b border-white/5 pb-2">
-              // KV Health Probe ({health.durationMs}ms)
+            <h3 className="text-sm font-medium text-white border-b border-white/5 pb-2">
+              Storage check ({health.durationMs}ms)
             </h3>
-            <span className={`text-[9px] font-black uppercase tracking-widest ${
+            <span className={`text-sm font-medium ${
               health.healthy
                 ? 'text-signal-ok'
                 : 'text-signal-critical'
@@ -321,10 +321,10 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
 
           {health.errors?.length > 0 && (
             <div className="bg-[#172635] border border-white/5 p-4">
-              <p className="text-[10px] font-black uppercase tracking-widest text-signal-critical mb-2">Errors:</p>
+              <p className="text-sm font-medium text-signal-critical mb-2">Errors:</p>
               <ul className="space-y-1">
                 {health.errors.map((err: string, i: number) => (
-                  <li key={i} className="text-[10px] font-mono text-signal-critical/80">{err}</li>
+                  <li key={i} className="text-sm font-mono text-signal-critical/80">{err}</li>
                 ))}
               </ul>
             </div>
@@ -342,11 +342,11 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
                 <div key={g} className="border-b border-white/5 pb-4 last:border-0 last:pb-0 space-y-2">
                   <div className="flex items-center gap-3">
                     <span className={`w-2 h-2 rounded-full ${kvStatus === 'ok' ? 'bg-signal-ok' : 'bg-signal-critical'}`}></span>
-                    <span className="text-[11px] font-black uppercase tracking-wider text-white">{g}</span>
-                    {chk.isStale as boolean && <span className="text-[8px] text-signal-warning font-bold">STALE</span>}
-                    <span className="text-[8px] text-gray-400 font-mono ml-auto">{chk.timingMs as number}ms</span>
+                    <span className="text-sm font-medium text-white">{g}</span>
+                    {chk.isStale as boolean && <span className="text-[13px] text-signal-warning font-bold">Outdated</span>}
+                    <span className="text-[13px] text-gray-400 font-mono ml-auto">{chk.timingMs as number}ms</span>
                   </div>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-[9px]">
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm">
                     <div>
                       <span className="text-gray-400">Mods: </span>
                       <span className="text-white font-bold">{(mods?.total as number) ?? '?'}</span>
