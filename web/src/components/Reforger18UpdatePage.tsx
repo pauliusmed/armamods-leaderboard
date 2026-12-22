@@ -51,25 +51,25 @@ const HIGHLIGHTS = [
 const TOOLS = [
   {
     to: '/audit',
-    label: 'CONFIG AUDIT',
+    label: 'Config audit',
     title: 'Find broken mods after 1.8',
     text: 'Paste your server config.json — the audit flags mods that were popular before the update and are effectively dead on BattleMetrics now.',
   },
   {
     to: '/',
-    label: 'MOD LEADERBOARD',
+    label: 'Mod leaderboard',
     title: 'See what is dropping',
     text: 'Live player counts per mod across the whole network — spot 1.8 casualties as they happen.',
   },
   {
     to: '/storage-planner',
-    label: 'STORAGE PLANNER',
+    label: 'Storage planner',
     title: 'Re-check your modpack size',
     text: 'Updates often change download sizes — compare your stack against the console workshop budget.',
   },
   {
     to: '/servers',
-    label: 'SERVER BROWSER',
+    label: 'Server browser',
     title: 'What the network runs now',
     text: 'Browse active servers by SQE rank and see which modpacks survived the update.',
   },
@@ -104,7 +104,7 @@ export function Reforger18UpdatePage() {
 
       <GraphicHero
         compact
-        eyebrow="// REFORGER 1.8 MAJOR UPDATE · 2026-08-13"
+        eyebrow="Reforger 1.8 major update, 2026-08-13"
         title="Stay Low, Stay Hidden"
         description={description}
         imageSrc={serverNetwork1600}
@@ -116,7 +116,7 @@ export function Reforger18UpdatePage() {
             href={OFFICIAL_CHANGELOG}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center px-4 py-2 bg-tactical-orange text-black text-[10px] font-black uppercase tracking-widest hover:bg-white transition-colors"
+            className="inline-flex items-center justify-center px-4 py-2 bg-tactical-orange text-black text-sm font-medium hover:bg-white transition-colors"
           >
             Official Changelog ↗
           </a>
@@ -124,7 +124,7 @@ export function Reforger18UpdatePage() {
             href={OFFICIAL_ANNOUNCEMENT}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center px-4 py-2 border border-white/25 text-white text-[10px] font-black uppercase tracking-widest hover:border-tactical-orange hover:text-tactical-orange transition-colors"
+            className="inline-flex items-center justify-center px-4 py-2 border border-white/25 text-white text-sm font-medium hover:border-tactical-orange hover:text-copper-text transition-colors"
           >
             Steam Announcement ↗
           </a>
@@ -133,24 +133,24 @@ export function Reforger18UpdatePage() {
 
       <section className="max-w-5xl mx-auto px-4 sm:px-6 space-y-8">
         <div className="border-b border-white/5 pb-4">
-          <h2 className="text-2xl sm:text-3xl font-black text-white uppercase tracking-tighter">
+          <h2 className="text-2xl sm:text-3xl font-black text-white">
             Patch Highlights
           </h2>
-          <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-1">
+          <p className="text-sm text-gray-400 font-medium mt-1">
             Summary of the official 1.8 notes — full details in the official changelog
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
           {HIGHLIGHTS.map((block) => (
-            <div key={block.title} className="border border-white/5 bg-black/40 p-5">
-              <h3 className="text-sm font-black text-tactical-orange uppercase tracking-widest mb-3">
+            <div key={block.title} className="border border-white/10 bg-surface-card p-5">
+              <h3 className="text-sm font-black text-copper-text mb-3">
                 {block.title}
               </h3>
               <ul className="space-y-2">
                 {block.items.map((item) => (
                   <li key={item} className="text-[13px] leading-relaxed text-gray-400 flex gap-2">
-                    <span className="text-tactical-orange shrink-0" aria-hidden>
+                    <span className="text-copper-text shrink-0" aria-hidden>
                       ▸
                     </span>
                     {item}
@@ -164,7 +164,7 @@ export function Reforger18UpdatePage() {
 
       <section className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
         <div className="border-l-2 border-tactical-orange pl-4">
-          <h2 className="text-xl sm:text-2xl font-black text-white uppercase tracking-tighter">
+          <h2 className="text-xl sm:text-2xl font-black text-white">
             What it means for your modpack
           </h2>
           <p className="text-sm text-gray-400 mt-1 max-w-3xl">
@@ -179,9 +179,9 @@ export function Reforger18UpdatePage() {
             <Link
               key={tool.to}
               to={tool.to}
-              className="group border border-white/5 bg-black/40 p-5 hover:border-tactical-orange/40 transition-colors"
+              className="group border border-white/10 bg-surface-card p-5 hover:border-tactical-orange/40 transition-colors"
             >
-              <p className="text-[9px] font-black uppercase tracking-[0.3em] text-gray-400 group-hover:text-tactical-orange transition-colors">
+              <p className="text-sm font-medium text-gray-400 group-hover:text-copper-text transition-colors">
                 {tool.label}
               </p>
               <h3 className="text-base font-black text-white mt-1.5">{tool.title}</h3>

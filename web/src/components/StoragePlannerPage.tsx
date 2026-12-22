@@ -107,12 +107,12 @@ function ServerSetFeedbackPanel({
 
   return (
     <div className="space-y-4 border border-violet-500/30 bg-violet-950/20 px-4 py-4">
-      <h3 className="text-[10px] font-black text-violet-300 uppercase tracking-widest">
+      <h3 className="text-sm font-medium text-violet-300">
         Server groups
       </h3>
 
       {showMainOverlapWarning && (
-        <p className="text-[9px] font-bold text-amber-400/90 uppercase tracking-wide leading-relaxed border border-amber-500/30 bg-amber-950/20 px-3 py-2">
+        <p className="text-sm font-medium text-amber-400/90 leading-relaxed border border-amber-500/30 bg-amber-950/20 px-3 py-2">
           Step 2 server shares only {feedback.mainOverlapPercent}% mods with your selection — pick the
           server you actually have on disk, or &quot;To download&quot; will look far too high.
         </p>
@@ -121,7 +121,7 @@ function ServerSetFeedbackPanel({
       {guidance.length > 0 && (
         <ul className="space-y-2">
           {guidance.map((line) => (
-            <li key={line} className="text-[9px] text-gray-400 font-bold uppercase tracking-wide leading-relaxed">
+            <li key={line} className="text-sm text-gray-400 font-medium leading-relaxed">
               → {line}
             </li>
           ))}
@@ -132,14 +132,14 @@ function ServerSetFeedbackPanel({
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {feedback.clusters.map((cluster) => (
             <div key={cluster.id} className="border border-white/10 bg-black/30 px-3 py-3 space-y-2">
-              <p className="text-[9px] font-black text-white uppercase tracking-widest">{cluster.label}</p>
-              <p className="text-[8px] text-gray-400 font-mono uppercase">
+              <p className="text-sm font-medium text-white">{cluster.label}</p>
+              <p className="text-[13px] text-gray-400 font-mono">
                 ~{formatBytes(cluster.estimatedUnionBytes)} · {cluster.modCount} mods
                 {cluster.serverIds.length > 1 ? ` · ${cluster.internalOverlapPercent}% similar` : ''}
               </p>
               <ul className="space-y-1 max-h-24 overflow-y-auto">
                 {cluster.serverNames.map((name, i) => (
-                  <li key={cluster.serverIds[i]} className="text-[8px] text-gray-400 truncate uppercase">
+                  <li key={cluster.serverIds[i]} className="text-[13px] text-gray-400 truncate">
                     {truncateServerName(name)}
                   </li>
                 ))}
@@ -151,7 +151,7 @@ function ServerSetFeedbackPanel({
 
       {showFittingSets && (
         <div className="space-y-2">
-          <p className="text-[8px] font-black text-violet-300/90 uppercase tracking-widest">
+          <p className="text-[13px] font-medium text-violet-300/90">
             Smaller combinations that fit in {formatBytes(feedback.availableBytes)}
           </p>
           <div className="flex flex-col gap-2">
@@ -161,11 +161,11 @@ function ServerSetFeedbackPanel({
                 className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border border-white/10 bg-black/20 px-3 py-2"
               >
                 <div className="min-w-0">
-                  <p className="text-[9px] font-black text-white uppercase">
+                  <p className="text-sm font-medium text-white">
                     {set.serverIds.length === 1 ? '1 server' : `${set.serverIds.length} servers`} · ~
                     {formatBytes(set.estimatedUnionBytes)}
                   </p>
-                  <p className="text-[8px] text-gray-400 truncate uppercase">
+                  <p className="text-[13px] text-gray-400 truncate">
                     {set.serverNames.map((n) => truncateServerName(n, 36)).join(' + ')}
                   </p>
                 </div>
@@ -174,7 +174,7 @@ function ServerSetFeedbackPanel({
                     type="button"
                     disabled={planning}
                     onClick={() => onApplySet(set.serverIds)}
-                    className="shrink-0 min-h-11 px-3 py-2 text-[8px] font-black uppercase tracking-widest border border-violet-500/50 text-violet-200 hover:bg-violet-500/20 disabled:opacity-50"
+                    className="shrink-0 min-h-11 px-3 py-2 text-[13px] font-medium border border-violet-500/50 text-violet-200 hover:bg-violet-500/20 disabled:opacity-50"
                   >
                     Use this set
                   </button>
@@ -217,16 +217,16 @@ function ModSizeList({
   const totals = sectionTotals(sorted);
 
   if (!sorted.length) {
-    return <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{emptyLabel}</p>;
+    return <p className="text-sm text-gray-400 font-medium">{emptyLabel}</p>;
   }
 
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3 border border-white/5 bg-[#172635] px-3 py-2">
-        <span className="text-[9px] font-black text-tactical-orange uppercase tracking-widest">{title}</span>
-        <span className="text-[10px] font-mono font-black text-white">
+        <span className="text-sm font-medium text-copper-text">{title}</span>
+        <span className="text-sm font-mono font-medium text-white">
           {formatBytes(totals.knownBytes)}
-          <span className="text-gray-400 font-bold text-[8px] ml-2">
+          <span className="text-gray-400 font-bold text-[13px] ml-2">
             ({totals.knownCount}/{totals.modCount} sized)
           </span>
         </span>
@@ -237,8 +237,8 @@ function ModSizeList({
             key={mod.id}
             className="flex items-center justify-between gap-3 border border-white/5 bg-black/30 px-3 py-2"
           >
-            <span className="text-[10px] font-bold text-white uppercase truncate min-w-0">{mod.name}</span>
-            <span className="text-[10px] font-mono text-tactical-orange shrink-0 tabular-nums">
+            <span className="text-sm font-medium text-white truncate min-w-0">{mod.name}</span>
+            <span className="text-sm font-mono text-copper-text shrink-0 tabular-nums">
               {formatBytes(mod.sizeBytes)}
             </span>
           </li>
@@ -301,12 +301,12 @@ function StoragePlanLoading({ modEstimate }: { modEstimate: number }) {
     >
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1 min-w-0">
-          <p className="text-[10px] font-black text-tactical-orange uppercase tracking-widest">{stage}</p>
-          <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">
+          <p className="text-sm font-medium text-copper-text">{stage}</p>
+          <p className="text-sm text-gray-400 font-medium">
             Analyzing {modLabel} — reading cached sizes, not downloading mods
           </p>
         </div>
-        <span className="text-[10px] font-mono font-black text-white tabular-nums shrink-0">{elapsed}s</span>
+        <span className="text-sm font-mono font-medium text-white tabular-nums shrink-0">{elapsed}s</span>
       </div>
       <div className="h-2 w-full overflow-hidden border border-white/10 bg-black/50">
         <div
@@ -314,7 +314,7 @@ function StoragePlanLoading({ modEstimate }: { modEstimate: number }) {
           style={{ width: `${barPercent}%` }}
         />
       </div>
-      <p className="text-[8px] text-gray-400 font-bold uppercase tracking-widest">
+      <p className="text-[13px] text-gray-400 font-medium">
         Large modpacks can take 15–45s on first load — progress bar moves while the server works
       </p>
     </div>
@@ -750,17 +750,14 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
       <header className="space-y-4 border-b border-white/10 pb-10">
         <Link
           to="/arma-reforger-console-mod-storage"
-          className="inline-flex text-[9px] font-black uppercase tracking-[0.2em] text-gray-400 hover:text-tactical-orange transition-colors"
+          className="inline-flex text-sm font-medium text-gray-400 hover:text-copper-text transition-colors"
         >
           ← About console mod storage
         </Link>
-        <span className="text-tactical-orange font-black text-[10px] uppercase tracking-[0.5em]">
-          // CONSOLE_STORAGE_INTEL
-        </span>
-        <h1 className="text-4xl sm:text-5xl font-black text-white uppercase tracking-tighter">
+        <h1 className="text-4xl sm:text-5xl font-black text-white">
           Storage Planner
         </h1>
-        <p className="text-sm text-gray-400 font-bold uppercase tracking-widest max-w-3xl leading-relaxed">
+        <p className="text-sm text-gray-400 font-bold max-w-3xl leading-relaxed">
           See if your servers fit in console mod space, what the game auto-downloads when you join,
           and which mods you can delete manually — plus similar servers that need less downloading.
         </p>
@@ -769,16 +766,16 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
         <Card>
           <CardContent className="p-6 space-y-6">
-            <h2 className="text-lg font-black text-white uppercase tracking-tight">1 · Platform</h2>
+            <h2 className="text-lg font-black text-white">1 · Platform</h2>
             <div className="grid grid-cols-2 gap-2">
               {CONSOLE_PRESETS.map((preset) => (
                 <button
                   key={preset.id}
                   type="button"
                   onClick={() => handlePresetChange(preset.id)}
-                  className={`min-h-11 px-3 py-3 text-[9px] font-black uppercase tracking-widest border transition-all ${
+                  className={`min-h-11 px-3 py-3 text-sm font-medium border transition-all ${
                     profile.consolePreset === preset.id
-                      ? 'border-tactical-orange bg-tactical-orange/10 text-tactical-orange'
+                      ? 'border-tactical-orange bg-tactical-orange/10 text-copper-text'
                       : 'border-white/10 text-gray-400 hover:border-white/30'
                   }`}
                 >
@@ -787,7 +784,7 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
               ))}
             </div>
             <label className="block space-y-2">
-              <span className="text-[9px] font-black uppercase tracking-[0.2em] text-gray-400">
+              <span className="text-sm font-medium text-gray-400">
                 Available space for mods (GB)
               </span>
               <input
@@ -805,8 +802,8 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
 
         <Card className="border-l-4 border-l-zinc-700">
           <CardContent className="p-6 space-y-6">
-            <h2 className="text-lg font-black text-white uppercase tracking-tight">2 · Installed library (proxy)</h2>
-            <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">
+            <h2 className="text-lg font-black text-white">2 · Installed library (proxy)</h2>
+            <p className="text-sm text-gray-400 font-medium">
               Server you are on now — used to estimate auto-downloads when joining others.
             </p>
             <input
@@ -814,11 +811,11 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
               placeholder="Search by server name or ID…"
               value={mainSearch}
               onChange={(e) => setMainSearch(e.target.value)}
-              className="w-full px-4 py-3 bg-black/40 border border-white/10 text-[10px] font-black text-white uppercase tracking-widest outline-none focus:border-tactical-orange"
+              className="w-full px-4 py-3 bg-black/40 border border-white/10 text-sm font-medium text-white outline-none focus:border-tactical-orange"
             />
             {profile.mainServerId && (
               <div className="border border-white/5 bg-[#172635] px-3 py-3">
-                <p className="text-[9px] font-black text-tactical-orange uppercase tracking-widest mb-2">
+                <p className="text-sm font-medium text-copper-text mb-2">
                   Current selection
                 </p>
                 {(() => {
@@ -832,7 +829,7 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
                       )
                     : null;
                   return (
-                    <p className="text-[10px] font-black text-white uppercase truncate">
+                    <p className="text-sm font-medium text-white truncate">
                       {label?.title ?? '—'}
                     </p>
                   );
@@ -844,7 +841,7 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
             ) : (
               <div className="max-h-48 overflow-y-auto space-y-1 border border-white/5">
                 {filteredMainServers.length === 0 ? (
-                  <p className="p-4 text-[10px] text-gray-400 font-bold uppercase">
+                  <p className="p-4 text-sm text-gray-400 font-medium">
                     {servers.length === 0
                       ? 'Server list empty — check API / collector'
                       : 'No servers match search'}
@@ -855,14 +852,14 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
                       key={server.id}
                       type="button"
                       onClick={() => selectMainServer(server)}
-                      className={`w-full text-left px-3 py-2 text-[10px] font-bold uppercase tracking-wide transition-colors ${
+                      className={`w-full text-left px-3 py-2 text-sm font-medium transition-colors ${
                         profile.mainServerId === server.id
-                          ? 'bg-tactical-orange/20 text-tactical-orange'
+                          ? 'bg-tactical-orange/20 text-copper-text'
                           : 'text-gray-400 hover:bg-white/5 hover:text-white'
                       }`}
                     >
                       {server.name}
-                      <span className="block text-[8px] text-gray-400 font-mono">{server.mods?.length ?? 0} mods</span>
+                      <span className="block text-[13px] text-gray-400 font-mono">{server.mods?.length ?? 0} mods</span>
                     </button>
                   ))
                 )}
@@ -874,8 +871,8 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
 
       <Card className="border-l-4 border-l-emerald-600">
         <CardContent className="p-6 space-y-6">
-          <h2 className="text-lg font-black text-white uppercase tracking-tight">3 · My servers</h2>
-          <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">
+          <h2 className="text-lg font-black text-white">3 · My servers</h2>
+          <p className="text-sm text-gray-400 font-medium">
             All servers you want to play — shared mods (RHS, WCS…) count once in the combined total.
           </p>
           <input
@@ -883,11 +880,11 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
             placeholder="Search servers to add…"
             value={wantedSearch}
             onChange={(e) => setWantedSearch(e.target.value)}
-            className="w-full px-4 py-3 bg-black/40 border border-white/10 text-[10px] font-black text-white uppercase tracking-widest outline-none focus:border-tactical-orange"
+            className="w-full px-4 py-3 bg-black/40 border border-white/10 text-sm font-medium text-white outline-none focus:border-tactical-orange"
           />
           {profile.wantedServerIds.length > 0 && (
             <div className="space-y-2 border border-white/5 bg-[#172635] px-3 py-3">
-              <p className="text-[9px] font-black text-tactical-orange uppercase tracking-widest">
+              <p className="text-sm font-medium text-copper-text">
                 Selected · {profile.wantedServerIds.length} server(s)
               </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -911,11 +908,11 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
                         className="mt-1 accent-orange-500"
                       />
                       <span className="min-w-0">
-                        <span className="block text-[10px] font-black text-white uppercase truncate">
+                        <span className="block text-sm font-medium text-white truncate">
                           {label.title}
                         </span>
                         <span
-                          className={`text-[8px] font-mono ${
+                          className={`text-[13px] font-mono ${
                             serverResolveState[serverId] === 'failed'
                               ? 'text-red-400'
                               : 'text-gray-400'
@@ -929,7 +926,7 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
                 })}
               </div>
               {!analysis && profile.wantedServerIds.length >= 2 && (
-                <p className="text-[8px] text-gray-400 font-bold uppercase tracking-widest">
+                <p className="text-[13px] text-gray-400 font-medium">
                   Run Analyze for combined size and fit
                 </p>
               )}
@@ -940,7 +937,7 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-72 overflow-y-auto">
               {browseWantedServers.length === 0 ? (
-                <p className="col-span-full p-4 text-[10px] text-gray-400 font-bold uppercase">
+                <p className="col-span-full p-4 text-sm text-gray-400 font-medium">
                   {wantedSearch.trim()
                     ? 'No more servers match'
                     : profile.wantedServerIds.length
@@ -960,10 +957,10 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
                       className="mt-1 accent-orange-500"
                     />
                     <span className="min-w-0">
-                      <span className="block text-[10px] font-black text-white uppercase truncate">
+                      <span className="block text-sm font-medium text-white truncate">
                         {server.name}
                       </span>
-                      <span className="text-[8px] text-gray-400 font-mono">
+                      <span className="text-[13px] text-gray-400 font-mono">
                         {server.mods?.length ?? 0} mods
                       </span>
                     </span>
@@ -976,14 +973,14 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
             type="button"
             onClick={() => void runPlan()}
             disabled={planning}
-            className="w-full sm:w-auto px-8 py-4 bg-tactical-orange text-black font-black uppercase tracking-[0.3em] text-[10px] hover:bg-white transition-colors disabled:opacity-50"
+            className="w-full sm:w-auto px-8 py-4 bg-tactical-orange text-black font-medium text-sm hover:bg-white transition-colors disabled:opacity-50"
           >
             {planning ? 'Calculating…' : 'Analyze storage'}
           </button>
           {planning && planStartedAt != null && (
             <StoragePlanLoading modEstimate={estimatedModCount} />
           )}
-          {error && <p className="text-[10px] font-bold text-red-400 uppercase tracking-widest">{error}</p>}
+          {error && <p className="text-sm font-medium text-red-400">{error}</p>}
         </CardContent>
       </Card>
 
@@ -1024,7 +1021,7 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
               },
               {
                 label: 'Status',
-                value: analysis.fits ? 'FITS' : 'OVER LIMIT',
+                value: analysis.fits ? 'Fits' : 'Over limit',
                 sub: analysis.fits
                   ? analysis.fitBasis === 'known'
                     ? 'OK (known sizes only)'
@@ -1033,23 +1030,23 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
               },
             ].map((item) => (
               <div key={item.label} className="bg-zinc-900 border border-white/10 p-5 space-y-1">
-                <p className="text-[8px] text-gray-400 font-black uppercase tracking-[0.3em]">{item.label}</p>
+                <p className="text-[13px] text-gray-400 font-medium">{item.label}</p>
                 <p className={`text-2xl font-black font-mono ${analysis.fits || item.label !== 'Status' ? 'text-white' : 'text-red-400'}`}>
                   {item.value}
                 </p>
-                <p className="text-[8px] text-gray-400 font-bold uppercase tracking-widest">{item.sub}</p>
+                <p className="text-[13px] text-gray-400 font-medium">{item.sub}</p>
               </div>
             ))}
           </div>
 
           {analysis.wanted.coverage < 1 && (
-            <p className="text-[9px] text-yellow-600/90 font-bold uppercase tracking-widest">
+            <p className="text-sm text-yellow-600/90 font-medium">
               Partial size data ({Math.round(analysis.wanted.coverage * 100)}%) — hero shows known total;
               ~estimate uses average of sized mods (can overshoot vs console).
               Missing sizes backfill after collector runs or when a mod page is opened.
             </p>
           )}
-          <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest">{result.meta.disclaimer}</p>
+          <p className="text-sm text-gray-400 font-medium">{result.meta.disclaimer}</p>
 
           {setFeedback && profile.wantedServerIds.length >= 2 && (
             <ServerSetFeedbackPanel
@@ -1063,8 +1060,8 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
             <Card className="border-l-4 border-l-sky-500/80">
               <CardContent className="p-5 space-y-4">
                 <div className="space-y-1">
-                  <h3 className="text-sm font-black text-white uppercase">Less download / delete hassle</h3>
-                  <p className="text-[8px] text-gray-400 uppercase tracking-widest">
+                  <h3 className="text-sm font-black text-white">Less download / delete hassle</h3>
+                  <p className="text-[13px] text-gray-400">
                     Similar modpacks from the network — auto-downloads when you join; deleting is manual.
                     Check scenario and rules before switching.
                   </p>
@@ -1077,15 +1074,15 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
                     >
                       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
                         <div className="min-w-0 space-y-1">
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                          <p className="text-sm font-medium text-gray-400">
                             Instead of{' '}
                             <span className="text-white">{alt.referenceServerName}</span>
                             {' '}(+{formatBytes(alt.referenceExtraBytes)} to stack)
                           </p>
-                          <p className="text-[11px] font-black text-white uppercase truncate">
+                          <p className="text-sm font-medium text-white truncate">
                             → {alt.alternativeServerName}
                           </p>
-                          <p className="text-[8px] text-gray-400 font-bold uppercase tracking-widest">
+                          <p className="text-[13px] text-gray-400 font-medium">
                             {alt.overlapPercent}% mod overlap · +{formatBytes(alt.alternativeExtraBytes)} to stack ·{' '}
                             saves ~{formatBytes(alt.bytesSaved)} · {alt.players} players
                             {alt.scenarioName ? ` · ${alt.scenarioName}` : ''}
@@ -1094,7 +1091,7 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
                         <div className="flex flex-wrap gap-2 shrink-0">
                           <Link
                             to={`${gp}/server/${alt.alternativeServerId}`}
-                            className="inline-flex items-center min-h-11 px-3 py-2 text-[8px] font-black uppercase tracking-widest border border-white/20 text-gray-300 hover:border-white/50 hover:text-white"
+                            className="inline-flex items-center min-h-11 px-3 py-2 text-[13px] font-medium border border-white/20 text-gray-300 hover:border-white/50 hover:text-white"
                           >
                             Inspect
                           </Link>
@@ -1102,7 +1099,7 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
                             type="button"
                             disabled={planning}
                             onClick={() => void swapWantedServer(alt.referenceServerId, alt.alternativeServerId)}
-                            className="min-h-11 px-3 py-2 text-[8px] font-black uppercase tracking-widest bg-sky-500/20 border border-sky-500/50 text-sky-200 hover:bg-sky-500/30 disabled:opacity-50"
+                            className="min-h-11 px-3 py-2 text-[13px] font-medium bg-sky-500/20 border border-sky-500/50 text-sky-200 hover:bg-sky-500/30 disabled:opacity-50"
                           >
                             Use instead
                           </button>
@@ -1118,8 +1115,8 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <Card>
               <CardContent className="p-5 space-y-3">
-                <h3 className="text-sm font-black text-white uppercase">Safe to remove</h3>
-                <p className="text-[8px] text-gray-400 uppercase tracking-widest">
+                <h3 className="text-sm font-black text-white">Safe to remove</h3>
+                <p className="text-[13px] text-gray-400">
                   {!analysis.fits && analysis.bytesOver > 0
                     ? analysis.suggestedFreeBytes > 0
                       ? `Over limit by ${formatBytes(analysis.bytesOver)} — delete manually (~${formatBytes(analysis.suggestedFreeBytes)} from top items)`
@@ -1135,8 +1132,8 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
             </Card>
             <Card>
               <CardContent className="p-5 space-y-3">
-                <h3 className="text-sm font-black text-white uppercase">Need to download</h3>
-                <p className="text-[8px] text-gray-400 uppercase tracking-widest">
+                <h3 className="text-sm font-black text-white">Need to download</h3>
+                <p className="text-[13px] text-gray-400">
                   Auto-downloaded when you join — game fetches these; you do not pick them manually
                 </p>
                 <ModSizeList
@@ -1149,9 +1146,9 @@ export function StoragePlannerPage({ game = 'reforger' }: StoragePlannerPageProp
           </div>
 
           {profile.mainServerId && (
-            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+            <p className="text-sm text-gray-400 font-medium">
               Main server proxy:{' '}
-              <Link to={`${gp}/server/${profile.mainServerId}`} className="text-tactical-orange hover:underline">
+              <Link to={`${gp}/server/${profile.mainServerId}`} className="text-copper-text hover:underline">
                 View server detail
               </Link>
             </p>

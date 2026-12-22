@@ -24,11 +24,11 @@ export function DonationCard() {
       <CardContent className="p-8 space-y-6">
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-2xl font-black text-white uppercase tracking-tighter">
+            <h3 className="text-2xl font-black text-white">
               Community Sync Fund
             </h3>
             {DONATION_GOAL_MET ? (
-              <span className="text-[8px] font-black uppercase tracking-widest text-black bg-emerald-400 px-2 py-0.5">
+              <span className="text-[13px] font-medium text-black bg-emerald-400 px-2 py-0.5">
                 {DONATION_GOAL_MET_BADGE}
               </span>
             ) : null}
@@ -38,10 +38,10 @@ export function DonationCard() {
 
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-[8px] text-gray-400 font-black uppercase tracking-[0.3em]">
+            <span className="text-[13px] text-gray-400 font-medium">
               {DONATION_PROGRESS_LABEL}
             </span>
-            <span className="text-xl font-black text-tactical-orange">
+            <span className="text-xl font-black text-copper-text">
               {DONATION_RAISED_LABEL} / {DONATION_GOAL_LABEL}
             </span>
           </div>
@@ -63,10 +63,10 @@ export function DonationCard() {
           <CommunityDonorsThanks compact />
 
           <div className="space-y-2 pt-2">
-            <p className="text-[9px] text-gray-400 font-black uppercase tracking-wider">
+            <p className="text-sm text-gray-400 font-medium">
               {DONATION_COVERS_HEADING}
             </p>
-            <ul className="text-xs text-gray-400 space-y-1">
+            <ul className="text-sm text-gray-400 space-y-1">
               {DONATION_COVERS.map((line) => (
                 <li key={line}>• {line}</li>
               ))}
@@ -75,7 +75,7 @@ export function DonationCard() {
         </div>
 
         <div className="space-y-2 pt-2">
-          <p className="text-[9px] text-gray-400 font-black uppercase tracking-wider">
+          <p className="text-sm text-gray-400 font-medium">
             Quick amounts
           </p>
           <DonationAmountButtons />
@@ -85,12 +85,12 @@ export function DonationCard() {
           href={PAYPAL_DONATE_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="block w-full px-6 py-4 bg-tactical-orange text-black text-center font-black uppercase tracking-widest text-sm hover:bg-white transition-all"
+          className="block w-full px-6 py-4 bg-tactical-orange text-black text-center font-black text-sm hover:bg-white transition-all"
         >
           {DONATION_CTA_LABEL}
         </a>
 
-        <p className="text-[8px] text-gray-400 text-center">{DONATION_FOOTNOTE}</p>
+        <p className="text-[13px] text-gray-400 text-center">{DONATION_FOOTNOTE}</p>
       </CardContent>
     </Card>
   );
