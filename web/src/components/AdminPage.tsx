@@ -17,7 +17,6 @@ export function AdminPage() {
   const [health, setHealth] = useState<any>(null);
   const [clicks, setClicks] = useState<any>(null);
   const [analytics, setAnalytics] = useState<any>(null);
-  const [seedValue, setSeedValue] = useState('');
   const [tab, setTab] = useState<Tab>('dashboards');
 
   useEffect(() => {
@@ -182,39 +181,6 @@ export function AdminPage() {
               <p className="text-3xl font-black text-white font-mono">{clicks?.nitrado ?? '…'}</p>
               <p className="text-[9px] text-gray-400 font-mono uppercase tracking-widest">clicks</p>
             </div>
-          </div>
-
-          <div className="flex gap-2 border-t border-white/5 pt-3">
-            <input
-              type="number"
-              value={seedValue}
-              onChange={(e) => setSeedValue(e.target.value)}
-              placeholder="Seed count"
-              className="w-24 bg-black/40 border border-white/10 px-3 py-2 text-white text-[10px] font-mono outline-none focus:border-tactical-orange"
-            />
-            {(['empower', 'gtxgaming', 'pingperfect', 'nitrado'] as const).map((provider) => (
-              <button
-                key={provider}
-                type="button"
-                onClick={async () => {
-                  const v = parseInt(seedValue, 10);
-                  if (isNaN(v) || v < 0) return;
-                  const body: Record<string, number> = {};
-                  if (provider === 'empower') {
-                    body.reforger = v;
-                    body.arma3 = 0;
-                  } else {
-                    body[provider] = v;
-                  }
-                  await api.post('/admin/clicks/seed', body);
-                  setSeedValue('');
-                  api.get('/admin/clicks').then((r) => setClicks(r.data)).catch(() => {});
-                }}
-                className="min-h-11 px-4 py-2 border border-white/10 text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-white"
-              >
-                Seed {provider === 'empower' ? 'Empower' : provider.charAt(0).toUpperCase() + provider.slice(1)}
-              </button>
-            ))}
           </div>
 
           <div className="border border-white/5 p-5 space-y-3">

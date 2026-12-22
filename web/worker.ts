@@ -2421,29 +2421,6 @@ app.get('/admin/clicks', async (c) => {
   });
 });
 
-/** Seed click counter (admin) */
-app.post('/admin/clicks/seed', async (c) => {
-  const body = await c.req.json<{ reforger?: number; arma3?: number; nitrado?: number; gtxgaming?: number; pingperfect?: number }>();
-  const promises: Promise<void>[] = [];
-  if (body.reforger != null) {
-    promises.push(c.env.TRENDING_KV.put('click:empower:reforger', String(body.reforger)));
-  }
-  if (body.arma3 != null) {
-    promises.push(c.env.TRENDING_KV.put('click:empower:arma3', String(body.arma3)));
-  }
-  if (body.nitrado != null) {
-    promises.push(c.env.TRENDING_KV.put('click:nitrado', String(body.nitrado)));
-  }
-  if (body.gtxgaming != null) {
-    promises.push(c.env.TRENDING_KV.put('click:gtxgaming', String(body.gtxgaming)));
-  }
-  if (body.pingperfect != null) {
-    promises.push(c.env.TRENDING_KV.put('click:pingperfect', String(body.pingperfect)));
-  }
-  await Promise.all(promises);
-  return c.json({ ok: true });
-});
-
 /** Get request/error statistics for admin panel */
 app.get('/admin/analytics', async (c) => {
   const counters: Record<string, { total: number; errors: number; errorRate: number }> = {};

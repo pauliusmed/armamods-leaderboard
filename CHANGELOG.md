@@ -39,6 +39,13 @@ Release history before 1.23.58 is preserved in git:
   because SEO generation, worker routing and wrangler
   `run_worker_first` changed.
 
+### Removed
+
+- **`POST /api/admin/clicks/seed`.**
+  It had no authorization, so anyone could overwrite the click counters.
+  The matching seed controls on `/admin` are gone too. Heavy CI: required
+  because an API endpoint was removed.
+
 ### Fixed
 
 - **Lower peak memory in three Worker paths.**
