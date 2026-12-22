@@ -40,16 +40,23 @@ jobs:
       - name: 🔍 Type Check (scripts + tests)
         run: npx tsc --noEmit -p tsconfig.scripts.json
 
+      # Root testai importuoja `web/worker.ts`, todėl web priklausomybės — prieš juos.
+      - name: 📦 Install web Dependencies
+        run: npm ci --prefix web
+
       - name: 🧪 Run Automated Unit Tests
-        run: npx tsx --test test/utils.test.ts test/server-lookup.test.ts test/scenario-servers.test.ts test/response-cache.test.ts test/cache-key.test.ts test/server-page-cache.test.ts test/servers-query.test.ts
+        # Vienas sąrašas — package.json `test`; `test/ci-config.test.ts` neleidžia
+        # palikti neregistruoto failo.
+        run: npm test
 
       # ── Web (Vite SPA + Worker bundle) ──────────────────────────────────────
       # `web/` turi atskirą package.json ir atskirus tsconfig'us. Be šių
       # žingsnių build'o klaidos (pvz. `erasableSyntaxOnly` TS1294) pasiekia
       # `main` pro žalią PR ir ten tai/USD deploy'o build'ą (2026-09-30 incidentas,
       # PR #16 → PR #17).
-      - name: 📦 Install web Dependencies
-        run: npm ci --prefix web
+      # `worker.ts` nėra jokiame `tsc -b` projekte (Wrangler jį tik bundle'ina).
+      - name: 🔍 Type Check (Worker)
+        run: npm --prefix web run typecheck:worker
 
       # `npm run build --prefix web` = `tsc -b && vite build` — tas pats komandas,
       # kurį naudo deploy.yml. Čia jis yra CI gate, ten vykdymas.

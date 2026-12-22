@@ -366,4 +366,7 @@ function main() {
   console.log('saved scripts/backtest/pareto-report.json');
 }
 
-if (process.argv[1]?.includes('sqe-framework')) main();
+// Tikslus failo vardas, ne `includes`: importuojant iš `sqe-framework.test.ts` argv[1]
+// irgi turi „sqe-framework“, todėl testas paleisdavo visą sweep'ą — perrašydavo
+// pareto-report.json ir krisdavo be (gitignore'intų) backtest duomenų.
+if (/[\\/]sqe-framework\.ts$/.test(process.argv[1] ?? '')) main();

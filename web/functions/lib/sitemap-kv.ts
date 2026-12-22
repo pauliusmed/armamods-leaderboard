@@ -17,12 +17,11 @@ export async function loadListEntitiesFromKv(
   const meta = (await kv.get(`${base}:meta`, 'json')) as { chunks?: number } | null;
   if (!meta?.chunks || meta.chunks < 1) return [];
 
-  const texts = await Promise.all(
-    Array.from({ length: meta.chunks }, (_, i) => kv.get(`${base}:${i}`, 'text'))
-  );
-
+  // Nuosekliai: visi serverių shard'ai kartu (~70–80 MB teksto + parse) vieni
+  // pasiekdavo 128 MB izoliato ribą. Išlieka tik id + lastChangedAt.
   const entities: SitemapEntityRef[] = [];
-  for (const text of texts) {
+  for (let i = 0; i < meta.chunks; i++) {
+    const text = await kv.get(`${base}:${i}`, 'text');
     if (!text) continue;
     try {
       entities.push(...extractEntitiesFromChunkJson(text));

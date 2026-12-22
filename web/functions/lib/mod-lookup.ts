@@ -10,6 +10,23 @@ export function isFullModRecord(obj: Record<string, unknown>, targetUpper: strin
   return typeof obj.overallRank === 'number' || typeof obj.totalPlayers === 'number';
 }
 
+/**
+ * Ieško mod'o shard'as po shard'o ir sustoja radus. Atmintyje laikomas tik vienas
+ * ~5 MB tekstas — visų shard'ų `Promise.all` prisidėdavo prie `exceededMemory`.
+ */
+export async function findModInShards(
+  kv: KVNamespace,
+  baseKey: string,
+  chunkCount: number,
+  modId: string
+): Promise<Record<string, unknown> | null> {
+  for (let i = 0; i < chunkCount; i++) {
+    const mod = extractModFromChunks([await kv.get(`${baseKey}:${i}`, 'text')], modId);
+    if (mod) return mod;
+  }
+  return null;
+}
+
 /** Parse one mod object from preloaded shard text (testable without KV). */
 export function extractModFromChunks(
   chunksText: (string | null)[],

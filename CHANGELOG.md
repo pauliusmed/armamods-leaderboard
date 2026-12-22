@@ -41,6 +41,21 @@ Release history before 1.23.58 is preserved in git:
 
 ### Fixed
 
+- **Lower peak memory in three Worker paths.**
+  Sitemap generation loaded every server shard with one `Promise.all`,
+  `/api/mods/:id` kept all mod shards in memory while scanning servers, and
+  the config audit collected all daily history shards before scanning them.
+  Each now reads one shard at a time and releases it. Responses are unchanged.
+- **API errors no longer expose stack traces.**
+  The global error handler returned `err.stack` publicly; it is now only logged.
+- **The root `wrangler.toml` matches `web/wrangler.toml`.**
+  A deploy from the repo root would have dropped the R2 bucket, rate limiter,
+  Workers Cache and `workers_dev = false`. A test now fails when they differ.
+- **CI runs the full root suite and type-checks the Worker.**
+  CI ran 7 of 46 root test files, and `web/worker.ts` was excluded through
+  `@ts-nocheck`. `sqe-framework.test.ts` no longer starts the full backtest on
+  import, which needed gitignored data and rewrote `pareto-report.json`.
+  Heavy CI: required because API handlers and sitemap generation changed.
 - **Lastmod fingerprints no longer churn on rank reshuffles.**
   Relative rank fields (`overallRank`/`playerRank`/`serverRank` on
   mods, `sqeRank` on servers) are removed from collector fingerprints:

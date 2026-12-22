@@ -37,9 +37,8 @@ so run all applicable ones:
 | Web tests | `npm --prefix web test` | Vitest suites |
 | Lint | `npm --prefix web run lint` | `web/`, currently red |
 
-CI runs both type checks, the web build, the web tests and **7 of the 41 root
-suites**. A green check therefore does not mean the root suite passed — run
-`npm test` locally.
+CI runs all type checks (including `web/worker.ts`), the full root suite, the web
+build and the web tests. Lint is the only check it does not run.
 
 Lint currently fails on a pre-existing `react-hooks/set-state-in-effect` error in
 `web/src/hooks/usePinnedFavoriteMods.ts`. Fixing it is a separate task; do not
@@ -62,7 +61,7 @@ Every change that ships updates the docs in the same pull request:
 - Versions are sequential patch bumps, minor only for features.
 - Date format is `YYYY-MM-DD`.
 - A new root test file must be added to the explicit list in `package.json` →
-  `"test"`; CI does not glob.
+  `"test"`; `test/ci-config.test.ts` fails when one is missing.
 - Before a release, run `npm run docs:freshness`. It rewrites the freshness table
   in [docs/README.md](docs/README.md) from git history; a document untouched for
   months is either stable or wrong, and that table makes the difference visible.

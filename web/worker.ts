@@ -4,8 +4,6 @@
  * Serves static assets (Vite SPA) + Hono API + sitemap + canonical detail-page SSR.
  * Migrated from Pages Functions (functions/api/[[path]].ts + _middleware.ts).
  */
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-nocheck — worker.ts not in any tsconfig (wrangler bundles it; types come from workers-types reference below).
 /// <reference types="@cloudflare/workers-types" />
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
@@ -18,6 +16,7 @@ import {
   sortAuditRowsWorstFirst,
   type AuditStatus,
   type HistoryPoint,
+  type LiveModSnapshot,
 } from './functions/api/audit-config';
 import { resolveHistoryQuery, historyCutoffPrefix, firstPointTime, type GameType as HistoryGameType } from './functions/api/history-query';
 import {
@@ -66,6 +65,7 @@ import {
 import {
   modsSearchIndexCacheKey,
   searchModsInIndex,
+  type ModsSearchIndexEntry,
 } from './functions/lib/mods-search-index';
 import { applyModFieldsToRows, loadModFieldsBundle } from './functions/lib/mod-fields-bundle';
 import { findServerById, ServerLookup } from './functions/lib/server-lookup';
@@ -80,7 +80,7 @@ import { loadScenarioServers, scenarioCacheRequest } from './functions/lib/scena
 import { cacheKeyRequest } from './functions/lib/cache-key';
 import { openResponseCache, responseCache } from './functions/lib/response-cache';
 import { parseServerHistoryFields } from './functions/lib/server-uptime-history';
-import { extractModFromChunks } from './functions/lib/mod-lookup';
+import { findModInShards } from './functions/lib/mod-lookup';
 import { loadAliasedModIdSet, modAliasKey, type ModAliasRecord } from './functions/lib/mod-alias';
 import {
   extractServerModChanges,
@@ -111,10 +111,20 @@ import {
   writeMaterializedEntityHistory,
 } from './functions/lib/history-cache';
 
-// Binding tipai generuojami per `npx wrangler types` → worker-configuration.d.ts (Cloudflare.Env).
-// Naudojam generuotą Env kaip šaltinį — visi binding'ai required kaip prod; local/test
-// aplinkoje trūkstami perduodami per mock'ą, runtime tikrina `if (c.env.X)`.
-type Bindings = Env;
+// Atitinka `web/wrangler.toml`. Rašoma čia, o ne imama iš generuoto
+// worker-configuration.d.ts: jo runtime tipai kertasi su @cloudflare/workers-types,
+// todėl `Env` tipų patikroje neišsisprendžia. Visi binding'ai required kaip prod;
+// local/test aplinkoje runtime tikrina `if (c.env.X)`.
+interface Bindings {
+  TRENDING_KV: KVNamespace;
+  HISTORY_BUCKET: R2Bucket;
+  PAGE_RATE_LIMITER: RateLimit;
+  ASSETS: Fetcher;
+  ENVIRONMENT: string;
+  /** Secret'ai; be jų /admin/analytics grąžina tik izoliato skaitiklius. */
+  CLOUDFLARE_API_TOKEN?: string;
+  CLOUDFLARE_ACCOUNT_ID?: string;
+}
 
 type GameType = 'reforger' | 'arma3';
 
@@ -155,7 +165,6 @@ app.onError((err, c) => {
     return c.json({ 
         error: 'Internal Worker error', 
         message: err.message,
-        stack: err.stack,
         time: new Date().toISOString()
     }, 503);
 });
@@ -543,7 +552,7 @@ app.get('/mods', async (c) => {
     // Last tier — description/summary haystack index (Steam-style title+description
     // search). Only reached when name/id/author found nothing; single KV read.
     if (game !== 'arma3' && filtered.length === 0) {
-      const index = await c.env.TRENDING_KV.get(modsSearchIndexCacheKey('reforger'), 'json');
+      const index = await c.env.TRENDING_KV.get<ModsSearchIndexEntry[]>(modsSearchIndexCacheKey('reforger'), 'json');
       const ids = searchModsInIndex(index, search);
       if (ids.size > 0) {
         filtered = searchableRows.filter((m: { id: string }) => ids.has(String(m.id).toUpperCase()));
@@ -618,21 +627,14 @@ app.get('/mods/:modId', async (c) => {
   const keys = getKVKeys(game);
 
   console.log(`[MODS_DETAIL] Starting optimized fetch for ${modId}...`);
-  let mod = null;
+  let mod: any = null;
   let totalModsCount = 0;
-  let modChunksText: (string | null)[] = [];
 
   try {
     const meta = await c.env.TRENDING_KV.get(`${keys.MODS}:meta`, 'json') as any;
     if (meta && meta.chunks) {
         totalModsCount = meta.total;
-        
-        const chunkPromises = [];
-        for (let i = 0; i < meta.chunks; i++) {
-            chunkPromises.push(c.env.TRENDING_KV.get(`${keys.MODS}:${i}`, 'text'));
-        }
-        modChunksText = await Promise.all(chunkPromises);
-        mod = extractModFromChunks(modChunksText, modId);
+        mod = await findModInShards(c.env.TRENDING_KV, keys.MODS, meta.chunks, modId);
     }
   } catch (err) {
       console.error('[MODS_DETAIL] KV mod lookup error:', err);
@@ -1763,7 +1765,7 @@ app.get('/health', async (c) => {
         cached(`health:stats:${game}`, KV_META_CACHE_TTL_MS, () => c.env.TRENDING_KV.get(keys.STATS, 'json').catch(() => null)),
         cached(`${keys.MODS}:meta`, KV_META_CACHE_TTL_MS, () => c.env.TRENDING_KV.get(`${keys.MODS}:meta`, 'json').catch(() => null)),
         cached(`${keys.SERVERS}:meta`, KV_META_CACHE_TTL_MS, () => c.env.TRENDING_KV.get(`${keys.SERVERS}:meta`, 'json').catch(() => null)),
-        cached(`health:lastUpdate:${game}`, KV_META_CACHE_TTL_MS, () => c.env.TRENDING_KV.get(keys.LAST_UPDATE, 'text').catch(() => null)),
+        cached(`health:lastUpdate:${game}`, KV_META_CACHE_TTL_MS, () => c.env.TRENDING_KV.get(keys.LAST_UPDATE, 'text').catch(() => null)) as Promise<string | null>,
       ]);
 
       const now = Date.now();
@@ -1853,7 +1855,7 @@ app.get('/diagnostics', async (c) => {
 // Get Points History for a specific server — reads from shared history shards
 app.get('/servers/:serverId/history', async (c) => {
   const serverId = c.req.param('serverId');
-  const game = c.req.query('game') || 'reforger';
+  const game = getGameFromQuery(c);
   const cache = await openResponseCache('armamods:server_history');
   const cacheResponse = await cache.match(c.req.raw);
   if (cacheResponse) return cacheResponse;
@@ -2068,41 +2070,35 @@ app.post('/audit/config', async (c) => {
   const configIds = new Set(parsedMods.map((m) => m.modId));
 
   const modMapRaw = await lookupModsByIds(c.env.TRENDING_KV, game, configIds);
-  const modMap = new Map(
-    [...modMapRaw.entries()].map(([id, m]) => [
-      id,
-      {
-        totalPlayers: m.totalPlayers,
-        serverCount: m.serverCount,
-        coDeployed: m.coDeployed,
-        name: m.name,
-      },
-    ])
+  const modMap = new Map<string, LiveModSnapshot>(
+    [...modMapRaw.entries()].map(([id, m]) => {
+      const { totalPlayers, serverCount, coDeployed, name } = m as LiveModSnapshot;
+      return [id, { totalPlayers, serverCount, coDeployed, name }];
+    })
   );
 
   const baseKey = keys.HISTORY_DAILY;
   const meta = (await c.env.TRENDING_KV.get(`${baseKey}:meta`, 'json')) as { chunks?: number } | null;
-  const shards: string[] = [];
+
+  const mergedHistory = new Map<string, HistoryPoint[]>();
+  for (const id of configIds) mergedHistory.set(id, []);
+  // Skenuojam iškart, kad shard'o tekstas būtų paleistas prieš skaitant kitą.
+  const mergeShard = (shardText: string) => {
+    for (const [modId, points] of scanMultipleModsHistory(shardText, configIds)) {
+      mergedHistory.get(modId)!.push(...points);
+    }
+  };
+
   if (meta?.chunks) {
     for (let i = 0; i < meta.chunks; i++) {
       const chunkText = await c.env.TRENDING_KV.get(`${baseKey}:${i}`, 'text');
       if (!chunkText) continue;
       const hasConfigMod = [...configIds].some((id) => chunkText.includes(`"${id}":{`));
-      if (hasConfigMod) shards.push(chunkText);
+      if (hasConfigMod) mergeShard(chunkText);
     }
   } else {
     const legacy = await c.env.TRENDING_KV.get(baseKey, 'text');
-    if (legacy) shards.push(legacy);
-  }
-
-  const mergedHistory = new Map<string, HistoryPoint[]>();
-  for (const id of configIds) mergedHistory.set(id, []);
-
-  for (const shardText of shards) {
-    const partial = scanMultipleModsHistory(shardText, configIds);
-    for (const [modId, points] of partial) {
-      mergedHistory.get(modId)!.push(...points);
-    }
+    if (legacy) mergeShard(legacy);
   }
 
   const historyCache = new Map<string, HistoryPoint[]>();
