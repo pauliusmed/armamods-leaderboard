@@ -42,6 +42,7 @@ import {
   type ModFieldsBundle,
 } from '../web/functions/lib/mod-fields-bundle.ts';
 import {
+  fillMissingThumbnails,
   workshopListByIds,
   sizeAuthorFromApiRow,
 } from '../web/functions/lib/workshop-api.ts';
@@ -167,6 +168,9 @@ const CHUNK_SIZE_LIST = 5 * 1024 * 1024;    // 5MB for Mods/Servers
 const CHUNK_SIZE_HISTORY = 5 * 1024 * 1024; // 5MB for History
 
 // Parse game type from CLI
+/** Iki kurios vietos modams kolektorius pats suranda trūkstamą paveikslėlį. */
+const THUMBNAIL_MAX_RANK = 5000;
+
 function parseGameType(): GameType {
   const gameArg = process.argv.find(arg => arg.startsWith('--game='));
   const game = gameArg?.split('=')[1] as GameType;
@@ -814,6 +818,14 @@ interface ServerMod {
   const sizesBundleCtx = await attachModSizesFromBundle(kv, game, modList);
   await warmTopModSizesFromWorkshop(kv, game, modList, 300, unavailableWorkshopIds, warmedCopies);
   await warmServerModpackModSizes(kv, game, serverList, modList, 500, unavailableWorkshopIds, warmedCopies);
+  if (game === 'reforger') {
+    // Tik aukščiausių vietų modams: bundle guli Workerio atmintyje, todėl
+    // visų ~23k paveikslėlių URL (~3 MB) į jį nededame.
+    const top = (modList as Array<{ id: string; overallRank: number; thumbnail?: string | null }>)
+      .filter((m) => m.overallRank <= THUMBNAIL_MAX_RANK);
+    const { missing, filled } = await fillMissingThumbnails(top);
+    console.log(`  - thumbnails: ${filled}/${missing} missing filled (top ${THUMBNAIL_MAX_RANK}, via API batch)`);
+  }
   // Šviežiai sušildyti (scrape) dydžiai patenka į bundle tik čia — todėl
   // rašymas po warm, ne po attach.
   await persistModSizesBundle(kv, game, sizesBundleCtx, modList);
@@ -1486,6 +1498,10 @@ async function runTrendingSnapshot() {
         // siunčia Workeriui iki trijų užklausų kiekvienai lentelės eilutei.
         if (fieldsBundle) {
             for (const rows of Object.values(result.data)) applyModFieldsToRows(fieldsBundle, rows);
+        }
+        if (game === 'reforger') {
+            const { missing, filled } = await fillMissingThumbnails(Object.values(result.data).flat());
+            console.log(`  - trending thumbnails: ${filled}/${missing} missing filled`);
         }
 
         await kv.put(`${KV_KEYS.TRENDING}:${p.name}`, JSON.stringify(result));

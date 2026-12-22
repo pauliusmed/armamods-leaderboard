@@ -34,6 +34,8 @@ export interface WorkshopApiAssetRow {
   blocked?: boolean;
   author?: WorkshopApiAuthor | null;
   tags?: Array<{ name?: string }>;
+  /** First entry is the image the Workshop page uses as og:image. */
+  previews?: Array<{ url?: string }> | null;
 }
 
 export interface WorkshopApiAssetDetail extends WorkshopApiAssetRow {
@@ -105,13 +107,16 @@ export interface WorkshopListResult {
   rows: WorkshopApiAssetRow[];
   /** true kai bent vienas batch turėjo tinklo/5xx klaidą (skirta nuo "mod nerastas"). */
   networkError: boolean;
+  /** true, jei bent vienas batch nepavyko dėl bet kokios priežasties (ir 4xx). */
+  failed: boolean;
 }
 
 /** Batch lookup mods by id — up to WORKSHOP_BATCH_MAX per request. */
 export async function workshopListByIds(ids: string[]): Promise<WorkshopListResult> {
-  if (!ids.length) return { rows: [], networkError: false };
+  if (!ids.length) return { rows: [], networkError: false, failed: false };
   const all: WorkshopApiAssetRow[] = [];
   let networkError = false;
+  let failed = false;
   for (let i = 0; i < ids.length; i += WORKSHOP_BATCH_MAX) {
     const batch = ids.slice(i, i + WORKSHOP_BATCH_MAX);
     // Minimalus payload su ids[] — orderBy/search/tags nereikalingi ir pašalinti (mažiau prielaidų).
@@ -122,6 +127,7 @@ export async function workshopListByIds(ids: string[]): Promise<WorkshopListResu
     if (status === 200 && data?.rows) {
       all.push(...data.rows);
     } else {
+      failed = true;
       // Tinklo klaida (status null) arba 5xx — skiriama nuo "mod nerastas" (200 su tuščiu rows).
       // 400/401/403 → prielaida pasikeitė (UA/client-id) — fail closed, alert ir rankinis patvirtinimas.
       if (status === null || status >= 500) networkError = true;
@@ -132,7 +138,7 @@ export async function workshopListByIds(ids: string[]): Promise<WorkshopListResu
       }
     }
   }
-  return { rows: all, networkError };
+  return { rows: all, networkError, failed };
 }
 
 /** Full detail for one mod. */
@@ -158,6 +164,39 @@ export function sizeAuthorFromApiRow(row: WorkshopApiAssetRow | undefined): {
     ? row.author.username.trim()
     : null;
   return { sizeBytes, author, blocked: Boolean(row.blocked) };
+}
+
+/**
+ * Papildo eilutes be paveikslėlio per batch API (50 modų viena užklausa).
+ * `null` irgi tikrinamas iš naujo: jis reiškia „tada nebuvo KV“, ne „neturi“.
+ * Eilutės, kurių API nežino, gauna `null`, kad UI rodytų raidę ir neklaustų
+ * Workerio; esant API klaidai jos nekeičiamos.
+ */
+export async function fillMissingThumbnails(
+  rows: Array<{ id: string; thumbnail?: string | null }>
+): Promise<{ missing: number; filled: number }> {
+  const missing = rows.filter((row) => !row.thumbnail);
+  if (!missing.length) return { missing: 0, filled: 0 };
+
+  const ids = [...new Set(missing.map((row) => row.id.toUpperCase()))];
+  const { rows: found, failed } = await workshopListByIds(ids);
+  const urlById = new Map<string, string>();
+  for (const row of found) {
+    const url = row.previews?.[0]?.url;
+    if (url?.startsWith('https://')) urlById.set(row.id.toUpperCase(), url);
+  }
+
+  let filled = 0;
+  for (const row of missing) {
+    const url = urlById.get(row.id.toUpperCase());
+    if (url) {
+      row.thumbnail = url;
+      filled++;
+    } else if (!failed) {
+      row.thumbnail = null;
+    }
+  }
+  return { missing: missing.length, filled };
 }
 
 /** Check whether a mod exists (not 404) using a detail call. */

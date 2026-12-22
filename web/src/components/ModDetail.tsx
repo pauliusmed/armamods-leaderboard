@@ -235,9 +235,9 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
 
   const deployedServersLabel = useMemo(() => {
     const total = sortedDeployedServers.length;
-    if (total === 0) return 'No active nodes';
+    if (total === 0) return 'No servers';
     if (total <= DEPLOYED_SERVERS_PER_PAGE) {
-      return isMobileChart ? `${total} servers` : `${total} servers`;
+      return `${total} servers`;
     }
     const from = (serversPage - 1) * DEPLOYED_SERVERS_PER_PAGE + 1;
     const to = Math.min(serversPage * DEPLOYED_SERVERS_PER_PAGE, total);

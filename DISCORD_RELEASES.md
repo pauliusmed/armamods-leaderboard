@@ -3,6 +3,11 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.23.64] - 2026-12-23
+
+- Fixed: some popular mods could show 0 players in the config audit.
+- Many more mods now show their picture in server and trending lists.
+
 ## [1.23.63] - 2026-12-23
 
 - Fixed occasional loading errors and empty lists on mod and server pages.

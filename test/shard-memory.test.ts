@@ -2,6 +2,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { KVNamespace } from '@cloudflare/workers-types';
+import { clearModuleCache } from '../web/functions/lib/module-cache.ts';
+import { lookupModsByIds } from '../web/functions/lib/share-meta.ts';
 import { findModInShards } from '../web/functions/lib/mod-lookup.ts';
 import { loadListEntitiesFromKv } from '../web/functions/lib/sitemap-kv.ts';
 
@@ -49,5 +51,19 @@ describe('shard memory', () => {
   it('mod lookup: nežinomas id → null', async () => {
     const { kv } = trackedKv({ 'm:0': [{ id: 'AAA', overallRank: 1 }] });
     assert.equal(await findModInShards(kv, 'm', 2, 'ZZZ'), null);
+  });
+
+  it('batch lookup: coDeployed nuoroda nelaikoma modu, ieškoma kituose shard\'uose', async () => {
+    clearModuleCache();
+    const { kv, stats } = trackedKv({
+      'cache:mods:meta': { chunks: 2 },
+      'cache:mods:0': [{ id: 'AAA', overallRank: 1, coDeployed: [{ id: 'BBB', name: 'B', count: 3 }, { id: 'DDD', name: 'D', count: 1 }] }],
+      'cache:mods:1': [{ id: 'BBB', overallRank: 2, totalPlayers: 5, sizeBytes: 9 }],
+    });
+    const found = await lookupModsByIds(kv, 'reforger', ['aaa', 'BBB', 'DDD']);
+    assert.equal(found.get('AAA')?.overallRank, 1);
+    assert.equal(found.get('BBB')?.totalPlayers, 5);
+    assert.equal(found.has('DDD'), false);
+    assert.equal(stats.peak, 1);
   });
 });
