@@ -467,6 +467,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                 modName={mod.name}
                 game={game}
                 workshopStatus={mod.workshopStatus}
+                thumbnailUrl={mod.thumbnail ?? undefined}
               />
             </div>
           </div>
@@ -507,7 +508,8 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
               </div>
             </div>
 
-            {patchInsight && (
+            {/* `unknown` = the chart window does not reach before the patch, so there is nothing to compare. */}
+            {patchInsight && patchInsight.row.status !== 'unknown' && (
               <div
                 className={`flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 border rounded-lg ${PATCH_STATUS_STYLE[patchInsight.row.status]}`}
               >

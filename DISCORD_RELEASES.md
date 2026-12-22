@@ -3,6 +3,11 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.23.62] - 2026-12-23
+
+- Server and trending pages load faster: mod authors, pictures and Workshop status now arrive together with the list.
+- Small fixes: tidier screenshot counter, shorter server titles, and no more misleading "No data" note above mod charts.
+
 ## [1.23.61] - 2026-12-23
 
 - The new, easier-to-read look now covers the whole site: servers, scenarios, trending, mod and server pages, and all tools.

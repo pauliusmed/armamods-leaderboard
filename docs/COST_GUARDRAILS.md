@@ -162,6 +162,11 @@ Remaining rules:
 - `/api/mods` non-default fields (author/thumbnail/workshopStatus) are read from a
   single aggregated `cache:bundle:modfields:reforger` key (v1.23.32) instead of
   ~22k per-mod keys.
+- **List rows must not send their own API requests.** Pass author, Workshop status
+  and thumbnail in the list payload. In v1.23.62 this cut a 145-mod server page
+  from 434 API requests to 8 and a 50-row trending list from 152 to 2 (browser
+  count with mocked data). A row component given `undefined` for these fields
+  fetches them one by one; pass `null` / `'unknown'` when the value is missing.
 - **The collector used to be the largest read generator** (09-16 audit): per-mod
   size and author reads over a ~22k list on every full run → ~45–50K reads/run
   (~33M/month, ~$12.50/month). v1.23.40 introduced the aggregated

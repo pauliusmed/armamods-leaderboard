@@ -132,6 +132,8 @@ export interface TrendingMod {
   name: string;
   /** Workshop author when present on the mod shard / trending snapshot. */
   author?: string | null;
+  thumbnail?: string | null;
+  workshopStatus?: WorkshopAvailability;
   serverCount: number;
   totalPlayers: number;
   playerRank: number;
@@ -178,7 +180,8 @@ export interface ModWithSize {
 export interface ServerStoragePack {
   id: string;
   name: string;
-  mods: ModWithSize[];
+  /** Row fields come along so the mod table needs no per-mod requests. */
+  mods: (ModWithSize & Pick<Mod, 'author' | 'thumbnail' | 'workshopStatus'>)[];
   knownBytes: number;
   knownCount: number;
   modCount: number;

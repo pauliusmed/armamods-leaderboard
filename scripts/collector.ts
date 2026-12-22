@@ -1379,6 +1379,7 @@ async function runTrendingSnapshot() {
     if (!mods || mods.length === 0) {
       throw new Error('No mods in cache - run collector first');
     }
+    const fieldsBundle = game === 'reforger' ? await loadFieldsBundleForCollector(kv) : null;
 
     /**
      * TRENDING CALCULATION MODEL:
@@ -1480,6 +1481,12 @@ async function runTrendingSnapshot() {
                 comparisonDate: prevEntry?.time || null
             }
         };
+
+        // Autorius, paveikslėlis ir Workshop būsena iš bundle'o: be jų naršyklė
+        // siunčia Workeriui iki trijų užklausų kiekvienai lentelės eilutei.
+        if (fieldsBundle) {
+            for (const rows of Object.values(result.data)) applyModFieldsToRows(fieldsBundle, rows);
+        }
 
         await kv.put(`${KV_KEYS.TRENDING}:${p.name}`, JSON.stringify(result));
         console.log(`✅ TRENDING UPDATED for ${p.name}`);

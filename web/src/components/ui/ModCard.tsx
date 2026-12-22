@@ -33,7 +33,7 @@ export function ModCard({
       <span className="font-mono text-[15px] tabular-nums shrink-0 min-w-6 text-gray-300">
         {rank ?? '–'}
       </span>
-      <ModThumbnail modId={mod.id} modName={mod.name} game={game} size="md" thumbnailUrl={mod.thumbnail} priority={priority} />
+      <ModThumbnail modId={mod.id} modName={mod.name} game={game} size="md" thumbnailUrl={mod.thumbnail ?? undefined} priority={priority} />
       <div className="min-w-0 flex-1">
         <p className="text-base leading-tight font-bold text-white line-clamp-1" title={mod.name}>
           {mod.name}

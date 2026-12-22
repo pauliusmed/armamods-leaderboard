@@ -9,6 +9,24 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.23.62] - 2026-12-23
+
+### Fixed
+
+- **Server and trending pages no longer send Worker requests per mod.**
+  Author, Workshop status and thumbnail were fetched separately for every row:
+  434 API requests for a server with 145 mods and 152 for a trending list of 50
+  (now 8 and 2, measured in a browser with mocked data). The fields arrive with
+  the existing storage response and the collector's trending snapshot, using
+  the aggregated bundle key. Heavy CI: required because an API response and the
+  collector changed.
+- **Thumbnails without an image** show the mod's initial instead of a black square.
+- **"No data / No history" note on mod pages** is hidden when the chart does not
+  reach back before the last patch, so there is nothing to compare.
+- **Screenshot counter** no longer wraps or overflows with many images; the dots
+  are replaced by the counter above 8.
+- **Server page title** is smaller, so long names take fewer lines.
+
 ## [1.23.61] - 2026-12-23
 
 ### Changed
