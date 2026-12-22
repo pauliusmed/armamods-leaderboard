@@ -156,7 +156,7 @@ export function ModWorkshopGallery({
               }`}
             />
             <span
-              className="absolute bottom-2 right-2 z-20 px-2 py-1 bg-black/70 border border-white/10 text-[8px] font-black uppercase tracking-[0.2em] text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+              className="absolute bottom-2 right-2 z-20 px-2 py-1 bg-black/70 border border-white/10 text-[13px] font-medium text-gray-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
               aria-hidden
             >
               Expand
@@ -172,7 +172,7 @@ export function ModWorkshopGallery({
                 event.stopPropagation();
                 go(-1);
               }}
-              className={`absolute left-1.5 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center bg-black/70 border border-white/10 text-white hover:border-tactical-orange/50 hover:text-tactical-orange transition-colors ${navBtn}`}
+              className={`absolute left-1.5 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center bg-black/70 border border-white/10 text-white hover:border-tactical-orange/50 hover:text-copper-text transition-colors ${navBtn}`}
               aria-label="Previous screenshot"
             >
               ‹
@@ -183,7 +183,7 @@ export function ModWorkshopGallery({
                 event.stopPropagation();
                 go(1);
               }}
-              className={`absolute right-1.5 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center bg-black/70 border border-white/10 text-white hover:border-tactical-orange/50 hover:text-tactical-orange transition-colors ${navBtn}`}
+              className={`absolute right-1.5 top-1/2 -translate-y-1/2 z-20 flex items-center justify-center bg-black/70 border border-white/10 text-white hover:border-tactical-orange/50 hover:text-copper-text transition-colors ${navBtn}`}
               aria-label="Next screenshot"
             >
               ›
@@ -212,7 +212,7 @@ export function ModWorkshopGallery({
               />
             </button>
           ))}
-          <span className="ml-2 text-[9px] text-gray-400 font-black uppercase tracking-[0.2em]">
+          <span className="ml-2 text-sm text-gray-400 font-medium">
             {active + 1} / {images.length}
           </span>
         </div>
