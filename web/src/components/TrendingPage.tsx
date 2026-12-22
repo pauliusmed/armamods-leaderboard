@@ -283,12 +283,12 @@ export function TrendingPage({ game = 'reforger' }: TrendingPageProps) {
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="border-b border-white/10">
-                    <th className="pl-4 pr-2 py-3 text-left text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">Rank</th>
-                    <th className="pr-4 py-3 text-left text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">Module</th>
-                    <th className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">Change</th>
-                    <th className="px-4 py-3 text-right text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">Personnel</th>
-                    <th className="hidden md:table-cell px-4 py-3 text-right text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">Deploy</th>
-                    <th className="pl-2 pr-4 py-3 text-right text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">
+                    <th className="pl-4 pr-2 py-3 text-left text-sm font-medium text-gray-400">Rank</th>
+                    <th className="pr-4 py-3 text-left text-sm font-medium text-gray-400">Module</th>
+                    <th className="px-4 py-3 text-left text-sm font-medium text-gray-400">Change</th>
+                    <th className="px-4 py-3 text-right text-sm font-medium text-gray-400">Personnel</th>
+                    <th className="hidden md:table-cell px-4 py-3 text-right text-sm font-medium text-gray-400">Deploy</th>
+                    <th className="pl-2 pr-4 py-3 text-right text-sm font-medium text-gray-400">
                       Actions
                     </th>
                   </tr>

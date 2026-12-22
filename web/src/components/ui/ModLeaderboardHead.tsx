@@ -1,88 +1,39 @@
+import type { GameType } from '../../api/client';
 import type { ModSortBy } from '../../hooks/useMods';
 import { SortableTh } from './SortableTh';
 
 interface ModLeaderboardHeadProps {
+  game?: GameType;
   sortBy: ModSortBy;
   sortDir: 'asc' | 'desc';
   onSort: (key: ModSortBy) => void;
 }
 
 /** Shared thead so favorites rows and main list share identical column widths. */
-export function ModLeaderboardHead({ sortBy, sortDir, onSort }: ModLeaderboardHeadProps) {
+export function ModLeaderboardHead({ game = 'reforger', sortBy, sortDir, onSort }: ModLeaderboardHeadProps) {
+  const sort = {
+    activeSort: sortBy,
+    sortDir,
+    onSort: (key: string) => onSort(key as ModSortBy),
+  };
+
   return (
     <thead>
-      <tr className="border-b border-white/10">
-        <SortableTh
-          label="Rank"
-          sortKey="overall"
-          activeSort={sortBy}
-          sortDir={sortDir}
-          onSort={(key) => onSort(key as ModSortBy)}
-          className="w-14 pl-4 pr-2"
-        />
-        <SortableTh
-          label="Module"
-          sortKey="name"
-          activeSort={sortBy}
-          sortDir={sortDir}
-          onSort={(key) => onSort(key as ModSortBy)}
-          className="min-w-0 pr-4"
-        />
-        <SortableTh
-          label="Author"
-          sortKey="author"
-          activeSort={sortBy}
-          sortDir={sortDir}
-          onSort={(key) => onSort(key as ModSortBy)}
-          className="hidden md:table-cell w-[140px] max-w-[140px] px-3"
-        />
-        <th className="hidden md:table-cell w-[132px] px-3 py-3 text-center text-[10px] font-black uppercase tracking-widest text-gray-400">
-          GUI
-        </th>
-        <SortableTh
-          label="Personnel"
-          sortKey="players"
-          activeSort={sortBy}
-          sortDir={sortDir}
-          onSort={(key) => onSort(key as ModSortBy)}
-          align="right"
-          className="w-[4.25rem] sm:w-[5.5rem] px-2 sm:px-4"
-        />
-        <SortableTh
-          label="Deploy"
-          sortKey="servers"
-          activeSort={sortBy}
-          sortDir={sortDir}
-          onSort={(key) => onSort(key as ModSortBy)}
-          align="right"
-          className="hidden md:table-cell w-[4.5rem] px-4"
-        />
-        <SortableTh
-          label="Size"
-          sortKey="size"
-          activeSort={sortBy}
-          sortDir={sortDir}
-          onSort={(key) => onSort(key as ModSortBy)}
-          align="right"
-          className="hidden md:table-cell w-[5rem] px-4"
-        />
-        <SortableTh
-          label="Share"
-          sortKey="share"
-          activeSort={sortBy}
-          sortDir={sortDir}
-          onSort={(key) => onSort(key as ModSortBy)}
-          align="right"
-          mirrorBar
-          className="hidden md:table-cell w-[7.5rem] pl-4 pr-4"
-        />
-        <th className="w-[6.5rem] sm:w-[9rem] md:w-[13.5rem] pl-1 sm:pl-2 pr-2 sm:pr-4 py-3 text-right text-[11px] font-black uppercase tracking-widest text-gray-400">
-          <span className="hidden sm:inline">Actions</span>
-          <span className="sm:hidden" aria-hidden>· · ·</span>
+      <tr className="border-b border-white/15">
+        <SortableTh label="Rank" sortKey="overall" {...sort} className="w-[5rem] pl-4 pr-2" />
+        <SortableTh label="Mod" sortKey="name" {...sort} className="px-4" />
+        <SortableTh label="Players" sortKey="players" {...sort} align="right" className="w-[8rem] px-4" />
+        <SortableTh label="Servers" sortKey="servers" {...sort} align="right" className="w-[9rem] px-4" />
+        {game === 'reforger' && (
+          <SortableTh label="Size" sortKey="size" {...sort} align="right" className="w-[7.5rem] px-4" />
+        )}
+        <th
+          scope="col"
+          className={`${game === 'reforger' ? 'w-[13rem] xl:w-[20rem]' : 'w-[13rem]'} px-4 py-3 text-right text-sm font-medium text-gray-400`}
+        >
+          Copy and save
         </th>
       </tr>
     </thead>
   );
 }
-
-export const MOD_LEADERBOARD_COL_COUNT = 9;

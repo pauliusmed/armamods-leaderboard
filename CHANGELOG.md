@@ -9,6 +9,23 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.23.60] - 2026-12-22
+
+### Changed
+
+- **Mod list redesigned for readability.**
+  Row text is at least 14 px and no longer all caps, columns read "Players",
+  "Servers" and "GUID" instead of "Personnel", "Deploy" and "GUI", the author
+  sits under the mod name and server share under the server count. Rows keep
+  Copy GUID, Copy config and the favorite star; Stats and Workshop links moved
+  to the mod page. Phone cards now show author and download size.
+- **Shared list controls follow the same style.**
+  Page heading, filter bar, table headers and pagination also change on the
+  server, scenario, trending and detail pages. The filter bar is no longer
+  sticky on phones, where it covered the list.
+- **SSR heading of the mod list** is now "Arma Reforger mods" / "Arma 3 mods",
+  matching the client heading. Heavy CI: required because SSR output changed.
+
 ### Added
 
 - **Sitemap `<lastmod>` now carries verifiable per-entity timestamps.**
@@ -47,6 +64,9 @@ Release history before 1.23.58 is preserved in git:
   because an API endpoint was removed.
 
 ### Fixed
+
+- **Server page mod table** had no header for the GUID column, which shifted
+  every following header one column to the left.
 
 - **Lower peak memory in three Worker paths.**
   Sitemap generation loaded every server shard with one `Promise.all`,

@@ -210,7 +210,7 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
         ]}
       />
 
-      <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest -mt-6">
+      <p className="text-sm text-gray-400">
         Workshop scenarios link to their mod page ·{' '}
         <Link to={`${gp}/scenarios/official`} className="text-tactical-orange hover:underline">
           Official scenarios reference
@@ -219,7 +219,7 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
 
       <ListFilterBar
         search={{
-          label: '// SEARCH',
+          label: 'Search',
           value: searchInput,
           onChange: setSearchInput,
           placeholder: 'Search scenarios…',
@@ -234,7 +234,7 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
         selects={[
           {
             id: 'sort',
-            label: '// SORT',
+            label: 'Sort by',
             value: sortBy,
             onChange: (v) => setSortBy(v as typeof sortBy),
             options: SCENARIO_LIST_SORT_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
@@ -283,7 +283,7 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
                   align="right"
                   className="px-4"
                 />
-                <th className="hidden md:table-cell px-4 py-3 text-left text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">
+                <th className="hidden md:table-cell px-4 py-3 text-left text-sm font-medium text-gray-400">
                   Type
                 </th>
                 <SortableTh
@@ -295,7 +295,7 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
                   align="right"
                   className="hidden md:table-cell px-4"
                 />
-                <th className="hidden lg:table-cell pl-4 pr-4 py-3 text-left text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">
+                <th className="hidden lg:table-cell pl-4 pr-4 py-3 text-left text-sm font-medium text-gray-400">
                   Top Server
                 </th>
               </tr>

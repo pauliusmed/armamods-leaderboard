@@ -8,8 +8,8 @@ Unified filter toolbar used across leaderboard and detail pages. English labels,
 
 | Prop | Purpose |
 |------|---------|
-| `search` | Labeled search input (`// SEARCH`) |
-| `selects` | Labeled `<select>` fields (`// ACTIVITY`, `// SORT`, …) |
+| `search` | Labeled search input (`Search`) |
+| `selects` | Labeled `<select>` fields (`Players`, `Sort by`, …) |
 | `onReset` | Optional **Reset** button (fourth column or end of grid) |
 | `sticky` | `true` on full-page lists (default); `false` on embedded sections |
 | `columns` | Responsive grid width (2–6) |
@@ -33,13 +33,13 @@ Shared option labels live in `web/src/lib/modListFilters.ts` so server detail an
 Console-focused filters only on **Installed Mod Stack**:
 
 - **Size** — All / Heavy (≥500 MB) / Medium / Small / Unknown (uses workshop `sizeBytes` from storage API)
-- **Sort** — Personnel, Size (largest/smallest), Global Rank, Deploy, Share, Name
+- **Sort** — Players, Size (largest/smallest), Global Rank, Servers, Share, Name
 
 Filter logic: `filterServerMods()` + `sortServerMods()` in `modListFilters.ts` (unit-tested in `test/mod-list-filters.test.ts`).
 
 ## Row actions (not in filter bar)
 
-Shared **Actions** column on mod list tables (leaderboard + trending):
+Shared **Actions** column on the server detail and trending tables (the mod leaderboard has its own, see below):
 
 | Control | Component | Behavior |
 |---------|-----------|----------|
@@ -61,21 +61,22 @@ Mod detail hero: compact `ModConfigPanel` with the same single-mod copy.
 
 User-facing labels for data sources: `web/src/lib/siteCopy.ts` (avoid vendor names in primary UI).
 
-## Mod leaderboard table layout (v1.22.1)
+## Mod leaderboard table layout (v1.23.60)
 
-`web/src/components/ui/ModLeaderboardHead.tsx` — shared `<thead>` for the main list and pinned favorites (single `<table>`, `table-fixed`).
+`ModLeaderboardHead.tsx` + `ModLeaderboardRow.tsx` — one `table-fixed` table for the main list and pinned favorites. `ModRow` / `ModActions` remain for the server detail and trending tables.
 
-| Column | Width / notes |
-|--------|----------------|
-| Rank | `w-14` |
-| Module | flexible (`min-w-0`) |
-| Author | `140px` (desktop) |
-| Personnel | `5.5rem`, right-aligned |
-| Deploy / Size | fixed rem widths, right-aligned |
-| Share | `7.5rem`; header uses `mirrorBar` spacer to align with % + progress bar |
-| Actions | `13.5rem` — ★, Copy, Stats, Workshop |
+| Column | Notes |
+|--------|-------|
+| Rank | `5rem` |
+| Mod | flexible; thumbnail, name, author below |
+| Players | `8rem`, right-aligned |
+| Servers | `9rem`; share of all servers below the count |
+| Size | `7.5rem`, Reforger only |
+| Copy and save | Copy GUID (from `xl`), Copy config (Reforger), ★. Arma 3 has Copy ID and ★ |
 
-Pagination sits **inside** the table card (`Pagination` + `sliceLabel="Module Slice"`). Donation card is **below** the card, not between rows and page buttons — goal **$50** via `web/src/lib/donation.ts` (v1.22.24, stage 2).
+Author and share have no column of their own but stay available in **Sort by**.
+
+Pagination sits **inside** the table card (`Pagination`). Donation card is **below** the card, not between rows and page buttons — goal **$50** via `web/src/lib/donation.ts` (v1.22.24, stage 2).
 
 When sync is stale (`useDataFreshness`), list heroes show an amber “Snapshot as of … · not live” note; global banner: `DataStaleBanner`. Details: [DATA_SYNC.md](./DATA_SYNC.md).
 
@@ -83,9 +84,9 @@ Mod detail **gallery**: `ModWorkshopGallery` + `GalleryLightbox` — the grid lo
 
 ## Label convention
 
-- Field labels: `// SEARCH`, `// ACTIVITY`, `// SORT`, `// SIZE`, `// RANK`, `// CONSOLE`
-- Option text: readable English (`Activity: High (500+)`, `Sort: Modpack Size`, `Console: Fits PS5 (25 GB)`)
-- Placeholders: `Search mods or author…`, `Search servers…`, `Search scenarios…`
+- Field labels: `Search`, `Players`, `Sort by`, `Size`, `Rank`, `Console` — sentence case, 14 px
+- Option text: readable English without repeating the label (`500+ players`, `Modpack Size`, `Fits PS5 (25 GB)`)
+- Placeholders: `Mod name, author or GUID`, `Search servers…`, `Search scenarios…`
 
 ### Mod leaderboard search (Reforger)
 

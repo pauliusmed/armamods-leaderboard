@@ -199,7 +199,7 @@ Concrete splits (used by the card components):
 
 | List | Primary | Secondary | Tertiary (not on mobile) |
 |------|---------|-----------|--------------------------|
-| Mod leaderboard | Rank, Name, Personnel | Deploy, Share % | Author, Size, all actions |
+| Mod leaderboard | Rank, Name, Players | Servers, Author, Size | Share %, all actions |
 | Server leaderboard | Rank, Name, Players (current/max) | Mod count, Modpack size | Tier, Console fit, ★ actions |
 | Trending | Rank, Name, Change | Personnel | Deploy, Author, actions |
 | Server detail mod stack | Name, Size | Rank | Author, actions |

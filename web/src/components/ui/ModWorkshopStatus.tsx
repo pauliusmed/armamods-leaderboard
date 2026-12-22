@@ -17,7 +17,7 @@ export function ModWorkshopStatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center px-1.5 py-0.5 text-[8px] font-black uppercase tracking-widest text-amber-200/90 bg-amber-500/10 border border-amber-500/30 ${className}`}
+      className={`inline-flex items-center px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-amber-200 bg-amber-500/10 border border-amber-500/30 ${className}`}
       title="No longer on Reforger Workshop"
     >
       Off Workshop

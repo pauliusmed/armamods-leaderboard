@@ -148,7 +148,7 @@ export function ModDependencyTable({
                 onSort={(key) => toggleSort(key as DepSortBy)}
                 className="pl-4 pr-4"
               />
-              <th className="px-4 py-3 text-left text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">
+              <th className="px-4 py-3 text-left text-sm font-medium text-gray-400">
                 Version
               </th>
               <SortableTh
@@ -168,7 +168,7 @@ export function ModDependencyTable({
                 align="right"
                 className="hidden sm:table-cell px-4"
               />
-              <th className="pl-2 pr-4 py-3 text-right text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">
+              <th className="pl-2 pr-4 py-3 text-right text-sm font-medium text-gray-400">
                 Actions
               </th>
             </tr>

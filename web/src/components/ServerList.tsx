@@ -131,7 +131,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
       />
       <ListFilterBar
         search={{
-          label: '// SEARCH',
+          label: 'Search',
           value: searchInput,
           onChange: setSearchInput,
           placeholder: 'Search servers…',
@@ -154,7 +154,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
         selects={[
           {
             id: 'sort',
-            label: '// SORT',
+            label: 'Sort by',
             value: sortBy,
             onChange: (v) => {
               const col = v as ServerSortBy;
@@ -165,7 +165,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
           },
           {
             id: 'status',
-            label: '// STATUS',
+            label: 'Status',
             value: bmStatusFilter,
             onChange: (v: string) => setBmStatusFilter(v as BmStatusFilter),
             options: BM_STATUS_FILTER_OPTIONS,
@@ -175,7 +175,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
             ? [
                 {
                   id: 'console',
-                  label: '// CONSOLE',
+                  label: 'Console',
                   value: consoleFilter,
                   onChange: (v: string) => setConsoleFilter(v as ConsoleFitFilter),
                   options: CONSOLE_FIT_FILTER_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
@@ -337,7 +337,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
                   align="right"
                   className="hidden lg:table-cell pl-4 pr-4"
                 />
-                <th className="pl-2 pr-4 py-3 text-right text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">
+                <th className="pl-2 pr-4 py-3 text-right text-sm font-medium text-gray-400">
                   ★
                 </th>
               </tr>
