@@ -9,6 +9,17 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.23.63] - 2026-12-23
+
+### Fixed
+
+- **Intermittent 503s and empty lists.** The Worker's in-memory cache and the
+  full-scan queue shared unfinished promises between requests. When a visitor
+  left mid-load, that promise never settled and later requests in the same
+  isolate failed. Only finished values and plain markers are shared now; KV
+  reads are still deduplicated. Present since the 2026-09-25 compatibility date.
+  Heavy CI: required because API handlers depend on this cache.
+
 ## [1.23.62] - 2026-12-23
 
 ### Fixed

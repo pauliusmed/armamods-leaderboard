@@ -16,15 +16,23 @@ export const SCAN_CHUNK_POOL = 4;
  * Kitos izoliacijos turi savo atmintį, todėl srautas sumažėja tik lokaliai,
  * bet būtent lokaliai ir sprogdavo (paieškos burst'as: 13 užklausų / 30s).
  */
-let fullScanQueue: Promise<unknown> = Promise.resolve();
+const SCAN_SLOT_STALE_MS = 5000;
+const SCAN_SLOT_POLL_MS = 10;
+let fullScanSlot: { at: number } | null = null;
 
-export function withFullScanSlot<T>(fn: () => Promise<T>): Promise<T> {
-  const run = fullScanQueue.then(fn, fn);
-  fullScanQueue = run.then(
-    () => undefined,
-    () => undefined
-  );
-  return run;
+export async function withFullScanSlot<T>(fn: () => Promise<T>): Promise<T> {
+  // Tarp requestų dalinamės tik žyma, ne Promise'u: nutraukto requesto Promise
+  // niekada neužsibaigia ir sustabdytų visą eilę. Pasenusi žyma perimama.
+  while (fullScanSlot && Date.now() - fullScanSlot.at < SCAN_SLOT_STALE_MS) {
+    await new Promise<void>((resolve) => setTimeout(resolve, SCAN_SLOT_POLL_MS));
+  }
+  const slot = { at: Date.now() };
+  fullScanSlot = slot;
+  try {
+    return await fn();
+  } finally {
+    if (fullScanSlot === slot) fullScanSlot = null;
+  }
 }
 
 interface ChunkMeta {
