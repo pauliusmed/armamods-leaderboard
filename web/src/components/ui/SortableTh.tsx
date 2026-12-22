@@ -34,9 +34,9 @@ export function SortableTh({
       <button
         type="button"
         onClick={() => onSort(sortKey)}
-        className={`flex items-center gap-3 min-h-11 sm:min-h-0 py-3 text-[11px] font-black uppercase tracking-widest transition-colors ${
+        className={`flex items-center gap-3 min-h-11 py-2 text-sm font-medium whitespace-nowrap transition-colors ${
           align === 'right' ? 'ml-auto' : ''
-        } ${active ? 'text-tactical-orange' : 'text-gray-400 hover:text-gray-400'}`}
+        } ${active ? 'text-copper-text' : 'text-gray-400 hover:text-white'}`}
       >
         <span>
           {label}

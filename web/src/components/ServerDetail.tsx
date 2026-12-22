@@ -816,7 +816,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
               sticky={false}
               columns={game === 'reforger' ? 6 : 5}
               search={{
-                label: '// SEARCH',
+                label: 'Search',
                 value: modSearch,
                 onChange: setModSearch,
                 placeholder: 'Search mods…',
@@ -831,7 +831,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
               selects={[
                 {
                   id: 'activity',
-                  label: '// ACTIVITY',
+                  label: 'Activity',
                   value: activityFilter,
                   onChange: (v) => setActivityFilter(v as ActivityFilter),
                   options: ACTIVITY_FILTER_OPTIONS,
@@ -839,7 +839,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                 },
                 {
                   id: 'rank',
-                  label: '// RANK',
+                  label: 'Rank',
                   value: rankFilter,
                   onChange: (v) => setRankFilter(v as RankFilter),
                   options: RANK_FILTER_OPTIONS,
@@ -849,7 +849,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                   ? [
                       {
                         id: 'size',
-                        label: '// SIZE',
+                        label: 'Size',
                         value: sizeFilter,
                         onChange: (v: string) => setSizeFilter(v as SizeFilter),
                         options: SIZE_FILTER_OPTIONS,
@@ -859,7 +859,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                   : []),
                 {
                   id: 'sort',
-                  label: '// SORT',
+                  label: 'Sort by',
                   value: modSort,
                   onChange: (v) => setModSort(v as EmbeddedModSort),
                   options: EMBEDDED_MOD_SORT_OPTIONS,
@@ -900,18 +900,21 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                       className="pl-4 pr-2"
                     />
                     <SortableTh
-                      label="Module"
+                      label="Mod"
                       sortKey="name"
                       activeSort={modSort}
                       sortDir={modSortDir}
                       onSort={(key) => toggleModSort(key as EmbeddedModSort)}
                       className="pr-4"
                     />
-                    <th className="hidden md:table-cell px-3 py-3 text-left text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">
+                    <th className="hidden md:table-cell px-3 py-3 text-left text-sm font-medium text-gray-400">
                       Author
                     </th>
+                    <th className="hidden md:table-cell px-3 py-3 text-center text-sm font-medium text-gray-400">
+                      GUID
+                    </th>
                     <SortableTh
-                      label="Personnel"
+                      label="Players"
                       sortKey="players"
                       activeSort={modSort}
                       sortDir={modSortDir}
@@ -920,7 +923,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                       className="px-4"
                     />
                     <SortableTh
-                      label="Deploy"
+                      label="Servers"
                       sortKey="deploy"
                       activeSort={modSort}
                       sortDir={modSortDir}
@@ -946,7 +949,7 @@ export function ServerDetail({ game = 'reforger' }: ServerDetailProps) {
                       align="right"
                       className="hidden md:table-cell pl-4 pr-4"
                     />
-                    <th className="pl-2 pr-4 py-3 text-right text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">
+                    <th className="pl-2 pr-4 py-3 text-right text-sm font-medium text-gray-400">
                       Actions
                     </th>
                   </tr>

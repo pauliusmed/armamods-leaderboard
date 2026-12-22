@@ -3,6 +3,12 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.23.60] - 2026-12-22
+
+- The mod list has a new look: larger text, clearer column names and less clutter, on desktop and phones.
+- Copy a mod's GUID or its ready-to-paste server config straight from each row.
+- Phone cards now also show the author and download size.
+
 ## [1.23.56] - 2026-10-21
 
 - Server search now waits until you pause typing instead of querying on every keystroke, and it moves far less data per search — results show up noticeably faster, especially on mobile.

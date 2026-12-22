@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import type { Mod } from '../../types';
 import type { GameType } from '../../api/client';
+import { formatBytes } from '../../lib/formatBytes';
 import { ModThumbnail } from './ModThumbnail';
 
 interface ModCardProps {
@@ -19,29 +20,32 @@ export function ModCard({
   priority = 'lazy',
 }: ModCardProps) {
   const gp = game === 'reforger' ? '' : `/${game}`;
-  const isTop3 = rank != null && rank <= 3;
-  const share = mod.marketShare ?? 0;
+  const details = [
+    mod.author,
+    game === 'reforger' && mod.sizeBytes ? formatBytes(mod.sizeBytes) : null,
+  ].filter(Boolean);
 
   return (
     <Link
       to={`${gp}/mod/${mod.id}`}
-      className={`block px-4 py-3 border-b border-white/5 hover:bg-white/[0.02] transition-colors ${pinned ? 'bg-tactical-orange/[0.04]' : ''}`}
+      className={`flex items-center gap-3 px-4 py-3 border-b border-white/5 hover:bg-surface-elevated transition-colors ${pinned ? 'bg-tactical-orange/[0.06]' : ''}`}
     >
-      <div className="flex items-start gap-3">
-        <span className={`font-mono text-sm tabular-nums mt-1 shrink-0 w-7 ${isTop3 ? 'text-tactical-orange font-bold' : 'text-gray-400'}`}>
-          {rank != null ? String(rank).padStart(2, '0') : '–'}
-        </span>
-        <ModThumbnail modId={mod.id} modName={mod.name} game={game} size="sm" thumbnailUrl={mod.thumbnail} priority={priority} />
-        <div className="min-w-0 flex-1">
-          <p className="text-[13px] font-bold tracking-tight text-white line-clamp-1" title={mod.name}>
-            {mod.name}
-          </p>
-          <p className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[10px] font-mono tabular-nums text-gray-400">
-            <span>{mod.totalPlayers?.toLocaleString() ?? '0'} personnel</span>
-            <span>{mod.serverCount} deploy</span>
-            <span>{share.toFixed(1)}% share</span>
-          </p>
-        </div>
+      <span className="font-mono text-[15px] tabular-nums shrink-0 min-w-6 text-gray-300">
+        {rank ?? '–'}
+      </span>
+      <ModThumbnail modId={mod.id} modName={mod.name} game={game} size="md" thumbnailUrl={mod.thumbnail} priority={priority} />
+      <div className="min-w-0 flex-1">
+        <p className="text-base leading-tight font-bold text-white line-clamp-1" title={mod.name}>
+          {mod.name}
+        </p>
+        <p className="mt-1 text-[15px] leading-tight text-gray-300">
+          <span className="font-bold text-white">{(mod.totalPlayers || 0).toLocaleString('en-US')}</span> players
+          {' · '}
+          {(mod.serverCount || 0).toLocaleString('en-US')} servers
+        </p>
+        {details.length > 0 && (
+          <p className="mt-1 text-sm leading-tight text-gray-400 line-clamp-1">{details.join(' · ')}</p>
+        )}
       </div>
     </Link>
   );
