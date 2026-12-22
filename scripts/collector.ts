@@ -46,6 +46,13 @@ import {
   workshopListByIds,
   sizeAuthorFromApiRow,
 } from '../web/functions/lib/workshop-api.ts';
+import {
+  appendPlayerSnapshot,
+  buildPlayerSnapshot,
+  playerHistoryKey,
+  pointsFromHourly,
+  type PlayerHistory,
+} from '../web/functions/lib/player-history.ts';
 import { persistModsSearchIndexFromWarm } from '../web/functions/lib/mods-search-index.ts';
 import {
   findModAliasTarget,
@@ -167,10 +174,10 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const CHUNK_SIZE_LIST = 5 * 1024 * 1024;    // 5MB for Mods/Servers
 const CHUNK_SIZE_HISTORY = 5 * 1024 * 1024; // 5MB for History
 
-// Parse game type from CLI
 /** Iki kurios vietos modams kolektorius pats suranda trūkstamą paveikslėlį. */
 const THUMBNAIL_MAX_RANK = 5000;
 
+// Parse game type from CLI
 function parseGameType(): GameType {
   const gameArg = process.argv.find(arg => arg.startsWith('--game='));
   const game = gameArg?.split('=')[1] as GameType;
@@ -285,6 +292,26 @@ async function loadPreviousRecords(
     }
   }
   return out;
+}
+
+/** Prideda bendrą žaidėjų skaičių prie `/players` istorijos (1 read + 1 write). */
+async function updatePlayerHistory(
+  kv: CloudflareKVClient,
+  game: GameType,
+  serverList: Parameters<typeof buildScenarioRanking>[0]
+): Promise<void> {
+  const key = playerHistoryKey(game);
+  // `get` meta klaidą viskam, išskyrus 404, todėl laikinas gedimas istorijos neištrina.
+  let existing = (await kv.get(key, 'json')) as Pick<PlayerHistory, 'points' | 'days'> | null;
+  if (!existing) {
+    const hourly = await getChunkedData(kv, `history:hourly:${game}`);
+    existing = { points: pointsFromHourly(hourly), days: [] };
+    console.log(`  - player history: seeded with ${existing.points.length} hourly points`);
+  }
+  const snapshot = buildPlayerSnapshot(serverList, buildScenarioRanking(serverList), new Date());
+  const history = appendPlayerSnapshot(existing, snapshot);
+  await kv.put(key, JSON.stringify(history));
+  console.log(`  - player history: ${snapshot.players} players, ${history.points.length} points, ${history.days.length} days`);
 }
 
 async function loadFieldsBundleForCollector(kv: CloudflareKVClient): Promise<ModFieldsBundle | null> {
@@ -1279,6 +1306,12 @@ interface ServerMod {
 
   // SQE scoring is now done BEFORE the initial server write (see above)
   // This eliminates the need for a second KV write pass, saving ~17 writes per run.
+
+  try {
+    await updatePlayerHistory(kv, game, serverList);
+  } catch (playerErr) {
+    console.error('⚠️ Player history update failed:', playerErr);
+  }
 
   // Once per UTC day: modlist added/removed diffs (sparse ring, 30d retention).
   try {

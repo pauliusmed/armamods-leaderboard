@@ -67,6 +67,7 @@ import {
   searchModsInIndex,
   type ModsSearchIndexEntry,
 } from './functions/lib/mods-search-index';
+import { playerHistoryKey } from './functions/lib/player-history';
 import { applyModFieldsToRows, loadModFieldsBundle } from './functions/lib/mod-fields-bundle';
 import { findServerById, ServerLookup } from './functions/lib/server-lookup';
 import { findMatchingBrace } from './functions/lib/json-scan';
@@ -1339,6 +1340,22 @@ app.get('/servers', async (c) => {
   const finished = Date.now() - start;
   console.log(`[SERVERS] Prepared in ${finished}ms`);
   
+  return response;
+});
+
+/** Bendra žaidėjų istorija — kolektoriaus paruoštas raktas perduodamas be perskaičiavimo. */
+app.get('/players', async (c) => {
+  const cache = await openResponseCache('armamods:players');
+  const cacheResponse = await cache.match(c.req.raw);
+  if (cacheResponse) return cacheResponse;
+
+  const data = await c.env.TRENDING_KV.get(playerHistoryKey(getGameFromQuery(c)), 'json');
+  const response = c.json({ data });
+  response.headers.set(
+    'Cache-Control',
+    data ? 'public, max-age=600, stale-while-revalidate=3600' : 'public, max-age=60'
+  );
+  c.executionCtx.waitUntil(cache.put(c.req.raw, response.clone()));
   return response;
 });
 

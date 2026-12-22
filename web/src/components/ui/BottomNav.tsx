@@ -10,6 +10,7 @@ const NAV_ITEMS = [
 ];
 
 const TOOLS = [
+  { path: '/players', label: 'Players online' },
   { path: '/audit', label: 'Config Audit' },
   { path: '/dependency-blockers', label: 'Blockers' },
   { path: '/storage-planner', label: 'Planner' },
@@ -21,10 +22,7 @@ export function BottomNav({ game }: { game?: string }) {
   const [toolsOpen, setToolsOpen] = useState(false);
   const gp = game === 'arma3' ? '/arma3' : '';
 
-  const isToolsActive = location.pathname === `${gp}/audit`
-    || location.pathname === `${gp}/dependency-blockers`
-    || location.pathname === `${gp}/storage-planner`
-    || location.pathname === `${gp}/hosting`;
+  const isToolsActive = TOOLS.some((tool) => location.pathname === gp + tool.path);
 
   const isActive = (path: string, exact: boolean) => {
     if (exact) return location.pathname === (gp + path) || location.pathname === (gp || '/') || (!gp && location.pathname === '/mods');

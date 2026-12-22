@@ -5,6 +5,7 @@
 ## Overview
 - [Homepage — Mod Leaderboard](https://reforgermods.com/)
 - [Server Leaderboard](https://reforgermods.com/servers)
+- [Players Online](https://reforgermods.com/players)
 - [Trending Mods](https://reforgermods.com/trending)
 - [Scenario Leaderboard](https://reforgermods.com/scenarios)
 - [Console Mod Storage Planner](https://reforgermods.com/arma-reforger-console-mod-storage)

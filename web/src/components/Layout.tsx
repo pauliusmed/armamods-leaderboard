@@ -71,6 +71,9 @@ export function Layout({ children }: LayoutProps) {
             <Link to={`${gp}/servers`} className={navItemClass(`${gp}/servers`)}>
               Servers
             </Link>
+            <Link to={`${gp}/players`} className={navItemClass(`${gp}/players`)}>
+              Players
+            </Link>
             <Link to={`${gp}/trending`} className={navItemClass(`${gp}/trending`)}>
               Trending
             </Link>

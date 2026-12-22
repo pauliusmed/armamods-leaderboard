@@ -132,7 +132,7 @@ export function ModList({ game = 'reforger' }: ModListProps) {
         noteTone={freshness.isStale ? 'warning' : 'default'}
         stats={[
           { label: 'mods', value: statPlaceholder ?? stats.totalMods },
-          { label: 'players online', value: statPlaceholder ?? stats.totalPlayers },
+          { label: 'players online', value: statPlaceholder ?? stats.totalPlayers, to: game === 'arma3' ? '/arma3/players' : '/players' },
           { label: 'servers', value: statPlaceholder ?? stats.totalServers },
         ]}
       />
