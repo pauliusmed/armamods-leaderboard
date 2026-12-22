@@ -9,6 +9,21 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.23.64] - 2026-12-23
+
+### Fixed
+
+- **Mods wrongly shown with 0 players** in the config audit and in server-rendered
+  mod pages. `lookupModsByIds` took the first match of an id, which could be
+  another mod's `coDeployed` reference without stats. It now shares the full
+  record check with `mod-lookup.ts`.
+- **Missing mod images.** An image that was not in KV on the first run was stored
+  as "none" forever. The collector now fills missing images for the top 5000 mods
+  and the trending lists through the batch Workshop API (50 mods per request); no
+  extra Worker requests or KV reads. Heavy CI: required because the collector and
+  API lookups changed.
+- "No active nodes" on mod pages now reads "No servers".
+
 ## [1.23.63] - 2026-12-23
 
 ### Fixed
