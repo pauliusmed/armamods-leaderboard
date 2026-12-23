@@ -9,6 +9,21 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-23
+
+### Added
+
+- **Players page (`/players`, `/arma3/players`).** Total players across all tracked
+  servers: current count, change since yesterday, 24-hour peak, record, a chart for
+  24 hours / 7 days / 30 days (one year once 31 days exist), modded share and the
+  most played scenarios. Linked from the menu and the mod and server list headers.
+- `cache:player-history:{game}` holds up to 45 days of two-hourly totals and 800
+  daily peaks. Older totals cannot be rebuilt: `history:daily` stores per-server
+  peaks, and their sum would overstate the total. The first run seeds about one day
+  from `history:hourly`. Cost: one KV read and one write per collector run, one KV
+  read per uncached page request. Heavy CI: required because the collector and API
+  changed.
+
 ## [1.23.64] - 2026-12-23
 
 ### Fixed

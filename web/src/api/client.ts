@@ -363,6 +363,16 @@ export const scenariosApi = {
   },
 };
 
+export const playersApi = {
+  getHistory: async (game: GameType = 'reforger') =>
+    getCached(`players:${game}`, async () => {
+      const response = await api.get<{
+        data: import('../../functions/lib/player-history').PlayerHistory | null;
+      }>('players', { params: { game } });
+      return response.data;
+    }, 300000),
+};
+
 export const trendingApi = {
   getTrending: async (period: import('../types').TrendPeriod = '7d', game: GameType = 'reforger') => {
     const key = `trending:${game}:${period}`;

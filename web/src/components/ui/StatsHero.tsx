@@ -1,6 +1,10 @@
+import { Link } from 'react-router-dom';
+
 interface StatItem {
   label: string;
   value: string | number;
+  /** Page with more about this number. */
+  to?: string;
 }
 
 interface StatsHeroProps {
@@ -37,7 +41,13 @@ export function StatsHero({ title, subtitle, stats, note, noteTone = 'default' }
             <span className="font-bold text-white tabular-nums">
               {typeof stat.value === 'number' ? stat.value.toLocaleString('en-US') : stat.value}
             </span>{' '}
-            {stat.label}
+            {stat.to ? (
+              <Link to={stat.to} className="text-copper-text underline underline-offset-4 hover:text-white">
+                {stat.label}
+              </Link>
+            ) : (
+              stat.label
+            )}
           </span>
         ))}
       </div>

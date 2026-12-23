@@ -124,7 +124,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
         noteTone={freshness.isStale ? 'warning' : 'default'}
         stats={[
           { label: 'servers', value: stats.totalServers },
-          { label: 'players online', value: stats.totalPlayers },
+          { label: 'players online', value: stats.totalPlayers, to: game === 'arma3' ? '/arma3/players' : '/players' },
           { label: 'nearly full', value: stats.fullServers },
         ]}
       />
