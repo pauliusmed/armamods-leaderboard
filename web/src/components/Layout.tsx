@@ -228,7 +228,7 @@ export function Layout({ children }: LayoutProps) {
                 See which Arma Reforger and Arma 3 mods and servers people are playing right now.
                 {freshness.isStale
                   ? ` ${DATA_STALE_FOOTER}.`
-                  : ' Data updates about every hour.'}
+                  : ' Data updates about every two hours.'}
               </p>
               <Link
                 to="/support"
@@ -265,7 +265,7 @@ export function Layout({ children }: LayoutProps) {
                 <span className={freshness.isStale ? 'text-amber-400' : 'text-gray-300'}>
                   {freshness.isStale
                     ? `paused, last ${formatSyncAge(freshness.staleHours)}`
-                    : 'about every hour'}
+                    : 'about every two hours'}
                 </span>
                 <br/>
                 Hosting: <a href={isArma3 ? "/api/click/empower?game=arma3" : "/api/click/empower?game=reforger"} target="_blank" rel="noopener noreferrer" className="text-copper-text hover:underline">Rent an Arma server (affiliate)</a>

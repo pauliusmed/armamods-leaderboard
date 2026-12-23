@@ -1376,7 +1376,7 @@ app.get('/scenarios', async (c) => {
     if (!servers?.length) {
       return c.json({ data: [], meta: { total: 0, source: 'empty' } });
     }
-    ranking = buildScenarioRanking(servers);
+    ranking = buildScenarioRanking(servers, game);
   }
 
   const response = c.json({

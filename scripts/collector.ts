@@ -308,7 +308,7 @@ async function updatePlayerHistory(
     existing = { points: pointsFromHourly(hourly), days: [] };
     console.log(`  - player history: seeded with ${existing.points.length} hourly points`);
   }
-  const snapshot = buildPlayerSnapshot(serverList, buildScenarioRanking(serverList), new Date());
+  const snapshot = buildPlayerSnapshot(serverList, buildScenarioRanking(serverList, game), new Date());
   const history = appendPlayerSnapshot(existing, snapshot);
   await kv.put(key, JSON.stringify(history));
   console.log(`  - player history: ${snapshot.players} players, ${history.points.length} points, ${history.days.length} days`);
@@ -964,7 +964,7 @@ interface ServerMod {
     await kv.put(KV_KEYS.SERVERS_INDEX, JSON.stringify(serverIndex));
     console.log(`  - Server index: ${serverIndex.total} ids across ${serverIndex.shards} shards`);
 
-    const scenarioRanking = buildScenarioRanking(serverList);
+    const scenarioRanking = buildScenarioRanking(serverList, game);
     await kv.put(KV_KEYS.SCENARIO_RANKING, JSON.stringify(scenarioRanking));
     console.log(`  - ${scenarioRanking.length} scenarios ranked`);
 

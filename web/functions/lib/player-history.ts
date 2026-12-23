@@ -5,7 +5,7 @@
  * Iš `history:daily` sumos atkurti negalima: ten saugomas kiekvieno serverio
  * dienos pikas, o skirtingu metu pasiektų pikų suma būtų per didelė.
  */
-import type { ScenarioKind } from './scenario-ranking';
+import { UNKNOWN_SCENARIO, type ScenarioKind } from './scenario-ranking.ts';
 
 export type PlayerHistoryGame = 'reforger' | 'arma3';
 
@@ -15,7 +15,9 @@ export type PlayerPoint = [time: number, players: number, modded: number | null]
 export type PlayerDay = [date: string, peak: number, peakTime: number];
 
 export interface PlayerScenario {
+  /** Tikslus BattleMetrics vardas — juo atidaromas scenarijų puslapis. */
   name: string;
+  displayName?: string;
   players: number;
   servers: number;
   kind?: ScenarioKind;
@@ -79,11 +81,12 @@ export function buildPlayerSnapshot(
     servers: servers.length,
     activeServers,
     scenarios: scenarios
-      .filter((s) => s.kind !== 'unknown' && s.totalPlayers > 0)
+      .filter((s) => s.name !== UNKNOWN_SCENARIO && s.totalPlayers > 0)
       .sort((a, b) => b.totalPlayers - a.totalPlayers)
       .slice(0, 5)
       .map((s) => ({
-        name: s.displayName ?? s.name,
+        name: s.name,
+        displayName: s.displayName,
         players: s.totalPlayers,
         servers: s.serverCount,
         kind: s.kind,

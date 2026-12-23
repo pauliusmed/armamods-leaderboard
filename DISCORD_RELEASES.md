@@ -3,6 +3,10 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.24.1] - 2026-12-23
+
+- Scenario lists now show the real scenario names. Some helper mods were listed as scenarios by mistake.
+
 ## [1.24.0] - 2026-12-23
 
 - New Players page: see how many people are playing Arma Reforger or Arma 3 right now across all tracked servers, with a chart, daily peak and record.

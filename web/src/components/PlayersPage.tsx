@@ -203,14 +203,13 @@ export function PlayersPage({ game = 'reforger' }: { game?: GameType }) {
           </div>
           <ol className="mt-4 space-y-2 text-[15px]">
             {latest.scenarios.map((s) => {
-              const href = scenarioDetailHref(s, gp);
+              const label = s.displayName ?? s.name;
+              const href = scenarioDetailHref(s, gp) ?? `${gp}/scenarios?s=${encodeURIComponent(s.name)}`;
               return (
                 <li key={s.name} className="flex justify-between gap-4">
-                  {href ? (
-                    <Link to={href} className="min-w-0 truncate text-gray-200 hover:text-copper-text">{s.name}</Link>
-                  ) : (
-                    <span className="min-w-0 truncate text-gray-200">{s.name}</span>
-                  )}
+                  <Link to={href} title={label} className="min-w-0 truncate text-gray-200 hover:text-copper-text">
+                    {label}
+                  </Link>
                   <span className="shrink-0 font-bold text-white tabular-nums">{number(s.players)} players</span>
                 </li>
               );
