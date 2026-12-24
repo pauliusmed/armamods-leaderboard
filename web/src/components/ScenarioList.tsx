@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
 import { useScenarios } from '../hooks/useScenarios';
 import { ServerRow } from './ServerRow';
 import { StatsHero } from './ui/StatsHero';
@@ -147,6 +147,22 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
     }
     window.scrollTo(0, 0);
   }, [currentPage]);
+
+  // The server list sits below the scenario table, so bring it into view when a scenario is
+  // opened. Going back keeps the restored scroll position instead.
+  const navigationType = useNavigationType();
+  const { key: locationKey } = useLocation();
+  const returning = navigationType === 'POP' && locationKey !== 'default';
+  const serversRef = useRef<HTMLElement>(null);
+  const shownScenarioRef = useRef(returning ? selectedName : '');
+  const hasSelectedScenario = selectedScenario !== null;
+  useEffect(() => {
+    if (!selectedName) shownScenarioRef.current = '';
+    if (!hasSelectedScenario || shownScenarioRef.current === selectedName) return;
+    shownScenarioRef.current = selectedName;
+    // After paint, so it wins over the scroll restoration on a fresh load.
+    requestAnimationFrame(() => serversRef.current?.scrollIntoView({ block: 'start' }));
+  }, [selectedName, hasSelectedScenario]);
 
   const toggleScenario = (name: string) => {
     const next = new URLSearchParams(searchParams);
@@ -377,7 +393,7 @@ export function ScenarioList({ game = 'reforger' }: ScenarioListProps) {
       <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} className="pb-12" />
 
       {selectedScenario && (
-        <section className="space-y-6 animate-in fade-in duration-500">
+        <section ref={serversRef} className="scroll-mt-28 space-y-6 animate-in fade-in duration-500">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/5 pb-6">
             <div>
               <p className="text-sm font-medium text-gray-400 mb-2">
