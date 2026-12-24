@@ -9,6 +9,18 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.24.2] - 2026-12-24
+
+### Fixed
+
+- **Returning visitors saw old numbers as current.** The browser copy of an API
+  response was shown whatever its age (up to 7 days) and the page did not update
+  after the background refresh. Live data older than two hours now waits for the
+  network. The old copy is used only when the network fails or takes over 8 seconds.
+  Parallel reads of one key share a request, so the request count does not grow.
+- Opening a scenario scrolls to its server list, which sits below the table.
+  Heavy CI: skipped because only the web client changed.
+
 ## [1.24.1] - 2026-12-23
 
 ### Fixed

@@ -3,6 +3,11 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.24.2] - 2026-12-24
+
+- Fixed: when you came back to the site, it could show yesterday's player counts until you reloaded the page.
+- Opening a scenario now takes you straight to its servers.
+
 ## [1.24.1] - 2026-12-23
 
 - Scenario lists now show the real scenario names. Some helper mods were listed as scenarios by mistake.
