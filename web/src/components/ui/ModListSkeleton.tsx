@@ -10,6 +10,7 @@ function Bar({ className = '' }: { className?: string }) {
 function ModRowSkeleton({ game }: { game: GameType }) {
   return (
     <tr className="border-b border-white/5" aria-hidden="true">
+      {game === 'reforger' && <td className="pl-4 align-middle"><Bar className="h-5 w-5" /></td>}
       <td className="pl-4 pr-2 py-2.5 align-middle"><Bar className="h-4 w-6" /></td>
       <td className="px-4 py-2.5 align-middle">
         <div className="flex items-center gap-3">

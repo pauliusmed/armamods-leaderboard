@@ -5,6 +5,7 @@ import { DATA_SOURCE_ATTRIBUTION, DATA_STALE_FOOTER, DATA_SYNC_NOTE } from '../l
 import { DONATION_GOAL_LABEL, DONATION_GOAL_MET } from '../lib/donation';
 import { DataStaleBanner } from './DataStaleBanner';
 import { OfflineBanner } from './OfflineBanner';
+import { ModConfigBar } from './ui/ModConfigBar';
 import { BottomNav } from './ui/BottomNav';
 import { BrandLogo } from './ui/BrandLogo';
 import { DiscordButton } from './ui/DiscordButton';
@@ -289,6 +290,7 @@ export function Layout({ children }: LayoutProps) {
           </div>
         </div>
       </footer>
+      <ModConfigBar />
       <BottomNav game={isArma3 ? 'arma3' : 'reforger'} />
     </div>
   );

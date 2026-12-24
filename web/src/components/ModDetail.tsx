@@ -468,6 +468,7 @@ export function ModDetail({ game = 'reforger' }: ModDetailProps) {
                 game={game}
                 workshopStatus={mod.workshopStatus}
                 thumbnailUrl={mod.thumbnail ?? undefined}
+                sizeBytes={mod.sizeBytes}
               />
             </div>
           </div>

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { GameType } from '../../api/client';
 import { copyToClipboard } from '../../lib/clipboard';
 import { formatModConfigPreview, formatModConfigSnippet } from '../../lib/modConfig';
+import { toggleSelected, useModSelection } from '../../lib/modSelection';
 import { workshopPageUrl, workshopLabel } from '../../lib/workshop';
 import { ModThumbnail } from './ModThumbnail';
 import { useWorkshopStatus } from '../../hooks/useWorkshopStatus';
@@ -13,6 +14,7 @@ interface ModConfigPanelProps {
   game?: GameType;
   workshopStatus?: WorkshopAvailability;
   thumbnailUrl?: string;
+  sizeBytes?: number | null;
 }
 
 const BTN =
@@ -24,6 +26,7 @@ export function ModConfigPanel({
   game = 'reforger',
   workshopStatus: initialWorkshopStatus,
   thumbnailUrl,
+  sizeBytes,
 }: ModConfigPanelProps) {
   const [snippetOpen, setSnippetOpen] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -33,6 +36,7 @@ export function ModConfigPanel({
     [modId, modName]
   );
   const previewSnippet = useMemo(() => formatModConfigPreview(modId, modName), [modId, modName]);
+  const isSelected = useModSelection().some((m) => m.id === modId.toUpperCase());
   const isReforger = game === 'reforger';
   const { isUnavailable: workshopUnavailable } = useWorkshopStatus(modId, game, {
     initialStatus: initialWorkshopStatus,
@@ -88,6 +92,14 @@ export function ModConfigPanel({
                 </a>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => toggleSelected({ id: modId, name: modName, sizeBytes })}
+              className={`${BTN} w-full min-h-11 border border-white/20 text-white hover:border-copper-text hover:text-copper-text`}
+            >
+              {isSelected ? 'Remove from my config list' : 'Add to my config list'}
+            </button>
 
             <button
               type="button"

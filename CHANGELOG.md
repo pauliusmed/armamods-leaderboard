@@ -9,6 +9,17 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-25
+
+### Added
+
+- **Server config builder.** Tick mods in the Reforger mod list or add them on a mod
+  page. A bar at the bottom shows the count, total download size and which console
+  limits (PS5 25 GB, Xbox Series S 20 GB, Series X 40 GB) the list exceeds, and copies
+  the mods as `config.json` entries. The list can be reviewed and edited, and is kept
+  in the browser only: no Worker requests or KV use. Dependencies are not counted.
+  Heavy CI: skipped because only the web client changed.
+
 ## [1.24.2] - 2026-12-24
 
 ### Fixed
