@@ -4,7 +4,7 @@ export const NETWORK_LABEL = 'live network data';
 export const NETWORK_SHORT = 'network';
 
 export const DATA_SYNC_NOTE =
-  'Server and player stats aggregated from public network sources · updated about every hour';
+  'Server and player stats aggregated from public network sources · updated about every two hours';
 
 /** Shown when /api/health reports isStale (collector snapshot older than ~3h). */
 export const DATA_STALE_BANNER = (ageLabel: string) =>

@@ -9,6 +9,18 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.24.1] - 2026-12-23
+
+### Fixed
+
+- **Scenario lists showed helper mods as scenarios.** A mod shared by all servers of
+  a scenario replaced its name (e.g. "SH-TempFixes" for "Novobakhmutivka-RAAS").
+  Lists now show the name the server reports, and a mod is linked only when its
+  own name identifies the scenario. Arma 3 names are no longer matched against
+  Reforger missions. Heavy CI: required because the collector and API changed.
+- **Players page skipped scenarios without a matched mod**, such as King of the Hill.
+- The site now says data updates about every two hours, which is the real interval.
+
 ## [1.24.0] - 2026-12-23
 
 ### Added

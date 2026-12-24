@@ -24,7 +24,7 @@ const FAQ = [
   },
   {
     q: 'How often is the server list updated?',
-    a: 'The collector runs about every hour via GitHub Actions and writes fresh data to Cloudflare KV. You are always seeing the latest network snapshot, cached at the edge for fast loading.',
+    a: 'The collector runs about every two hours via GitHub Actions and writes fresh data to Cloudflare KV. You are always seeing the latest network snapshot, cached at the edge for fast loading.',
   },
 ] as const;
 
@@ -79,7 +79,7 @@ export function ServerSearchLanding() {
           {[
             {
               title: 'Live network data',
-              body: 'No stale player counts. See exactly how many players are on each server right now, updated about every hour from public network scans.',
+              body: 'No stale player counts. See exactly how many players are on each server right now, updated about every two hours from public network scans.',
             },
             {
               title: 'SQE quality ranking',
@@ -154,7 +154,7 @@ export function ServerSearchLanding() {
           Ready to explore the network?
         </h2>
         <p className="text-sm text-gray-400 font-medium leading-relaxed">
-          Server and player stats aggregated from public network sources · updated about every hour
+          Server and player stats aggregated from public network sources · updated about every two hours
         </p>
         <Link
           to="/servers"

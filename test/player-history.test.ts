@@ -7,6 +7,7 @@ import {
   pointsFromHourly,
   type PlayerPoint,
 } from '../web/functions/lib/player-history.ts';
+import { UNKNOWN_SCENARIO } from '../web/functions/lib/scenario-ranking.ts';
 import { changeSinceYesterday, chartPoints, peakLast24h, record } from '../web/src/lib/playerStats.ts';
 
 const NOW = Date.parse('2026-12-23T00:30:00Z') / 1000;
@@ -20,14 +21,14 @@ describe('player history', () => {
     const s = buildPlayerSnapshot(
       [{ players: 10, mods: [{}] }, { players: 5, mods: [] }, { players: 0, mods: [{}] }, {}],
       [
-        { name: 'x', totalPlayers: 99, serverCount: 9, kind: 'unknown' },
-        { name: 'a', totalPlayers: 5, serverCount: 1, kind: 'official' },
+        { name: UNKNOWN_SCENARIO, totalPlayers: 99, serverCount: 9, kind: 'unknown' },
+        { name: 'King of the Hill', totalPlayers: 5, serverCount: 1, kind: 'unknown' },
         { name: 'b', displayName: 'B', totalPlayers: 10, serverCount: 1, kind: 'workshop' },
       ],
       new Date(NOW * 1000)
     );
     assert.deepEqual([s.time, s.players, s.modded, s.servers, s.activeServers], [NOW, 15, 10, 4, 2]);
-    assert.deepEqual(s.scenarios.map((x) => x.name), ['B', 'a']);
+    assert.deepEqual(s.scenarios.map((x) => x.displayName ?? x.name), ['B', 'King of the Hill']);
   });
 
   it('pirmas paleidimas: valandiniai taškai virsta istorija ir dienų pikais', () => {

@@ -3,6 +3,7 @@ import assert from 'node:assert';
 import {
   buildScenarioRanking,
   classifyScenarioGroup,
+  modNamesScenario,
   resolveScenarioMod,
   scenarioKey,
   UNKNOWN_SCENARIO,
@@ -122,4 +123,44 @@ test('buildScenarioRanking — enriches workshop and official kinds', () => {
   assert.strictEqual(workshop?.modId, '61557578724DBE60');
   assert.strictEqual(official?.kind, 'official');
   assert.strictEqual(official?.officialSlug, 'conflict-everon');
+});
+
+test('modNamesScenario — accepts the scenario mod, rejects helper mods and shared clan tags', () => {
+  for (const [mod, scenario] of [
+    ['WCS_Serhiivka', '[WCS] Serhiivka - North/South #1'],
+    ['WCS_Everon', '[WCS] New Everon - North/South #1'],
+    ['SH-Orlivka-AAS', 'Orlivka-AAS'],
+    ['CIE_DonAir', 'DonAirConflict'],
+    ['NEXTGEN FRANCE - VOTE MAP', 'NEXTGEN FRANCE - VOTE MAP'],
+    ['Командующий', 'Командующий - Колгуев'],
+  ]) assert.ok(modNamesScenario(mod, scenario), `${mod} / ${scenario}`);
+  for (const [mod, scenario] of [
+    ['SH-TempFixes', 'Novobakhmutivka-RAAS-NW-SE'],
+    ['WTP Server Tools', 'WTP Everon Conflict V+ N/S'],
+    ['WIU_Tablet', 'WIU | Krynki'],
+    ['SAS_CORE_LICENSING', 'SAS Serhiivka N - S'],
+    ['HardcoreRankAccess', 'Mala Tokmachka'],
+    ['TWS Arsenal no drones', 'TWS Krynky Deepstate'],
+    ['NarcosVehicles2', 'Narcos Life Alpha'],
+  ]) assert.ok(!modNamesScenario(mod, scenario), `${mod} / ${scenario}`);
+});
+
+test('buildScenarioRanking — keeps the server\'s own scenario name', () => {
+  const server = (scenarioName: string, mod: string) => ({
+    id: scenarioName, name: 'S', players: 5, maxPlayers: 64, scenarioName, mods: [{ id: mod, name: mod }],
+  });
+  const [helper, own] = [
+    server('Novobakhmutivka-RAAS', 'SH-TempFixes'),
+    server('[WCS] Serhiivka #1', 'WCS_Serhiivka'),
+  ].map((s) => buildScenarioRanking([s])[0]!);
+  assert.deepEqual([helper.kind, helper.modId, helper.displayName], ['unknown', undefined, undefined]);
+  assert.deepEqual([own.kind, own.modId, own.displayName], ['workshop', 'WCS_Serhiivka', undefined]);
+});
+
+test('buildScenarioRanking — Arma 3 ignores Reforger missions and map mods', () => {
+  const [entry] = buildScenarioRanking([{
+    id: '1', name: 'S', players: 5, maxPlayers: 64, scenarioName: 'lythium · JCIC Training',
+    mods: [{ id: 'L', name: 'LYTHIUM' }],
+  }], 'arma3');
+  assert.equal(entry!.kind, 'unknown');
 });

@@ -181,7 +181,7 @@ export function StatusPage({ game = 'reforger' }: StatusPageProps) {
                   {lastUpdate ? new Date(lastUpdate).toLocaleString() : 'Never'}
                 </p>
               </div>
-              <p className="text-sm text-gray-400 font-medium">About every hour</p>
+              <p className="text-sm text-gray-400 font-medium">About every two hours</p>
             </div>
 
             {/* History Range Row */}

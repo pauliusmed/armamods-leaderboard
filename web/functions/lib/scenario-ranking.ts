@@ -62,18 +62,52 @@ export interface ScenarioRankingEntry {
 
 const COVERAGE_MULTI = 0.9;
 
-function normalizeLabel(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]/g, '');
+export type ScenarioGame = 'reforger' | 'arma3';
+
+/** Žodžiai, kurie nieko nesako apie tai, ar modas yra būtent šis scenarijus. */
+const GENERIC_WORDS = new Set([
+  'arma', 'conflict', 'core', 'east', 'game', 'maps', 'mission', 'mode', 'north',
+  'pack', 'scenario', 'server', 'south', 'west',
+]);
+
+function squash(value: string): string {
+  return value.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+}
+
+/** Arma 3 vardas yra „pasaulis · misija“; pasaulio modas dar nėra scenarijus. */
+function missionPart(scenarioName: string, game: ScenarioGame): string {
+  const separator = game === 'arma3' ? scenarioName.indexOf(' · ') : -1;
+  return separator === -1 ? scenarioName : scenarioName.slice(separator + 3);
+}
+
+/**
+ * Ar modo pavadinimas tikrai įvardija scenarijų. Klanų žymos (≤3 raidės) ir
+ * bendriniai žodžiai neskaičiuojami, o iš likusių turi sutapti daugiau nei pusė:
+ * „WCS_Serhiivka“ tinka „[WCS] Serhiivka - North/South“, „WIU_Tablet“ — ne.
+ */
+export function modNamesScenario(modName: string, mission: string): boolean {
+  const missionText = squash(mission);
+  const modText = squash(modName);
+  if (!missionText || !modText) return false;
+  if (missionText === modText) return true;
+  const words = (modName.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
+    .filter((word) => word.length >= 4 && !/^\d+$/.test(word) && !GENERIC_WORDS.has(word));
+  if (!words.length) return false;
+  return words.filter((word) => missionText.includes(word)).length / words.length > 0.5;
 }
 
 function coverageThreshold(groupSize: number): number {
   return groupSize <= 1 ? 1 : COVERAGE_MULTI;
 }
 
-/** Mod present on almost every server in the group — likely the scenario workshop asset. */
+/**
+ * Mod present on almost every server in the group whose name also identifies the
+ * scenario. Presence alone is not enough: servers share helper mods and maps too.
+ */
 export function resolveScenarioMod(
   servers: ScenarioRankingInput[],
   globalModServerCount: Map<string, number>,
+  game: ScenarioGame = 'reforger',
 ): { modId: string; modName: string; confidence: number } | null {
   if (servers.length === 0) return null;
 
@@ -93,7 +127,7 @@ export function resolveScenarioMod(
     }
   }
 
-  const scenarioNorm = normalizeLabel(servers[0]?.scenarioName ?? '');
+  const mission = missionPart(servers[0]?.scenarioName ?? '', game);
   let best: { modId: string; modName: string; confidence: number; score: number } | null = null;
 
   for (const [modId, count] of modCounts) {
@@ -103,12 +137,8 @@ export function resolveScenarioMod(
     const globalCount = globalModServerCount.get(modId) ?? count;
     const specificity = count / Math.max(globalCount, 1);
     const modName = modNames.get(modId) ?? modId;
-    const modNorm = normalizeLabel(modName);
-    const nameBonus =
-      scenarioNorm && (scenarioNorm === modNorm || scenarioNorm.includes(modNorm) || modNorm.includes(scenarioNorm))
-        ? 1.5
-        : 1;
-    const score = confidence * specificity * nameBonus;
+    if (!modNamesScenario(modName, mission)) continue;
+    const score = confidence * specificity;
 
     if (!best || score > best.score) {
       best = { modId, modName, confidence, score };
@@ -122,12 +152,15 @@ export function classifyScenarioGroup(
   scenarioName: string,
   servers: ScenarioRankingInput[],
   globalModServerCount: Map<string, number>,
+  game: ScenarioGame = 'reforger',
 ): ScenarioClassification {
   if (scenarioName === UNKNOWN_SCENARIO) {
     return { kind: 'unknown' };
   }
 
-  const official: OfficialScenario | null = matchOfficialScenario(scenarioName);
+  // Oficialių misijų sąrašas yra tik Reforger; „Training“ tiktų ir Arma 3 vardams.
+  const official: OfficialScenario | null =
+    game === 'reforger' ? matchOfficialScenario(scenarioName) : null;
   if (official) {
     return {
       kind: 'official',
@@ -143,18 +176,17 @@ export function classifyScenarioGroup(
     };
   }
 
-  const workshop = resolveScenarioMod(servers, globalModServerCount);
+  const workshop = resolveScenarioMod(servers, globalModServerCount, game);
   if (workshop) {
     return {
       kind: 'workshop',
       modId: workshop.modId,
       modName: workshop.modName,
       modConfidence: workshop.confidence,
-      displayName: workshop.modName,
     };
   }
 
-  return { kind: 'unknown', displayName: scenarioName };
+  return { kind: 'unknown' };
 }
 
 function buildGlobalModServerCount(servers: ScenarioRankingInput[]): Map<string, number> {
@@ -172,7 +204,10 @@ function buildGlobalModServerCount(servers: ScenarioRankingInput[]): Map<string,
   return counts;
 }
 
-export function buildScenarioRanking(servers: ScenarioRankingInput[]): ScenarioRankingEntry[] {
+export function buildScenarioRanking(
+  servers: ScenarioRankingInput[],
+  game: ScenarioGame = 'reforger',
+): ScenarioRankingEntry[] {
   const globalModServerCount = buildGlobalModServerCount(servers);
   const groups = new Map<string, ScenarioRankingInput[]>();
 
@@ -198,7 +233,7 @@ export function buildScenarioRanking(servers: ScenarioRankingInput[]): ScenarioR
       return (b.players || 0) - (a.players || 0);
     })[0];
 
-    const classification = classifyScenarioGroup(name, group, globalModServerCount);
+    const classification = classifyScenarioGroup(name, group, globalModServerCount, game);
 
     return {
       name,
