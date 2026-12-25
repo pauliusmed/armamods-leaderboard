@@ -1,9 +1,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { TREND_MAX_RANK, attachServerTrends } from '../web/functions/lib/server-trend.js';
+import { TREND_MAX_RANK, attachServerTrends, type DailyModHistory } from '../web/functions/lib/server-trend.js';
 
 const now = new Date('2026-12-25T05:00:00Z');
-const day = (time: string, a?: number) => ({ time, mods: a === undefined ? {} : { A: { s: a } } });
+const day = (time: string, a?: number): DailyModHistory => ({ time, mods: a === undefined ? {} : { A: { s: a } } });
 
 describe('attachServerTrends', () => {
   it('takes the last 7 full days in order, without today', () => {
