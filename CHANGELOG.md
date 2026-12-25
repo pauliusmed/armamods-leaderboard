@@ -9,6 +9,12 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+### Fixed
+
+- The installed site (PWA) answered `/admin` from its own cache, so a Cloudflare Access
+  login could not appear there. `/admin` now always goes to the server.
+  Heavy CI: skipped because no heavy paths changed.
+
 ## [1.27.0] - 2026-12-25
 
 ### Added
