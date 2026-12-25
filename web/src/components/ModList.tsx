@@ -68,7 +68,10 @@ export function ModList({ game = 'reforger' }: ModListProps) {
   );
 
   const itemsPerPage = 24;
-  /** Matches ModLeaderboardHead: Arma 3 has no config checkbox or size column. */
+  /**
+   * Matches ModLeaderboardHead: Arma 3 has no config checkbox or size column. The 7-day column
+   * exists only on wide screens, so full-width rows add a cell of their own for it.
+   */
   const columnCount = game === 'reforger' ? 7 : 5;
 
   useEffect(() => {
@@ -255,6 +258,7 @@ export function ModList({ game = 'reforger' }: ModListProps) {
                       >
                         ★ Favorites
                       </td>
+                      <td className="hidden xl:table-cell" />
                     </tr>
                     {loadingPinned && pinnedMods.length === 0 ? (
                       <tr>
@@ -264,6 +268,7 @@ export function ModList({ game = 'reforger' }: ModListProps) {
                         >
                           Loading favorites…
                         </td>
+                        <td className="hidden xl:table-cell" />
                       </tr>
                     ) : (
                       pinnedMods.map((mod) => (

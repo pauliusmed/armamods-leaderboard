@@ -54,6 +54,7 @@ import {
   pointsFromHourly,
   type PlayerHistory,
 } from '../web/functions/lib/player-history.ts';
+import { attachServerTrends } from '../web/functions/lib/server-trend.ts';
 import {
   MOD_NEEDS_KEY,
   NEEDS_MAX_RANK,
@@ -918,6 +919,17 @@ interface ServerMod {
   const totalMods = mods.length;
   const currentPlayers = serverList.reduce((sum, s) => sum + s.players, 0);
 
+  // Dienos istorija perskaitoma čia, o žemiau ta pati kopija papildoma ir įrašoma.
+  let dailyHistory: any[] | null = null;
+  try {
+    dailyHistory = await getChunkedData(kv, `history:daily:${game}`);
+    const withTrend = attachServerTrends(modList, dailyHistory ?? [], new Date());
+    console.log(`  - server trends: ${withTrend} mods`);
+  } catch (trendErr) {
+    dailyHistory = null;
+    console.error('⚠️ Server trends failed:', trendErr);
+  }
+
   console.log(`📦 Writing to KV...`);
   console.log(`  - ${modList.length} mods`);
   console.log(`  - ${serverList.length} servers`);
@@ -1257,8 +1269,11 @@ interface ServerMod {
 
       // 1. Get existing history (handle both legacy and sharded)
       let history: any[] = [];
-      const meta = await kv.get(`${period.key}:meta`, 'json');
-      if (meta && meta.chunks) {
+      const preloaded = period.name === 'daily' && dailyHistory?.length ? dailyHistory : null;
+      const meta = preloaded ? null : await kv.get(`${period.key}:meta`, 'json');
+      if (preloaded) {
+        history = preloaded;
+      } else if (meta && meta.chunks) {
         for (let i = 0; i < meta.chunks; i++) {
           const chunk = await kv.get(`${period.key}:${i}`, 'json');
           if (chunk && Array.isArray(chunk)) {

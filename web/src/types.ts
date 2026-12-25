@@ -20,6 +20,8 @@ export interface Mod {
     overallRank?: number;
     marketShare?: number;
   }[];
+  /** Servers running the mod on each of the last 7 full days, oldest first (daily peaks). */
+  serverTrend?: number[];
   /** Workshop version download size (bytes), from collector + KV cache. */
   sizeBytes?: number | null;
   /** Reforger Workshop availability (on-demand scrape + KV cache). */
