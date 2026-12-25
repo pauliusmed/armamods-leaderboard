@@ -9,6 +9,22 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-25
+
+### Added
+
+- **Servers over 7 days in the mod table** (windows from 1,280 px): a small line and the
+  change between the first and the last day. It uses daily peaks of the last 7 full UTC
+  days; today is left out because its peak is still growing. No percentage below 20 servers.
+  The collector adds `serverTrend` to the top 3,000 mods from `history:daily`, which it
+  already reads each run: no new KV reads, writes or visitor requests.
+  Heavy CI: skipped because no heavy paths changed.
+
+### Changed
+
+- The "Copy GUID" button of the mod table now needs a window of 1,536 px. "Copy config"
+  holds the GUID too, and the mod page still copies it alone.
+
 ### Fixed
 
 - The installed site (PWA) answered `/admin` from its own cache, so a Cloudflare Access

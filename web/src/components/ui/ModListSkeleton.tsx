@@ -26,6 +26,7 @@ function ModRowSkeleton({ game }: { game: GameType }) {
         <Bar className="h-4 w-14 ml-auto" />
         <Bar className="mt-2 h-3 w-20 ml-auto" />
       </td>
+      <td className="hidden px-4 py-2.5 align-middle xl:table-cell"><Bar className="h-7 w-28" /></td>
       {game === 'reforger' && (
         <td className="px-4 py-2.5 align-middle"><Bar className="h-4 w-16 ml-auto" /></td>
       )}

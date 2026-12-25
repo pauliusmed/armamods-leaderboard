@@ -3,6 +3,10 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.28.0] - 2026-12-25
+
+- The mod list on computers now shows how the number of servers using each mod changed over the last 7 days, so you can see what is growing and what is fading.
+
 ## [1.27.0] - 2026-12-25
 
 - Server owners can now load their own config.json on the mod list page and see its total size, console limits and missing required mods.

@@ -4,6 +4,7 @@ import type { GameType } from '../api/client';
 import { ModThumbnail } from './ui/ModThumbnail';
 import { ModAuthorLink } from './ui/ModAuthorLink';
 import { ModSelectBox } from './ui/ModSelectBox';
+import { ServerTrend } from './ui/ServerTrend';
 import { ModCopyButton } from './ui/ModCopyButton';
 import { FavoriteModButton } from './ui/FavoriteModButton';
 import { ModWorkshopStatusBadge } from './ui/ModWorkshopStatus';
@@ -102,6 +103,10 @@ export function ModLeaderboardRow({
         </span>
       </td>
 
+      <td className="hidden px-4 py-2.5 align-middle xl:table-cell">
+        <ServerTrend values={mod.serverTrend} />
+      </td>
+
       {game === 'reforger' && (
         <td className={`${NUMBER_CELL} text-[15px] text-gray-300`}>{formatBytes(mod.sizeBytes)}</td>
       )}
@@ -113,7 +118,7 @@ export function ModLeaderboardRow({
             text={mod.id}
             ariaLabel={`Copy ${game === 'reforger' ? 'GUID' : 'ID'} of ${mod.name}`}
             // Narrow desktops keep the width for the mod name; the config snippet holds the GUID too.
-            className={game === 'reforger' ? 'hidden xl:block' : ''}
+            className={game === 'reforger' ? 'hidden 2xl:block' : ''}
           />
           {game === 'reforger' && (
             <ModCopyButton

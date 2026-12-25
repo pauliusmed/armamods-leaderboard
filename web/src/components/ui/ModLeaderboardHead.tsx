@@ -27,12 +27,15 @@ export function ModLeaderboardHead({ game = 'reforger', sortBy, sortDir, onSort 
         <SortableTh label="Mod" sortKey="name" {...sort} className="px-4" />
         <SortableTh label="Players" sortKey="players" {...sort} align="right" className="w-[8rem] px-4" />
         <SortableTh label="Servers" sortKey="servers" {...sort} align="right" className="w-[8rem] px-4" />
+        <th scope="col" className="hidden w-[11rem] px-4 py-3 text-left text-sm font-medium text-gray-400 xl:table-cell">
+          Servers, 7 days
+        </th>
         {game === 'reforger' && (
           <SortableTh label="Size" sortKey="size" {...sort} align="right" className="w-[7.5rem] px-4" />
         )}
         <th
           scope="col"
-          className={`${game === 'reforger' ? 'w-[13rem] xl:w-[20rem]' : 'w-[13rem]'} px-4 py-3 text-right text-sm font-medium text-gray-400`}
+          className={`${game === 'reforger' ? 'w-[13rem] 2xl:w-[20rem]' : 'w-[13rem]'} px-4 py-3 text-right text-sm font-medium text-gray-400`}
         >
           Copy and save
         </th>
