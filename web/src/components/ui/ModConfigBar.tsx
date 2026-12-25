@@ -3,7 +3,8 @@ import { useLocation } from 'react-router-dom';
 import { copyToClipboard } from '../../lib/clipboard';
 import { formatBytes } from '../../lib/formatBytes';
 import { formatServerModsConfigSnippet } from '../../lib/modConfig';
-import { clearSelection, summarizeSelection, toggleSelected, useModSelection } from '../../lib/modSelection';
+import { useRequiredMods } from '../../lib/requiredMods';
+import { addSelected, clearSelection, summarizeSelection, toggleSelected, useModSelection } from '../../lib/modSelection';
 import { BottomSheet } from './BottomSheet';
 
 /** Pages where mods are picked; elsewhere the bar would only cover content. */
@@ -15,6 +16,7 @@ function isModPage(pathname: string): boolean {
 export function ModConfigBar() {
   const mods = useModSelection();
   const { pathname } = useLocation();
+  const { required, unchecked, loading } = useRequiredMods(mods);
   const [listOpen, setListOpen] = useState(false);
   const [hint, setHint] = useState<'idle' | 'copied' | 'failed'>('idle');
   const timer = useRef<number | undefined>(undefined);
@@ -22,14 +24,20 @@ export function ModConfigBar() {
 
   if (!mods.length || !isModPage(pathname)) return null;
 
-  const { bytes, unknownSizes, tooBigFor } = summarizeSelection(mods);
+  const { bytes, unknownSizes, tooBigFor } = summarizeSelection([...mods, ...required]);
   const count = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'}`;
-  const size = unknownSizes === mods.length ? 'Size unknown' : `${unknownSizes ? 'At least ' : ''}${formatBytes(bytes)}`;
+  const incomplete = unknownSizes > 0 || unchecked > 0;
+  const size = bytes === 0 ? 'Size unknown' : `${incomplete ? 'At least ' : ''}${formatBytes(bytes)}`;
   const fit = tooBigFor.length
     ? `Too big for ${tooBigFor.map((c) => `${c.label} (${c.gb} GB)`).join(', ')}`
     : unknownSizes
       ? `${unknownSizes} ${unknownSizes === 1 ? 'size' : 'sizes'} unknown`
-      : 'Fits PS5 and Xbox';
+      : loading
+        ? 'Checking required mods…'
+        : unchecked
+          ? `Required mods unknown for ${unchecked}`
+          : 'Fits PS5 and Xbox';
+  const needed = required.length ? ` · needs ${required.length} more` : '';
 
   const copy = async () => {
     setHint((await copyToClipboard(formatServerModsConfigSnippet(mods))) ? 'copied' : 'failed');
@@ -51,7 +59,7 @@ export function ModConfigBar() {
               {count}<span className="hidden sm:inline"> in your config</span> · {size}
             </p>
             <p className={`text-sm leading-tight ${tooBigFor.length && hint !== 'copied' ? 'text-amber-200' : 'text-gray-300'}`}>
-              {hint === 'copied' ? 'Paste between the [ ] of "mods" in config.json' : fit}
+              {hint === 'copied' ? 'Paste between the [ ] of "mods" in config.json' : `${fit}${needed}`}
             </p>
           </div>
           <button
@@ -96,8 +104,40 @@ export function ModConfigBar() {
               </li>
             ))}
           </ul>
+          {required.length > 0 && (
+            <section aria-label="Required mods" className="mt-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="font-bold text-white">Also needed by these mods</h3>
+                <button
+                  type="button"
+                  onClick={() => addSelected(required)}
+                  className="min-h-11 border border-white/20 px-4 text-sm font-medium text-white hover:border-copper-text hover:text-copper-text"
+                >
+                  Add {required.length === 1 ? 'it' : `all ${required.length}`} to the list
+                </button>
+              </div>
+              <ul className="mt-3 border-t border-white/10">
+                {required.map((mod) => (
+                  <li key={mod.id} className="border-b border-white/10 py-2">
+                    <p className="truncate font-bold text-white" title={mod.name}>{mod.name}</p>
+                    <p className="text-sm text-gray-400">
+                      {mod.sizeBytes ? formatBytes(mod.sizeBytes) : 'size unknown'} · needed by {mod.neededBy}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-sm text-gray-300">
+                Their size is already counted, but they are copied only if you add them.
+              </p>
+            </section>
+          )}
+          {!loading && unchecked > 0 && (
+            <p className="mt-4 text-sm text-gray-300">
+              We do not know yet what other mods {unchecked} of the mods here {unchecked === 1 ? 'needs' : 'need'}, so the total can be larger.
+            </p>
+          )}
           <p className="mt-4 text-sm text-gray-300">
-            Sizes are Workshop downloads. Other mods that these mods need are not counted. The list is saved in this browser only.
+            Sizes are Workshop downloads. The list is saved in this browser only.
           </p>
           <button
             type="button"

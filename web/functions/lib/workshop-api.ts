@@ -38,6 +38,13 @@ export interface WorkshopApiAssetRow {
   previews?: Array<{ url?: string }> | null;
 }
 
+export interface WorkshopApiDependency {
+  asset?: { id?: string; name?: string } | null;
+  version?: string;
+  totalFileSize?: number | null;
+  dependencies?: WorkshopApiDependency[];
+}
+
 export interface WorkshopApiAssetDetail extends WorkshopApiAssetRow {
   description?: string | null;
   license?: string | null;
@@ -46,11 +53,7 @@ export interface WorkshopApiAssetDetail extends WorkshopApiAssetRow {
     totalFileSize?: number;
     createdAt?: string;
   }>;
-  dependencies?: Array<{
-    id?: string;
-    name?: string;
-    version?: string;
-  }>;
+  dependencies?: WorkshopApiDependency[];
   scenarios?: Array<{ name?: string; gameId?: string }>;
 }
 
@@ -91,7 +94,7 @@ async function postJson<T>(url: string, body: unknown): Promise<{ status: number
 
 async function getJson<T>(url: string): Promise<{ status: number | null; data: T | null; error?: string }> {
   try {
-    const res = await fetch(url, { headers: HEADERS });
+    const res = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(10_000) });
     if (!res.ok) {
       const text = await res.text();
       return { status: res.status, data: null, error: text.slice(0, 300) };
@@ -148,6 +151,58 @@ export async function workshopAssetDetail(id: string): Promise<WorkshopApiAssetD
   );
   if (status === 200 && data) return data;
   return null;
+}
+
+export interface WorkshopNeed {
+  id: string;
+  name: string;
+  sizeBytes: number | null;
+}
+
+export type WorkshopNeedsResult =
+  | { status: 'ok'; needs: WorkshopNeed[] }
+  | { status: 'missing' }
+  | { status: 'error' };
+
+/**
+ * Autoriaus nurodyti reikalingi modai, įskaitant įdėtus giliau. Neatpažinta
+ * atsakymo forma yra klaida, kad „nežinoma“ nevirstų į „nieko nereikia“.
+ */
+export async function workshopNeeds(id: string): Promise<WorkshopNeedsResult> {
+  const { status, data, error } = await getJson<WorkshopApiAssetDetail>(
+    `${WORKSHOP_API_BASE}/assets/${encodeURIComponent(id.toUpperCase())}`
+  );
+  if (status === 404) return { status: 'missing' };
+  if (status !== 200 || !Array.isArray(data?.dependencies)) {
+    console.warn('[WORKSHOP_API] dependencies lookup failed', id, status, error);
+    return { status: 'error' };
+  }
+
+  const needs = new Map<string, WorkshopNeed>();
+  let unreadable = false;
+  const visit = (list: WorkshopApiDependency[]): void => {
+    for (const dep of list) {
+      const depId = dep.asset?.id?.toUpperCase();
+      if (!depId) {
+        unreadable = true;
+        continue;
+      }
+      if (depId === id.toUpperCase() || needs.has(depId)) continue;
+      const size = dep.totalFileSize;
+      needs.set(depId, {
+        id: depId,
+        name: dep.asset?.name?.trim() || depId,
+        sizeBytes: typeof size === 'number' && size > 0 ? size : null,
+      });
+      visit(dep.dependencies ?? []);
+    }
+  };
+  visit(data.dependencies);
+  if (unreadable) {
+    console.warn('[WORKSHOP_API] unexpected dependency shape', id);
+    return { status: 'error' };
+  }
+  return { status: 'ok', needs: [...needs.values()] };
 }
 
 /** Normalize a list row to the fields the collector cares about (size/author). */

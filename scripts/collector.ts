@@ -43,6 +43,7 @@ import {
 } from '../web/functions/lib/mod-fields-bundle.ts';
 import {
   fillMissingThumbnails,
+  workshopNeeds,
   workshopListByIds,
   sizeAuthorFromApiRow,
 } from '../web/functions/lib/workshop-api.ts';
@@ -53,6 +54,15 @@ import {
   pointsFromHourly,
   type PlayerHistory,
 } from '../web/functions/lib/player-history.ts';
+import {
+  MOD_NEEDS_KEY,
+  NEEDS_MAX_RANK,
+  collectModNeeds,
+  dayNumber,
+  mergeModNeeds,
+  pickModsToCheck,
+  type ModNeeds,
+} from '../web/functions/lib/mod-needs.ts';
 import { persistModsSearchIndexFromWarm } from '../web/functions/lib/mods-search-index.ts';
 import {
   findModAliasTarget,
@@ -312,6 +322,25 @@ async function updatePlayerHistory(
   const history = appendPlayerSnapshot(existing, snapshot);
   await kv.put(key, JSON.stringify(history));
   console.log(`  - player history: ${snapshot.players} players, ${history.points.length} points, ${history.days.length} days`);
+}
+
+/** Atnaujina reikalingų modų failą (1 read + 1 write per run'ą, tik Reforger). */
+async function updateModNeeds(
+  kv: CloudflareKVClient,
+  modList: Array<{ id: string; overallRank: number }>
+): Promise<void> {
+  const existing = (await kv.get(MOD_NEEDS_KEY, 'json')) as ModNeeds | null;
+  const today = dayNumber(new Date());
+  const ranked = modList
+    .filter((m) => m.overallRank <= NEEDS_MAX_RANK)
+    .sort((a, b) => a.overallRank - b.overallRank)
+    .map((m) => m.id);
+  const ids = pickModsToCheck(ranked, existing, today);
+  const { results, failures } = await collectModNeeds(ids, workshopNeeds);
+  if (results.size) {
+    await kv.put(MOD_NEEDS_KEY, JSON.stringify(mergeModNeeds(existing, results, today)));
+  }
+  console.log(`  - mod needs: ${results.size}/${ids.length} checked, ${failures} failed`);
 }
 
 async function loadFieldsBundleForCollector(kv: CloudflareKVClient): Promise<ModFieldsBundle | null> {
@@ -1311,6 +1340,14 @@ interface ServerMod {
     await updatePlayerHistory(kv, game, serverList);
   } catch (playerErr) {
     console.error('⚠️ Player history update failed:', playerErr);
+  }
+
+  if (game === 'reforger') {
+    try {
+      await updateModNeeds(kv, modList);
+    } catch (needsErr) {
+      console.error('⚠️ Mod needs update failed:', needsErr);
+    }
   }
 
   // Once per UTC day: modlist added/removed diffs (sparse ring, 30d retention).
