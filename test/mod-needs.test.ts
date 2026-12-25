@@ -63,6 +63,19 @@ describe('mod needs file', () => {
     });
   });
 
+  it('takes names and sizes of checked mods from the live list', () => {
+    const live = new Map([
+      ['B', { name: 'Beta', sizeBytes: 7 }],
+      ['CORE', { name: 'Core', sizeBytes: null }],
+      ['UNRELATED', { name: 'Other', sizeBytes: 9 }],
+    ]);
+    assert.deepEqual(mergeModNeeds(existing, new Map(), 89, live).info, {
+      B: ['Beta', 7],
+      CORE: ['Core', 5],
+      GONE: ['Gone', 1],
+    });
+  });
+
   it('stops after repeated failures and records none of them', async () => {
     let calls = 0;
     const ids = Array.from({ length: 100 }, (_, i) => `M${i}`);

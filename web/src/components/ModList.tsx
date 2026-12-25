@@ -5,6 +5,7 @@ import { useModFavorites } from '../hooks/useModFavorites';
 import { excludeFavoriteModsFromList, usePinnedFavoriteMods } from '../hooks/usePinnedFavoriteMods';
 import { ModLeaderboardRow } from './ModLeaderboardRow';
 import { ModCard } from './ui/ModCard';
+import { ModConfigImport } from './ui/ModConfigImport';
 import { StatusState } from './ui/StatusState';
 import { SEO } from './ui/SEO';
 import { StatsHero } from './ui/StatsHero';
@@ -170,7 +171,10 @@ export function ModList({ game = 'reforger' }: ModListProps) {
         columns={3}
       />
       {game === 'reforger' && (
-        <p className="text-[15px] text-gray-300">Tick mods to build the mod list for your server&apos;s config.json.</p>
+        <div className="flex flex-wrap items-center gap-x-4">
+          <p className="text-[15px] text-gray-300">Tick mods to build the mod list for your server&apos;s config.json.</p>
+          <ModConfigImport />
+        </div>
       )}
 
       {loading ? (

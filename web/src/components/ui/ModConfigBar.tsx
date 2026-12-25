@@ -14,9 +14,9 @@ function isModPage(pathname: string): boolean {
 
 /** Bottom bar with the mods picked for a server config: size, console fit and copy. */
 export function ModConfigBar() {
-  const mods = useModSelection();
+  const picked = useModSelection();
   const { pathname } = useLocation();
-  const { required, unchecked, loading } = useRequiredMods(mods);
+  const { listed: mods, required, unchecked, loading } = useRequiredMods(picked);
   const [listOpen, setListOpen] = useState(false);
   const [hint, setHint] = useState<'idle' | 'copied' | 'failed'>('idle');
   const timer = useRef<number | undefined>(undefined);

@@ -327,7 +327,7 @@ async function updatePlayerHistory(
 /** Atnaujina reikalingų modų failą (1 read + 1 write per run'ą, tik Reforger). */
 async function updateModNeeds(
   kv: CloudflareKVClient,
-  modList: Array<{ id: string; overallRank: number }>
+  modList: Array<{ id: string; name: string; overallRank: number; sizeBytes?: number | null }>
 ): Promise<void> {
   const existing = (await kv.get(MOD_NEEDS_KEY, 'json')) as ModNeeds | null;
   const today = dayNumber(new Date());
@@ -338,7 +338,10 @@ async function updateModNeeds(
   const ids = pickModsToCheck(ranked, existing, today);
   const { results, failures } = await collectModNeeds(ids, workshopNeeds);
   if (results.size) {
-    await kv.put(MOD_NEEDS_KEY, JSON.stringify(mergeModNeeds(existing, results, today)));
+    const live = new Map(
+      modList.map((m) => [m.id.toUpperCase(), { name: m.name, sizeBytes: m.sizeBytes ?? null }])
+    );
+    await kv.put(MOD_NEEDS_KEY, JSON.stringify(mergeModNeeds(existing, results, today, live)));
   }
   console.log(`  - mod needs: ${results.size}/${ids.length} checked, ${failures} failed`);
 }

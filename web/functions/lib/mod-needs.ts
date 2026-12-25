@@ -10,7 +10,7 @@ import type { WorkshopNeed, WorkshopNeedsResult } from './workshop-api.ts';
 export interface ModNeeds {
   /** Modo ID → [patikros diena nuo 1970-01-01, reikalingų modų ID; null = Workshop'e nėra]. */
   checked: Record<string, [day: number, needs: string[] | null]>;
-  /** Reikalingo modo ID → [vardas, dydis baitais]. */
+  /** Patikrinto arba reikalingo modo ID → [vardas, dydis baitais]. */
   info: Record<string, [name: string, sizeBytes: number | null]>;
 }
 
@@ -24,6 +24,12 @@ const CONCURRENCY = 5;
 const MAX_FAILURES = 5;
 const MAX_DURATION_MS = 120_000;
 
+export type LiveMods = Map<string, { name: string; sizeBytes: number | null }>;
+
+function neededIds(checked: ModNeeds['checked']): Set<string> {
+  return new Set(Object.values(checked).flatMap(([, needs]) => needs ?? []));
+}
+
 export function dayNumber(now: Date): number {
   return Math.floor(now.getTime() / 86_400_000);
 }
@@ -31,7 +37,7 @@ export function dayNumber(now: Date): number {
 /** Nauji modai pagal eilę, po jų — seniausiai tikrinti. */
 export function pickModsToCheck(rankedIds: string[], existing: ModNeeds | null, today: number): string[] {
   const checked = existing?.checked ?? {};
-  const wanted = new Set([...rankedIds.map((id) => id.toUpperCase()), ...Object.keys(existing?.info ?? {})]);
+  const wanted = new Set([...rankedIds.map((id) => id.toUpperCase()), ...neededIds(checked)]);
   const fresh = [...wanted].filter((id) => !checked[id]);
   const stale = [...wanted]
     .filter((id) => checked[id] && today - checked[id][0] >= RECHECK_DAYS)
@@ -39,11 +45,12 @@ export function pickModsToCheck(rankedIds: string[], existing: ModNeeds | null, 
   return [...fresh, ...stale].slice(0, MAX_CHECKS);
 }
 
-/** `info` lieka tik modams, kurių kam nors reikia; seniai netikrinti modai išmetami. */
+/** `info` lieka tik patikrintiems ir reikalingiems modams; seniai netikrinti išmetami. */
 export function mergeModNeeds(
   existing: ModNeeds | null,
   results: Map<string, WorkshopNeed[] | null>,
-  today: number
+  today: number,
+  live: LiveMods = new Map()
 ): ModNeeds {
   const checked: ModNeeds['checked'] = {};
   for (const [id, entry] of Object.entries(existing?.checked ?? {})) {
@@ -57,8 +64,11 @@ export function mergeModNeeds(
     }
   }
   const info: ModNeeds['info'] = {};
-  for (const [, needs] of Object.values(checked)) {
-    for (const id of needs ?? []) if (known[id]) info[id] = known[id];
+  for (const id of new Set([...Object.keys(checked), ...neededIds(checked)])) {
+    const mod = live.get(id);
+    const old = known[id];
+    if (mod) info[id] = [mod.name, mod.sizeBytes || old?.[1] || null];
+    else if (old) info[id] = old;
   }
   return { checked, info };
 }

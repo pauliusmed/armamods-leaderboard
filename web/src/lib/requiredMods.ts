@@ -38,8 +38,16 @@ export function findRequiredMods(mods: SelectedMod[], needs: ModNeeds | null): R
   return { required, unchecked };
 }
 
+/** Names in a config.json are often outdated and it has no sizes, so known ones are filled in. */
+export function withKnownInfo(mods: SelectedMod[], needs: ModNeeds | null): SelectedMod[] {
+  return mods.map((mod) => {
+    const known = needs?.info[mod.id];
+    return known ? { ...mod, name: known[0], sizeBytes: mod.sizeBytes ?? known[1] } : mod;
+  });
+}
+
 /** Loads the requirements file once something is picked. */
-export function useRequiredMods(mods: SelectedMod[]): RequiredMods & { loading: boolean } {
+export function useRequiredMods(mods: SelectedMod[]): RequiredMods & { listed: SelectedMod[]; loading: boolean } {
   const [needs, setNeeds] = useState<ModNeeds | null>(null);
   const [settled, setSettled] = useState(false);
   const active = mods.length > 0;
@@ -54,5 +62,6 @@ export function useRequiredMods(mods: SelectedMod[]): RequiredMods & { loading: 
     return () => { cancelled = true; };
   }, [active]);
 
-  return { ...findRequiredMods(mods, needs), loading: active && !settled };
+  const listed = withKnownInfo(mods, needs);
+  return { ...findRequiredMods(listed, needs), listed, loading: active && !settled };
 }
