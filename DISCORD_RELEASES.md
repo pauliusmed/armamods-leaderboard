@@ -3,6 +3,10 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.26.1] - 2026-12-25
+
+- Pages of popular mods load faster, especially on phones: they need several times less data.
+
 ## [1.26.0] - 2026-12-25
 
 - The server config list now shows which other mods your picks need and counts their size. Add them all with one click.

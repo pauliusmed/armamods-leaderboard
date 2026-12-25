@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import type { Server } from '../types';
+import type { DeployedServer } from '../types';
 import { TierBadge } from './ui/TierBadge';
 import { ConsoleFitBadge } from './ui/ConsoleFitBadge';
 import { ServerStatusBadge } from './ui/ServerStatusBadge';
@@ -10,7 +10,7 @@ import { formatBytes } from '../lib/formatBytes';
 import { serverModpackBytes } from '../lib/serverModpack';
 
 interface ServerRowProps {
-  server: Server;
+  server: DeployedServer;
   game?: string;
   showConsoleFit?: boolean;
   consoleLimitGb?: number;

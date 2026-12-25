@@ -1,8 +1,8 @@
-import type { Server } from '../../types';
+import type { DeployedServer } from '../../types';
 import { consoleFitLabel, serverConsoleFit } from '../../lib/serverModpack';
 
 interface ConsoleFitBadgeProps {
-  server: Server;
+  server: DeployedServer;
   limitGb: number;
   limitBytes: number;
 }

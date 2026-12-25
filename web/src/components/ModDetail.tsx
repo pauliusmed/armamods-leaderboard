@@ -40,7 +40,7 @@ import { ModDependencyTable } from './ui/ModDependencyTable';
 import { ServerDataTable, type ServerDataTableSortBy, type ServerDataTableSortDir } from './ui/ModDataTable';
 import { ServerRow } from './ServerRow';
 import { Pagination } from './ui/Pagination';
-import type { Mod, Server, ModHistory, ModDependency } from '../types';
+import type { DeployedServer, Mod, ModHistory, ModDependency } from '../types';
 import { isFeaturedServer } from '../lib/featuredServers';
 
 const DEPLOYED_SERVERS_PER_PAGE = 20;
@@ -62,7 +62,7 @@ interface ModDetailData extends Mod {
   workshopSummary?: string | null;
   workshopDescription?: string | null;
   sizeBytes?: number | null;
-  servers: Server[];
+  servers: DeployedServer[];
 }
 
 interface ModDetailProps {
