@@ -3,6 +3,7 @@ import type { Mod } from '../types';
 import type { GameType } from '../api/client';
 import { ModThumbnail } from './ui/ModThumbnail';
 import { ModAuthorLink } from './ui/ModAuthorLink';
+import { ModSelectBox } from './ui/ModSelectBox';
 import { ModCopyButton } from './ui/ModCopyButton';
 import { FavoriteModButton } from './ui/FavoriteModButton';
 import { ModWorkshopStatusBadge } from './ui/ModWorkshopStatus';
@@ -47,6 +48,11 @@ export function ModLeaderboardRow({
         pinned ? 'bg-tactical-orange/[0.06]' : ''
       }`}
     >
+      {game === 'reforger' && (
+        <td className="pl-1.5 align-middle">
+          <ModSelectBox mod={mod} />
+        </td>
+      )}
       <td className="pl-4 pr-2 py-2.5 align-middle font-mono text-[15px] tabular-nums text-gray-300">
         {rank ?? '–'}
       </td>

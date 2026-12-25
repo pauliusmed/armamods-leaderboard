@@ -20,6 +20,9 @@ export function ModLeaderboardHead({ game = 'reforger', sortBy, sortDir, onSort 
   return (
     <thead>
       <tr className="border-b border-white/15">
+        {game === 'reforger' && (
+          <th scope="col" className="w-[3.5rem] pl-3.5 py-3 text-left text-sm font-medium text-gray-400">Add</th>
+        )}
         <SortableTh label="Rank" sortKey="overall" {...sort} className="w-[5rem] pl-4 pr-2" />
         <SortableTh label="Mod" sortKey="name" {...sort} className="px-4" />
         <SortableTh label="Players" sortKey="players" {...sort} align="right" className="w-[8rem] px-4" />

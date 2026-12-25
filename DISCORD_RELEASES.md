@@ -3,6 +3,11 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.25.0] - 2026-12-25
+
+- New for server owners: tick mods in the Arma Reforger mod list and copy them all as config.json entries.
+- You see the total download size and whether it fits PS5 and Xbox before you copy. Works on phones too.
+
 ## [1.24.2] - 2026-12-24
 
 - Fixed: when you came back to the site, it could show yesterday's player counts until you reloaded the page.

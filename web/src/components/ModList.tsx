@@ -17,6 +17,7 @@ import type { GameType } from '../api/client';
 import type { ModSortBy } from '../hooks/useMods';
 import { ACTIVITY_FILTER_OPTIONS, MOD_LEADERBOARD_SORT_OPTIONS } from '../lib/modListFilters';
 import { useDataFreshness, formatSyncAge } from '../hooks/useDataFreshness';
+import { refreshSelection } from '../lib/modSelection';
 import { useListScrollRestoration } from '../hooks/useListScrollRestoration';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { DATA_STALE_HERO_NOTE } from '../lib/siteCopy';
@@ -66,8 +67,12 @@ export function ModList({ game = 'reforger' }: ModListProps) {
   );
 
   const itemsPerPage = 24;
-  /** Matches ModLeaderboardHead: Arma 3 has no size column. */
-  const columnCount = game === 'reforger' ? 6 : 5;
+  /** Matches ModLeaderboardHead: Arma 3 has no config checkbox or size column. */
+  const columnCount = game === 'reforger' ? 7 : 5;
+
+  useEffect(() => {
+    if (game === 'reforger') refreshSelection([...pinnedMods, ...filteredMods]);
+  }, [game, pinnedMods, filteredMods]);
 
   // Restore scroll position when coming back (POP) — URL state is restored by useMods.
   useListScrollRestoration(`mods:${game}:${currentPage}`);
@@ -164,6 +169,9 @@ export function ModList({ game = 'reforger' }: ModListProps) {
         ]}
         columns={3}
       />
+      {game === 'reforger' && (
+        <p className="text-[15px] text-gray-300">Tick mods to build the mod list for your server&apos;s config.json.</p>
+      )}
 
       {loading ? (
         <>
@@ -231,7 +239,7 @@ export function ModList({ game = 'reforger' }: ModListProps) {
           aria-busy={loading}
         >
           <div className="overflow-x-auto">
-            <table className="w-full table-fixed min-w-[58rem] border-collapse">
+            <table className="w-full table-fixed min-w-[61rem] border-collapse">
               <ModLeaderboardHead game={game} sortBy={sortBy} sortDir={sortDir} onSort={toggleSort} />
               <tbody>
                 {showFavoritesPin && (pinnedMods.length > 0 || loadingPinned) && (
