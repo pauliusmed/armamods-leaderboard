@@ -6,6 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { clearSelection, getSelection, refreshSelection, summarizeSelection, toggleSelected } from '../../lib/modSelection';
 import { gbToBytes } from '../../lib/formatBytes';
 import { ModConfigBar } from './ModConfigBar';
+import { ModConfigImport } from './ModConfigImport';
 import { ModSelectBox } from './ModSelectBox';
 import { modNeedsApi } from '../../api/client';
 import { findRequiredMods } from '../../lib/requiredMods';
@@ -20,6 +21,7 @@ function renderPage(path = '/mods') {
     <MemoryRouter initialEntries={[path]}>
       <ModSelectBox mod={alpha} />
       <ModSelectBox mod={beta} />
+      <ModConfigImport />
       <ModConfigBar />
     </MemoryRouter>
   );
@@ -106,6 +108,35 @@ describe('server config list', () => {
     expect(await screen.findByText('Required mods unknown for 1')).toBeInTheDocument();
     expect(screen.getByText(/At least/)).toBeInTheDocument();
     expect(findRequiredMods([alpha], { checked: { [alpha.id]: [1, null] }, info: {} }).unchecked).toBe(1);
+  });
+
+  it('loads an existing config.json and fills in known names and sizes', async () => {
+    const user = userEvent.setup();
+    vi.mocked(modNeedsApi.get).mockResolvedValue({
+      checked: { [alpha.id]: [1, []], [beta.id]: [1, []] },
+      info: { [alpha.id]: ['Alpha', gbToBytes(1)], [beta.id]: ['Beta', gbToBytes(2)] },
+    });
+    renderPage();
+    await user.click(screen.getByRole('button', { name: 'Load my config.json' }));
+    const box = screen.getByRole('textbox', { name: 'Paste config.json' });
+    await user.type(box, 'nothing here');
+    await user.click(screen.getByRole('button', { name: 'Add mods to my list' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('No mods found');
+
+    await user.clear(box);
+    await user.click(box);
+    await user.paste(JSON.stringify({ game: { password: 'x', mods: [{ modId: alpha.id }, { modId: beta.id, name: 'Old', version: '1.0' }] } }));
+    await user.click(screen.getByRole('button', { name: 'Add mods to my list' }));
+    expect(await screen.findByText('Fits PS5 and Xbox')).toBeInTheDocument();
+    expect(getSelection()).toEqual([
+      { id: alpha.id, name: alpha.id, sizeBytes: null },
+      { id: beta.id, name: 'Old', sizeBytes: null },
+    ]);
+    await user.click(screen.getByRole('button', { name: /^Copy/ }));
+    expect(JSON.parse(`[${await navigator.clipboard.readText()}]`)).toEqual([
+      { modId: alpha.id, name: 'Alpha' },
+      { modId: beta.id, name: 'Beta' },
+    ]);
   });
 
   it('asks for nothing until a mod is ticked', () => {

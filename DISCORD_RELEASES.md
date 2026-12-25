@@ -3,6 +3,11 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.27.0] - 2026-12-25
+
+- Server owners can now load their own config.json on the mod list page and see its total size, console limits and missing required mods.
+- Your file stays in your browser and is not sent anywhere.
+
 ## [1.26.1] - 2026-12-25
 
 - Pages of popular mods load faster, especially on phones: they need several times less data.

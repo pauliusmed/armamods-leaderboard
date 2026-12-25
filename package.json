@@ -1,6 +1,6 @@
 {
   "name": "armamods-leaderboard",
-  "version": "1.26.1",
+  "version": "1.27.0",
   "description": "Edge-native Arma Reforger and Arma 3 mod and server leaderboard on Cloudflare Workers, KV and React.",
   "private": true,
   "type": "module",

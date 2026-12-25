@@ -9,6 +9,21 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-25
+
+### Added
+
+- **Load an existing config.json into the config builder.** Paste or choose a file on the
+  mod list to see the total size, console limits and missing required mods. The file is
+  parsed in the browser and never sent. Pinned versions and other settings are not kept.
+  Names and sizes come from `cache:mod-needs:reforger`, which now also holds them for the
+  checked mods: no new requests, KV reads or writes. Sizes of rarer mods stay unknown.
+
+### Fixed
+
+- A config.json entry without a name no longer takes the name of the next mod.
+  Heavy CI: skipped because no heavy paths changed.
+
 ## [1.26.1] - 2026-12-25
 
 ### Fixed
