@@ -3,6 +3,11 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.26.0] - 2026-12-25
+
+- The server config list now shows which other mods your picks need and counts their size. Add them all with one click.
+- The most popular mods are checked first, the rest will follow over the next day.
+
 ## [1.25.0] - 2026-12-25
 
 - New for server owners: tick mods in the Arma Reforger mod list and copy them all as config.json entries.

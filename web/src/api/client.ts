@@ -302,6 +302,19 @@ export const scenariosApi = {
   },
 };
 
+export const modNeedsApi = {
+  /** One file for all mods, so ticking more mods makes no further requests. */
+  get: async () =>
+    getCached('mod-needs:reforger', async () => {
+      const response = await api.get<{
+        data: import('../../functions/lib/mod-needs').ModNeeds | null;
+      }>('mod-needs');
+      // Not collected yet: an error keeps the empty answer out of the 12 h cache.
+      if (!response.data.data) throw new Error('Mod requirements are not collected yet');
+      return response.data.data;
+    }, 43200000),
+};
+
 export const playersApi = {
   getHistory: async (game: GameType = 'reforger') =>
     getCached(`players:${game}`, async () => {

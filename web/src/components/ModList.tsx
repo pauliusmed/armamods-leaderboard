@@ -239,7 +239,7 @@ export function ModList({ game = 'reforger' }: ModListProps) {
           aria-busy={loading}
         >
           <div className="overflow-x-auto">
-            <table className="w-full table-fixed min-w-[61rem] border-collapse">
+            <table className="w-full table-fixed min-w-[58rem] border-collapse">
               <ModLeaderboardHead game={game} sortBy={sortBy} sortDir={sortDir} onSort={toggleSort} />
               <tbody>
                 {showFavoritesPin && (pinnedMods.length > 0 || loadingPinned) && (

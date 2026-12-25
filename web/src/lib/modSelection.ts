@@ -53,6 +53,12 @@ export function toggleSelected(mod: ModInput): void {
   update(list.some((m) => m.id === picked.id) ? list.filter((m) => m.id !== picked.id) : [...list, picked]);
 }
 
+export function addSelected(mods: ModInput[]): void {
+  const list = getSelection();
+  const present = new Set(list.map((m) => m.id));
+  update([...list, ...mods.map(toSelected).filter((m) => !present.has(m.id))]);
+}
+
 export function clearSelection(): void {
   update([]);
 }

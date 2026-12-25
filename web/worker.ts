@@ -68,6 +68,7 @@ import {
   type ModsSearchIndexEntry,
 } from './functions/lib/mods-search-index';
 import { playerHistoryKey } from './functions/lib/player-history';
+import { MOD_NEEDS_KEY } from './functions/lib/mod-needs';
 import { applyModFieldsToRows, loadModFieldsBundle } from './functions/lib/mod-fields-bundle';
 import { findServerById, ServerLookup } from './functions/lib/server-lookup';
 import { findMatchingBrace } from './functions/lib/json-scan';
@@ -1354,6 +1355,22 @@ app.get('/players', async (c) => {
   response.headers.set(
     'Cache-Control',
     data ? 'public, max-age=600, stale-while-revalidate=3600' : 'public, max-age=60'
+  );
+  c.executionCtx.waitUntil(cache.put(c.req.raw, response.clone()));
+  return response;
+});
+
+// Reikalingi modai (Reforger) — kolektoriaus failas, perduodamas kaip yra.
+app.get('/mod-needs', async (c) => {
+  const cache = await openResponseCache('armamods:mod_needs');
+  const cacheResponse = await cache.match(c.req.raw);
+  if (cacheResponse) return cacheResponse;
+
+  const data = await c.env.TRENDING_KV.get(MOD_NEEDS_KEY, 'text');
+  const response = c.body(`{"data":${data ?? 'null'}}`, 200, { 'Content-Type': 'application/json' });
+  response.headers.set(
+    'Cache-Control',
+    data ? 'public, max-age=7200, stale-while-revalidate=86400' : 'public, max-age=300'
   );
   c.executionCtx.waitUntil(cache.put(c.req.raw, response.clone()));
   return response;

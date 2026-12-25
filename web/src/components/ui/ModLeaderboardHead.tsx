@@ -26,7 +26,7 @@ export function ModLeaderboardHead({ game = 'reforger', sortBy, sortDir, onSort 
         <SortableTh label="Rank" sortKey="overall" {...sort} className="w-[5rem] pl-4 pr-2" />
         <SortableTh label="Mod" sortKey="name" {...sort} className="px-4" />
         <SortableTh label="Players" sortKey="players" {...sort} align="right" className="w-[8rem] px-4" />
-        <SortableTh label="Servers" sortKey="servers" {...sort} align="right" className="w-[9rem] px-4" />
+        <SortableTh label="Servers" sortKey="servers" {...sort} align="right" className="w-[8rem] px-4" />
         {game === 'reforger' && (
           <SortableTh label="Size" sortKey="size" {...sort} align="right" className="w-[7.5rem] px-4" />
         )}

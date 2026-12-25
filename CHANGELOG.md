@@ -9,6 +9,24 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.26.0] - 2026-12-25
+
+### Added
+
+- **Required mods in the server config builder.** The list shows which other mods the
+  ticked ones need, directly or through another mod, counts their size and adds them
+  in one click. Mods that were not checked yet are named as unknown.
+  The Workshop returns dependencies one mod at a time, so the collector checks up to
+  500 mods per run (top 3,000 plus the mods they need, again after 7 days) and keeps
+  them in one key, `cache:mod-needs:reforger`: 1 read and 1 write per run.
+  `GET /api/mod-needs` passes the file through (edge cache 2 h). A browser asks for it
+  only after a mod is ticked and keeps it for 12 hours.
+
+### Fixed
+
+- The star button of the mod table was cut off in windows about 1,040 px wide.
+  Heavy CI: skipped because no heavy paths changed.
+
 ## [1.25.0] - 2026-12-25
 
 ### Added

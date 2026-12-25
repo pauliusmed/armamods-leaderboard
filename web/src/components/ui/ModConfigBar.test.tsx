@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
@@ -7,6 +7,10 @@ import { clearSelection, getSelection, refreshSelection, summarizeSelection, tog
 import { gbToBytes } from '../../lib/formatBytes';
 import { ModConfigBar } from './ModConfigBar';
 import { ModSelectBox } from './ModSelectBox';
+import { modNeedsApi } from '../../api/client';
+import { findRequiredMods } from '../../lib/requiredMods';
+
+vi.mock('../../api/client', () => ({ modNeedsApi: { get: vi.fn() } }));
 
 const alpha = { id: '629B2BA37EFFD577', name: 'Alpha "One"', sizeBytes: gbToBytes(1) };
 const beta = { id: '5E389BB9F58B79A6', name: 'Beta', sizeBytes: null };
@@ -23,6 +27,7 @@ function renderPage(path = '/mods') {
 
 beforeEach(() => {
   cleanup();
+  vi.mocked(modNeedsApi.get).mockReset().mockRejectedValue(new Error('offline'));
   clearSelection();
 });
 
@@ -78,5 +83,33 @@ describe('server config list', () => {
     const saved = [{ id: beta.id, name: 'Beta 2', sizeBytes: 500 }];
     expect(getSelection()).toEqual(saved);
     expect(JSON.parse(localStorage.getItem('armamods:config-mods:reforger')!)).toEqual(saved);
+  });
+
+  it('counts required mods and adds them in one click', async () => {
+    const user = userEvent.setup();
+    vi.mocked(modNeedsApi.get).mockResolvedValue({
+      checked: { [alpha.id]: [1, ['PACK']], PACK: [1, ['CORE']], CORE: [1, []] },
+      info: { PACK: ['Pack', gbToBytes(20)], CORE: ['Core', gbToBytes(1)] },
+    });
+    act(() => toggleSelected(alpha));
+    renderPage();
+    expect(await screen.findByText('Too big for Xbox Series S (20 GB) · needs 2 more')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /List/ }));
+    await user.click(screen.getByRole('button', { name: 'Add all 2 to the list' }));
+    expect(getSelection().map((m) => m.id)).toEqual([alpha.id, 'PACK', 'CORE']);
+    expect(screen.queryByRole('region', { name: 'Required mods' })).toBeNull();
+  });
+
+  it('does not claim a fit when requirements are unknown', async () => {
+    act(() => toggleSelected(alpha));
+    renderPage();
+    expect(await screen.findByText('Required mods unknown for 1')).toBeInTheDocument();
+    expect(screen.getByText(/At least/)).toBeInTheDocument();
+    expect(findRequiredMods([alpha], { checked: { [alpha.id]: [1, null] }, info: {} }).unchecked).toBe(1);
+  });
+
+  it('asks for nothing until a mod is ticked', () => {
+    renderPage();
+    expect(modNeedsApi.get).not.toHaveBeenCalled();
   });
 });
