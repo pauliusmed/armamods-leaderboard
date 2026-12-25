@@ -67,7 +67,7 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
         globIgnores: ['**/og-*.png', 'brand/**/*'],
-        navigateFallbackDenylist: [/^\/api\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/admin/],
         // No runtimeCaching for /api/* on purpose: a live leaderboard must never be
         // answered from the SW cache (10s network timeout used to serve stale/empty
         // payloads for slow endpoints — phantom "No matches found" states). Freshness
