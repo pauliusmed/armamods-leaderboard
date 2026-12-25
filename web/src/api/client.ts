@@ -1,9 +1,16 @@
 import axios from 'axios';
-import type { Mod, Server, ApiResponse, TrendingResponse, ScenarioRankingEntry } from '../types';
+import type { DeployedServer, Mod, Server, ApiResponse, TrendingResponse, ScenarioRankingEntry } from '../types';
 import { modThumbnailUrl } from '../lib/workshop';
 import { getCached } from '../lib/cachedRequest';
+import { unpackServers, type PackedMods } from '../../functions/lib/server-pack';
 
 export type GameType = 'reforger' | 'arma3';
+
+type ModWithStats = Mod & { stats: Mod & { totalMods: number } };
+type ModDetail = ModWithStats & { servers: DeployedServer[] };
+type PackedModDetail = ModWithStats & PackedMods & {
+  servers: Array<Omit<DeployedServer, 'mods'> & { mods: number[] }>;
+};
 
 const API_BASE = '/api';
 
@@ -50,12 +57,16 @@ export const modsApi = {
 
   getById: async (modId: string, game: GameType = 'reforger') => {
     const key = `mod:${game}:${modId}`;
-    return getCached(key, async () => {
-      const response = await api.get<{ data: Mod & { stats: Mod & { totalMods: number }; servers: Server[] } }>(`mods/${modId}`, {
-        params: { game }
+    const { data } = await getCached(key, async () => {
+      const response = await api.get<{ data: PackedModDetail | ModDetail }>(`mods/${modId}`, {
+        params: { game, packed: 1 }
       });
       return response.data;
     });
+    // A copy saved by an older version of the site is not packed.
+    if (!('modNames' in data)) return { data };
+    const { modNames, servers, ...mod } = data;
+    return { data: { ...mod, servers: unpackServers(servers, modNames) } };
   },
 
   getHistory: async (modId: string, days = 30, game: GameType = 'reforger') => {

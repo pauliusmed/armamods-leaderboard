@@ -68,6 +68,7 @@ import {
   type ModsSearchIndexEntry,
 } from './functions/lib/mods-search-index';
 import { playerHistoryKey } from './functions/lib/player-history';
+import { packServers } from './functions/lib/server-pack';
 import { MOD_NEEDS_KEY } from './functions/lib/mod-needs';
 import { applyModFieldsToRows, loadModFieldsBundle } from './functions/lib/mod-fields-bundle';
 import { findServerById, ServerLookup } from './functions/lib/server-lookup';
@@ -722,7 +723,8 @@ app.get('/mods/:modId', async (c) => {
 
   const finished = Date.now() - start;
   console.log(`[MODS_DETAIL] Response ready for ${modId} in ${finished}ms`);
-  const finalResponse = c.json({ data: { ...mod, stats: { ...mod, totalMods: totalModsCount }, servers: modServers } });
+  const serverFields = c.req.query('packed') === '1' ? packServers(modServers) : { servers: modServers };
+  const finalResponse = c.json({ data: { ...mod, stats: { ...mod, totalMods: totalModsCount }, ...serverFields } });
   
   // Cache the response for 5 minutes
   finalResponse.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');

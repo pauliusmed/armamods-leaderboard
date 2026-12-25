@@ -9,6 +9,17 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.26.1] - 2026-12-25
+
+### Fixed
+
+- **Mod pages carried up to 1.7 MB of repeated mod names.** The server list of a mod
+  page now sends each mod name once (`GET /api/mods/:id?packed=1`). For RHS - Status Quo
+  the JSON shrinks from 1.74 MB to 0.23 MB and the download from 326 KB to 90 KB. The list, sorting and "Copy mods" work as before.
+  Without the parameter the answer is unchanged, so older open tabs keep working.
+  No extra requests or KV reads.
+  Heavy CI: skipped because no heavy paths changed.
+
 ## [1.26.0] - 2026-12-25
 
 ### Added

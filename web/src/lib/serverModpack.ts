@@ -1,4 +1,4 @@
-import type { Server } from '../types';
+import type { DeployedServer, Server } from '../types';
 
 export const CONSOLE_MOD_LIMIT_GB = {
   ps5: 25,
@@ -17,7 +17,7 @@ export function consoleFilterLimitBytes(filter: ConsoleFitFilter): number | null
 }
 
 /** Best available modpack size for a server (null if mods exist but size unknown). */
-export function serverModpackBytes(server: Server): number | null {
+export function serverModpackBytes(server: DeployedServer): number | null {
   const modCount = server.mods?.length ?? 0;
   if (modCount === 0) return 0;
   const bytes = server.modpackEstimatedBytes ?? server.modpackKnownBytes;
@@ -25,7 +25,7 @@ export function serverModpackBytes(server: Server): number | null {
   return bytes;
 }
 
-export function serverConsoleFit(server: Server, limitBytes: number): ConsoleFitStatus {
+export function serverConsoleFit(server: DeployedServer, limitBytes: number): ConsoleFitStatus {
   const modCount = server.mods?.length ?? 0;
   if (modCount === 0) return 'vanilla';
   const bytes = serverModpackBytes(server);

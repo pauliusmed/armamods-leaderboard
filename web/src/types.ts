@@ -69,6 +69,9 @@ export interface ServerMod {
   totalPlayers: number;
 }
 
+/** A server on a mod page: its mods carry only what the row shows and copies. */
+export type DeployedServer = Omit<Server, 'mods'> & { mods: Array<Pick<ServerMod, 'id' | 'name'>> };
+
 export interface Server {
   id: string;
   name: string;
