@@ -9,6 +9,200 @@ Release history before 1.23.58 is preserved in git:
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-25
+
+### Added
+
+- **Servers over 7 days in the mod table** (windows from 1,280 px): a small line and the
+  change between the first and the last day. It uses daily peaks of the last 7 full UTC
+  days; today is left out because its peak is still growing. No percentage below 20 servers.
+  The collector adds `serverTrend` to the top 3,000 mods from `history:daily`, which it
+  already reads each run: no new KV reads, writes or visitor requests.
+  Heavy CI: skipped because no heavy paths changed.
+
+### Changed
+
+- The "Copy GUID" button of the mod table now needs a window of 1,536 px. "Copy config"
+  holds the GUID too, and the mod page still copies it alone.
+
+### Fixed
+
+- The installed site (PWA) answered `/admin` from its own cache, so a Cloudflare Access
+  login could not appear there. `/admin` now always goes to the server.
+  Heavy CI: skipped because no heavy paths changed.
+
+## [1.27.0] - 2026-12-25
+
+### Added
+
+- **Load an existing config.json into the config builder.** Paste or choose a file on the
+  mod list to see the total size, console limits and missing required mods. The file is
+  parsed in the browser and never sent. Pinned versions and other settings are not kept.
+  Names and sizes come from `cache:mod-needs:reforger`, which now also holds them for the
+  checked mods: no new requests, KV reads or writes. Sizes of rarer mods stay unknown.
+
+### Fixed
+
+- A config.json entry without a name no longer takes the name of the next mod.
+  Heavy CI: skipped because no heavy paths changed.
+
+## [1.26.1] - 2026-12-25
+
+### Fixed
+
+- **Mod pages carried up to 1.7 MB of repeated mod names.** The server list of a mod
+  page now sends each mod name once (`GET /api/mods/:id?packed=1`). For RHS - Status Quo
+  the JSON shrinks from 1.74 MB to 0.23 MB and the download from 326 KB to 90 KB. The list, sorting and "Copy mods" work as before.
+  Without the parameter the answer is unchanged, so older open tabs keep working.
+  No extra requests or KV reads.
+  Heavy CI: skipped because no heavy paths changed.
+
+## [1.26.0] - 2026-12-25
+
+### Added
+
+- **Required mods in the server config builder.** The list shows which other mods the
+  ticked ones need, directly or through another mod, counts their size and adds them
+  in one click. Mods that were not checked yet are named as unknown.
+  The Workshop returns dependencies one mod at a time, so the collector checks up to
+  500 mods per run (top 3,000 plus the mods they need, again after 7 days) and keeps
+  them in one key, `cache:mod-needs:reforger`: 1 read and 1 write per run.
+  `GET /api/mod-needs` passes the file through (edge cache 2 h). A browser asks for it
+  only after a mod is ticked and keeps it for 12 hours.
+
+### Fixed
+
+- The star button of the mod table was cut off in windows about 1,040 px wide.
+  Heavy CI: skipped because no heavy paths changed.
+
+## [1.25.0] - 2026-12-25
+
+### Added
+
+- **Server config builder.** Tick mods in the Reforger mod list or add them on a mod
+  page. A bar at the bottom shows the count, total download size and which console
+  limits (PS5 25 GB, Xbox Series S 20 GB, Series X 40 GB) the list exceeds, and copies
+  the mods as `config.json` entries. The list can be reviewed and edited, and is kept
+  in the browser only: no Worker requests or KV use. Dependencies are not counted.
+  Heavy CI: skipped because only the web client changed.
+
+## [1.24.2] - 2026-12-24
+
+### Fixed
+
+- **Returning visitors saw old numbers as current.** The browser copy of an API
+  response was shown whatever its age (up to 7 days) and the page did not update
+  after the background refresh. Live data older than two hours now waits for the
+  network. The old copy is used only when the network fails or takes over 8 seconds.
+  Parallel reads of one key share a request, so the request count does not grow.
+- Opening a scenario scrolls to its server list, which sits below the table.
+  Heavy CI: skipped because only the web client changed.
+
+## [1.24.1] - 2026-12-23
+
+### Fixed
+
+- **Scenario lists showed helper mods as scenarios.** A mod shared by all servers of
+  a scenario replaced its name (e.g. "SH-TempFixes" for "Novobakhmutivka-RAAS").
+  Lists now show the name the server reports, and a mod is linked only when its
+  own name identifies the scenario. Arma 3 names are no longer matched against
+  Reforger missions. Heavy CI: required because the collector and API changed.
+- **Players page skipped scenarios without a matched mod**, such as King of the Hill.
+- The site now says data updates about every two hours, which is the real interval.
+
+## [1.24.0] - 2026-12-23
+
+### Added
+
+- **Players page (`/players`, `/arma3/players`).** Total players across all tracked
+  servers: current count, change since yesterday, 24-hour peak, record, a chart for
+  24 hours / 7 days / 30 days (one year once 31 days exist), modded share and the
+  most played scenarios. Linked from the menu and the mod and server list headers.
+- `cache:player-history:{game}` holds up to 45 days of two-hourly totals and 800
+  daily peaks. Older totals cannot be rebuilt: `history:daily` stores per-server
+  peaks, and their sum would overstate the total. The first run seeds about one day
+  from `history:hourly`. Cost: one KV read and one write per collector run, one KV
+  read per uncached page request. Heavy CI: required because the collector and API
+  changed.
+
+## [1.23.64] - 2026-12-23
+
+### Fixed
+
+- **Mods wrongly shown with 0 players** in the config audit and in server-rendered
+  mod pages. `lookupModsByIds` took the first match of an id, which could be
+  another mod's `coDeployed` reference without stats. It now shares the full
+  record check with `mod-lookup.ts`.
+- **Missing mod images.** An image that was not in KV on the first run was stored
+  as "none" forever. The collector now fills missing images for the top 5000 mods
+  and the trending lists through the batch Workshop API (50 mods per request); no
+  extra Worker requests or KV reads. Heavy CI: required because the collector and
+  API lookups changed.
+- "No active nodes" on mod pages now reads "No servers".
+
+## [1.23.63] - 2026-12-23
+
+### Fixed
+
+- **Intermittent 503s and empty lists.** The Worker's in-memory cache and the
+  full-scan queue shared unfinished promises between requests. When a visitor
+  left mid-load, that promise never settled and later requests in the same
+  isolate failed. Only finished values and plain markers are shared now; KV
+  reads are still deduplicated. Present since the 2026-09-25 compatibility date.
+  Heavy CI: required because API handlers depend on this cache.
+
+## [1.23.62] - 2026-12-23
+
+### Fixed
+
+- **Server and trending pages no longer send Worker requests per mod.**
+  Author, Workshop status and thumbnail were fetched separately for every row:
+  434 API requests for a server with 145 mods and 152 for a trending list of 50
+  (now 8 and 2, measured in a browser with mocked data). The fields arrive with
+  the existing storage response and the collector's trending snapshot, using
+  the aggregated bundle key. Heavy CI: required because an API response and the
+  collector changed.
+- **Thumbnails without an image** show the mod's initial instead of a black square.
+- **"No data / No history" note on mod pages** is hidden when the chart does not
+  reach back before the last patch, so there is nothing to compare.
+- **Screenshot counter** no longer wraps or overflows with many images; the dots
+  are replaced by the counter above 8.
+- **Server page title** is smaller, so long names take fewer lines.
+
+## [1.23.61] - 2026-12-23
+
+### Changed
+
+- **The readable style now covers every public page.**
+  Text is 13 px or larger in sentence case on lists, detail pages, tools,
+  hosting pages, navigation and footer. Military jargon in labels is replaced
+  with plain words (docs/DESIGN_SYSTEM.md lists them). Chart axes are larger.
+- **Loading shows a page outline** instead of the full-screen "Establishing
+  uplink" message.
+- **Hosting banner moved below the charts** on mod and server pages. Its
+  "Trusted by N servers" line now says how many servers the site tracks, which
+  is what the number measures.
+- **SSR heading of the server list** is now "Arma Reforger servers" / "Arma 3
+  servers". Heavy CI: required because SSR output changed.
+- Update interval in the copy corrected from every 2 hours to about every hour.
+
+## [1.23.60] - 2026-12-22
+
+### Changed
+
+- **Mod list redesigned for readability.**
+  Row text is at least 14 px and no longer all caps, columns read "Players",
+  "Servers" and "GUID" instead of "Personnel", "Deploy" and "GUI", the author
+  sits under the mod name and server share under the server count. Rows keep
+  Copy GUID, Copy config and the favorite star; Stats and Workshop links moved
+  to the mod page. Phone cards now show author and download size.
+- **Shared list controls follow the same style.**
+  Page heading, filter bar, table headers and pagination also change on the
+  server, scenario, trending and detail pages. The filter bar is no longer
+  sticky on phones, where it covered the list.
+- **SSR heading of the mod list** is now "Arma Reforger mods" / "Arma 3 mods",
+  matching the client heading. Heavy CI: required because SSR output changed.
+
 ### Added
 
 - **Sitemap `<lastmod>` now carries verifiable per-entity timestamps.**
@@ -57,9 +251,11 @@ Release history before 1.23.58 is preserved in git:
   bodies are capped at 256 KB, `/storage/sizes` scrapes at most 10 uncached
   mods per request, rate limiting now covers `/mods`, `/servers`, `/sitemap`
   and `/`, CORS is restricted to own origins, FEATURED entries support
-  `expiresAt`, and the badge tier label is whitelist+escaped. Deploy note:
-  set the `ADMIN_TOKEN` secret before merging, or the admin endpoints stay
-  disabled. Heavy CI: required because API contracts and auth guardrails changed.
+  `expiresAt`, and the badge tier label is whitelist+escaped. The
+  `ADMIN_TOKEN` secret is already set in Cloudflare. Heavy CI: required
+  because API contracts and auth guardrails changed.
+- **Server page mod table** had no header for the GUID column, which shifted
+  every following header one column to the left.
 - **Lower peak memory in three Worker paths.**
   Sitemap generation loaded every server shard with one `Promise.all`,
   `/api/mods/:id` kept all mod shards in memory while scanning servers, and

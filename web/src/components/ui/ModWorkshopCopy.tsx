@@ -34,10 +34,10 @@ export function ModWorkshopCopy({
     <section className="space-y-4 border border-white/5 bg-[#172635] p-4 sm:p-6">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 border-b border-white/5 pb-4">
         <div>
-          <h2 className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400">
-            Workshop Intel
+          <h2 className="text-sm font-medium text-gray-400">
+            From the Workshop
           </h2>
-          <p className="text-[9px] font-bold uppercase tracking-widest text-gray-400 mt-1">
+          <p className="text-sm font-medium text-gray-400 mt-1">
             {WORKSHOP_NOT_NETWORK_STATS(workshopLabel(game))}
           </p>
         </div>
@@ -45,7 +45,7 @@ export function ModWorkshopCopy({
           href={workshopUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 text-[9px] font-black uppercase tracking-widest text-tactical-orange hover:underline"
+          className="shrink-0 text-sm font-medium text-copper-text hover:underline"
         >
           {workshopLabel(game)} ↗
         </a>
@@ -53,20 +53,20 @@ export function ModWorkshopCopy({
 
       {summary && (
         <div className="space-y-1">
-          <h3 className="text-[9px] font-black uppercase tracking-[0.25em] text-gray-400">Summary</h3>
+          <h3 className="text-sm font-medium text-gray-400">Summary</h3>
           <p className="text-sm sm:text-base text-gray-200 leading-relaxed">{summary}</p>
         </div>
       )}
 
       {description && (
         <div className="space-y-2">
-          <h3 className="text-[9px] font-black uppercase tracking-[0.25em] text-gray-400">Description</h3>
+          <h3 className="text-sm font-medium text-gray-400">Description</h3>
           <div className="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap">{visibleDescription}</div>
           {needsCollapse && (
             <button
               type="button"
               onClick={() => setExpanded((v) => !v)}
-              className="text-[9px] font-black uppercase tracking-widest text-tactical-orange hover:underline"
+              className="text-sm font-medium text-copper-text hover:underline"
             >
               {expanded ? 'Show less' : 'Read full description'}
             </button>

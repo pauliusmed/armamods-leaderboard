@@ -88,7 +88,7 @@ export default function ServerHistoryChart({
               }
               return `${d.getMonth() + 1}/${d.getDate()}`;
             }}
-            tick={{ fontSize: isMobileChart ? 9 : 10, fill: '#666', fontWeight: 'bold' }}
+            tick={{ fontSize: 13, fill: '#A4ABB6', fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
             minTickGap={isMobileChart ? 24 : 16}
@@ -96,7 +96,7 @@ export default function ServerHistoryChart({
           <YAxis
             yAxisId="rank"
             stroke="#f97316"
-            tick={{ fontSize: isMobileChart ? 9 : 10, fill: '#f97316', fontWeight: 'bold' }}
+            tick={{ fontSize: 13, fill: '#f97316', fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
             width={isMobileChart ? 32 : 50}
@@ -109,7 +109,7 @@ export default function ServerHistoryChart({
             orientation="right"
             hide={isMobileChart}
             stroke="#22c55e"
-            tick={{ fontSize: 10, fill: '#22c55e', fontWeight: 'bold' }}
+            tick={{ fontSize: 13, fill: '#22c55e', fontWeight: 500 }}
             axisLine={false}
             tickLine={false}
             width={isMobileChart ? 0 : 50}
@@ -121,26 +121,26 @@ export default function ServerHistoryChart({
           />
           <Tooltip
             contentStyle={{ backgroundColor: '#18181b', border: '1px solid #333', borderRadius: '4px' }}
-            itemStyle={{ fontSize: '12px', fontWeight: 'bold' }}
-            labelStyle={{ color: '#666', fontSize: '10px', fontWeight: 'bold', marginBottom: '8px' }}
+            itemStyle={{ fontSize: '14px', fontWeight: 500 }}
+            labelStyle={{ color: '#A4ABB6', fontSize: '13px', fontWeight: 'bold', marginBottom: '8px' }}
             content={({ active, payload, label }) => {
               if (!active || !payload?.length) return null;
               const point = payload[0]?.payload as ServerHistoryPoint | undefined;
               const uptime = point ? uptimeTooltipLabel(point, selectedDays === 1) : null;
               return (
-                <div className="rounded border border-[#333] bg-[#18181b] px-3 py-2 text-xs">
-                  <p className="text-[10px] font-bold text-[#666] uppercase mb-2">
+                <div className="rounded border border-[#333] bg-[#18181b] px-3 py-2 text-sm">
+                  <p className="text-sm font-medium text-[#666] mb-2">
                     {label ? new Date(String(label)).toLocaleString() : ''}
                   </p>
                   {payload.map((entry) => (
-                    <p key={String(entry.dataKey)} style={{ color: entry.color, fontWeight: 'bold' }}>
+                    <p key={String(entry.dataKey)} style={{ color: entry.color, fontWeight: 500 }}>
                       {entry.name === 'Server Rank'
                         ? `Server Rank: #${entry.value}`
                         : `${entry.name}: ${Number(entry.value ?? 0).toLocaleString()}`}
                     </p>
                   ))}
                   {uptime && (
-                    <p className="text-rose-400/90 mt-2 text-[10px] font-bold uppercase">{uptime}</p>
+                    <p className="text-rose-400/90 mt-2 text-sm font-medium">{uptime}</p>
                   )}
                 </div>
               );

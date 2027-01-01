@@ -31,11 +31,11 @@ export function BrandLogo({ compact = false }: BrandLogoProps) {
       </svg>
       {!compact && (
         <span className="min-w-0 space-y-0.5 sm:space-y-1">
-          <span className="block text-base sm:text-xl font-black text-white tracking-[0.1em] uppercase leading-none truncate">
+          <span className="block text-base sm:text-xl font-black text-white leading-none truncate">
             Arma <span className="text-brand-copper">Mods</span>
           </span>
-          <span className="hidden sm:block text-[7px] sm:text-[9px] text-gray-400 font-bold uppercase tracking-[0.3em] truncate">
-            Mission Intelligence Center
+          <span className="hidden sm:block text-[13px] sm:text-sm text-gray-400 font-medium truncate">
+            Live mod and server stats
           </span>
         </span>
       )}

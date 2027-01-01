@@ -2,6 +2,7 @@ import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   WORKSHOP_BATCH_MAX,
+  fillMissingThumbnails,
   workshopListByIds,
   workshopAssetDetail,
   sizeAuthorFromApiRow,
@@ -96,5 +97,32 @@ describe('workshopAssetExists', () => {
 
   it('false for missing', async () => {
     assert.equal(await workshopAssetExists('MISSING'), false);
+  });
+});
+
+describe('fillMissingThumbnails', () => {
+  const url = 'https://cdn.example/a.jpg';
+
+  it('papildo tik trūkstamus, null tikrina iš naujo, nežinomus palieka be paveikslėlio', async () => {
+    let asked: string[] = [];
+    (globalThis as { fetch: FetchImpl }).fetch = async (_input, init) => {
+      asked = JSON.parse(String(init?.body)).ids;
+      return new Response(JSON.stringify({ rows: [{ id: 'AAA', previews: [{ url }] }] }), { status: 200 });
+    };
+    const rows: Array<{ id: string; thumbnail?: string | null }> = [
+      { id: 'aaa', thumbnail: null },
+      { id: 'BBB' },
+      { id: 'CCC', thumbnail: 'https://cdn.example/c.jpg' },
+    ];
+    assert.deepEqual(await fillMissingThumbnails(rows), { missing: 2, filled: 1 });
+    assert.deepEqual(asked, ['AAA', 'BBB']);
+    assert.deepEqual(rows.map((r) => r.thumbnail), [url, null, 'https://cdn.example/c.jpg']);
+  });
+
+  it('API klaida nepaverčia nežinomo paveikslėlio į „nėra“', async () => {
+    (globalThis as { fetch: FetchImpl }).fetch = async () => new Response('nope', { status: 403 });
+    const rows: Array<{ id: string; thumbnail?: string | null }> = [{ id: 'AAA' }];
+    assert.deepEqual(await fillMissingThumbnails(rows), { missing: 1, filled: 0 });
+    assert.equal(rows[0]!.thumbnail, undefined);
   });
 });

@@ -67,6 +67,9 @@ import {
   searchModsInIndex,
   type ModsSearchIndexEntry,
 } from './functions/lib/mods-search-index';
+import { playerHistoryKey } from './functions/lib/player-history';
+import { packServers } from './functions/lib/server-pack';
+import { MOD_NEEDS_KEY } from './functions/lib/mod-needs';
 import { applyModFieldsToRows, loadModFieldsBundle } from './functions/lib/mod-fields-bundle';
 import { findServerById, ServerLookup } from './functions/lib/server-lookup';
 import { findMatchingBrace } from './functions/lib/json-scan';
@@ -800,7 +803,8 @@ app.get('/mods/:modId', async (c) => {
 
   const finished = Date.now() - start;
   console.log(`[MODS_DETAIL] Response ready for ${modId} in ${finished}ms`);
-  const finalResponse = c.json({ data: { ...mod, stats: { ...mod, totalMods: totalModsCount }, servers: modServers } });
+  const serverFields = c.req.query('packed') === '1' ? packServers(modServers) : { servers: modServers };
+  const finalResponse = c.json({ data: { ...mod, stats: { ...mod, totalMods: totalModsCount }, ...serverFields } });
   
   // Cache the response for 5 minutes
   finalResponse.headers.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
@@ -1441,6 +1445,38 @@ app.get('/servers', async (c) => {
   return response;
 });
 
+/** Bendra žaidėjų istorija — kolektoriaus paruoštas raktas perduodamas be perskaičiavimo. */
+app.get('/players', async (c) => {
+  const cache = await openResponseCache('armamods:players');
+  const cacheResponse = await cache.match(c.req.raw);
+  if (cacheResponse) return cacheResponse;
+
+  const data = await c.env.TRENDING_KV.get(playerHistoryKey(getGameFromQuery(c)), 'json');
+  const response = c.json({ data });
+  response.headers.set(
+    'Cache-Control',
+    data ? 'public, max-age=600, stale-while-revalidate=3600' : 'public, max-age=60'
+  );
+  c.executionCtx.waitUntil(cache.put(c.req.raw, response.clone()));
+  return response;
+});
+
+// Reikalingi modai (Reforger) — kolektoriaus failas, perduodamas kaip yra.
+app.get('/mod-needs', async (c) => {
+  const cache = await openResponseCache('armamods:mod_needs');
+  const cacheResponse = await cache.match(c.req.raw);
+  if (cacheResponse) return cacheResponse;
+
+  const data = await c.env.TRENDING_KV.get(MOD_NEEDS_KEY, 'text');
+  const response = c.body(`{"data":${data ?? 'null'}}`, 200, { 'Content-Type': 'application/json' });
+  response.headers.set(
+    'Cache-Control',
+    data ? 'public, max-age=7200, stale-while-revalidate=86400' : 'public, max-age=300'
+  );
+  c.executionCtx.waitUntil(cache.put(c.req.raw, response.clone()));
+  return response;
+});
+
 // Scenario leaderboard — persisted by collector; live fallback until next run
 app.get('/scenarios', async (c) => {
   const game = getGameFromQuery(c);
@@ -1458,7 +1494,7 @@ app.get('/scenarios', async (c) => {
     if (!servers?.length) {
       return c.json({ data: [], meta: { total: 0, source: 'empty' } });
     }
-    ranking = buildScenarioRanking(servers);
+    ranking = buildScenarioRanking(servers, game);
   }
 
   const response = c.json({
@@ -1586,6 +1622,10 @@ app.get('/servers/:serverId/storage', async (c) => {
     name: String(server.name ?? 'Server'),
     mods: Array.isArray(server.mods) ? server.mods as Array<{ id: string; name: string }> : [],
   });
+  // Serverio puslapio lentelei: vienas bundle read'as vietoj iki trijų Workerio
+  // užklausų kiekvienam modui (autorius, būsena, paveikslėlis).
+  const fieldsBundle = await loadModFieldsBundle(c.env.TRENDING_KV);
+  if (fieldsBundle) applyModFieldsToRows(fieldsBundle, pack.mods);
 
   const response = c.json({
     data: pack,

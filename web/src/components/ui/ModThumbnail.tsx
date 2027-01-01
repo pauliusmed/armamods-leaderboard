@@ -3,8 +3,8 @@ import type { GameType } from '../../api/client';
 import { modThumbnailUrl } from '../../lib/workshop';
 
 const SIZE_CLASS = {
-  sm: 'w-8 h-8 text-[10px]',
-  md: 'w-12 h-12 text-xs',
+  sm: 'w-8 h-8 text-sm',
+  md: 'w-12 h-12 text-sm',
   lg: 'w-20 h-20 sm:w-24 sm:h-24 text-lg',
 } as const;
 
@@ -14,7 +14,10 @@ interface ModThumbnailProps {
   game?: GameType;
   size?: keyof typeof SIZE_CLASS;
   className?: string;
-  /** CDN URL from leaderboard list — skips extra API round-trips. */
+  /**
+   * CDN URL from the list payload. `undefined` asks the Worker for it, one request
+   * per image; `null` means there is none to show, so the initial is used.
+   */
   thumbnailUrl?: string | null;
   /** Hero/detail thumbnails should load immediately, not wait for scroll. */
   priority?: 'eager' | 'lazy';
@@ -36,7 +39,7 @@ function Fallback({
 }) {
   return (
     <div
-      className={`${sizeClass} shrink-0 bg-tactical-orange/15 border border-tactical-orange/30 flex items-center justify-center text-tactical-orange font-black ${className}`}
+      className={`${sizeClass} shrink-0 bg-tactical-orange/15 border border-tactical-orange/30 flex items-center justify-center text-copper-text font-black ${className}`}
       aria-hidden
     >
       {fallbackInitial(modName)}
@@ -103,7 +106,7 @@ export function ModThumbnail({
     return () => observer.disconnect();
   }, [modId, priority]);
 
-  if (failed) {
+  if (failed || thumbnailUrl === null) {
     return <Fallback modName={modName} sizeClass={sizeClass} className={className} />;
   }
 
@@ -119,7 +122,7 @@ export function ModThumbnail({
           width={size === 'lg' ? 96 : size === 'md' ? 48 : 32}
           height={size === 'lg' ? 96 : size === 'md' ? 48 : 32}
           onError={handleError}
-          className={`${sizeClass} object-cover border border-white/10 bg-black/60`}
+          className={`${sizeClass} object-cover border border-white/10 bg-white/5`}
         />
       ) : (
         <Placeholder sizeClass={sizeClass} className="" />

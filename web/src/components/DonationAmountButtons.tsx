@@ -12,7 +12,7 @@ export function DonationAmountButtons() {
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Donate $${amount}`}
-          className="px-2 py-3 bg-white/5 border border-white/10 text-white font-black uppercase tracking-widest text-center text-sm hover:bg-white/10 hover:border-tactical-orange transition-all"
+          className="px-2 py-3 bg-white/5 border border-white/10 text-white font-black text-center text-sm hover:bg-white/10 hover:border-tactical-orange transition-all"
         >
           ${amount}
         </a>

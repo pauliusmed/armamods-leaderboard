@@ -77,10 +77,10 @@ Mobile (<1024px): **card-based list** (see [7. Card-based list](#7-card-based-li
 
 | Aspect | Requirement |
 |--------|-------------|
-| Sticky | `sticky top-[72px] sm:top-[84px] z-40` when `sticky={true}` (default for full-page lists). `sticky={false}` in embedded sections (mid-page on detail views) |
-| Grid | `grid-cols-1` on mobile → `md:` / `lg:` / `xl:` by field count (`columns` prop 2–6). Never more than one column below `md` |
+| Sticky | `md:sticky md:top-[84px] z-40` when `sticky={true}` (default for full-page lists); never sticky on phones, where it covers the list. `sticky={false}` in embedded sections (mid-page on detail views) |
+| Grid | Search full width, selects two per row on mobile → `md:` / `lg:` / `xl:` by field count (`columns` prop 2–6) |
 | Reset button | Fourth column or last in the grid; `w-full` like the other controls |
-| Labels | `// SEARCH`, `// ACTIVITY`, `// SORT` — uppercase, `text-[10px]`, `tracking-[0.15em]` |
+| Labels | `Search`, `Players`, `Sort by` — sentence case, `text-sm`; controls `text-base` (smaller makes iOS zoom) |
 
 ---
 

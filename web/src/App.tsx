@@ -24,6 +24,9 @@ const ModDetail = lazy(() =>
 const TrendingPage = lazy(() =>
   import('./components/TrendingPage').then((m) => ({ default: m.TrendingPage }))
 );
+const PlayersPage = lazy(() =>
+  import('./components/PlayersPage').then((m) => ({ default: m.PlayersPage }))
+);
 const SupportPage = lazy(() =>
   import('./components/SupportPage').then((m) => ({ default: m.SupportPage }))
 );
@@ -130,7 +133,7 @@ class ErrorBoundary extends Component<Props, State> {
           <h1 className="text-4xl font-black mb-8">CRITICAL SYSTEM FAILURE</h1>
           <div className="bg-red-950/20 border border-red-900/50 p-8 rounded-lg mb-8">
             <p className="font-bold mb-4">Error Details:</p>
-            <pre className="text-xs bg-black/40 p-4 border border-white/5 overflow-auto max-h-[400px]">
+            <pre className="text-sm bg-black/40 p-4 border border-white/5 overflow-auto max-h-[400px]">
               {this.state.error?.stack || this.state.error?.message}
             </pre>
           </div>
@@ -168,6 +171,7 @@ function App() {
               <Route path="/servers" element={<ServerList game="reforger" />} />
               <Route path="/server/:serverId" element={<ServerDetail game="reforger" />} />
               <Route path="/mod/:modId" element={<ModDetail game="reforger" />} />
+              <Route path="/players" element={<PlayersPage key="reforger" game="reforger" />} />
               <Route path="/trending" element={<TrendingPage game="reforger" />} />
               <Route path="/scenarios" element={<ScenarioList game="reforger" />} />
               <Route path="/scenarios/official" element={<OfficialScenariosPage game="reforger" />} />
@@ -191,6 +195,7 @@ function App() {
               <Route path="/arma3/servers" element={<ServerList game="arma3" />} />
               <Route path="/arma3/server/:serverId" element={<ServerDetail game="arma3" />} />
               <Route path="/arma3/mod/:modId" element={<ModDetail game="arma3" />} />
+              <Route path="/arma3/players" element={<PlayersPage key="arma3" game="arma3" />} />
               <Route path="/arma3/trending" element={<TrendingPage game="arma3" />} />
               <Route path="/arma3/scenarios" element={<ScenarioList game="arma3" />} />
               <Route path="/arma3/scenarios/official" element={<OfficialScenariosPage game="arma3" />} />

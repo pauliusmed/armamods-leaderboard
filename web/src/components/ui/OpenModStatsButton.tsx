@@ -30,7 +30,7 @@ export function OpenModStatsButton({
       rel="noopener noreferrer"
       aria-label={`Open ${modName} stats on reforgermods.com`}
       title="Live stats, trends, and co-deployed mods"
-      className={`${TOUCH_TARGET_BUTTON} px-2.5 py-1.5 border border-white/20 text-[9px] font-black uppercase tracking-widest text-gray-200 hover:border-white/50 hover:text-white transition-colors ${className}`}
+      className={`${TOUCH_TARGET_BUTTON} px-2.5 py-1.5 border border-white/20 text-sm font-medium text-gray-200 hover:border-white/50 hover:text-white transition-colors ${className}`}
     >
       Stats
     </a>

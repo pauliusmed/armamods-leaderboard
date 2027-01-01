@@ -25,12 +25,12 @@ export function BottomSheet({ open, onClose, label, children, heightClass = 'h-5
         <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-8 h-1 rounded-full bg-white/20" />
-            <span className="text-[10px] font-black uppercase tracking-[0.25em] text-gray-400 truncate">{label}</span>
+            <span className="text-sm font-medium text-gray-400 truncate">{label}</span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 min-w-11 flex items-center justify-center border border-white/10 text-white hover:border-tactical-orange/50 hover:text-tactical-orange transition-colors text-lg leading-none"
+            className="min-h-11 min-w-11 flex items-center justify-center border border-white/10 text-white hover:border-tactical-orange/50 hover:text-copper-text transition-colors text-lg leading-none"
             aria-label="Close"
           >
             ×

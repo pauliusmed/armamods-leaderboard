@@ -3,6 +3,68 @@
 Each entry is what gets posted to #announcements. Written for players and server
 owners — no internal/technical jargon, no monetization or affiliate details.
 
+## [1.28.0] - 2026-12-25
+
+- The mod list on computers now shows how the number of servers using each mod changed over the last 7 days, so you can see what is growing and what is fading.
+
+## [1.27.0] - 2026-12-25
+
+- Server owners can now load their own config.json on the mod list page and see its total size, console limits and missing required mods.
+- Your file stays in your browser and is not sent anywhere.
+
+## [1.26.1] - 2026-12-25
+
+- Pages of popular mods load faster, especially on phones: they need several times less data.
+
+## [1.26.0] - 2026-12-25
+
+- The server config list now shows which other mods your picks need and counts their size. Add them all with one click.
+- The most popular mods are checked first, the rest will follow over the next day.
+
+## [1.25.0] - 2026-12-25
+
+- New for server owners: tick mods in the Arma Reforger mod list and copy them all as config.json entries.
+- You see the total download size and whether it fits PS5 and Xbox before you copy. Works on phones too.
+
+## [1.24.2] - 2026-12-24
+
+- Fixed: when you came back to the site, it could show yesterday's player counts until you reloaded the page.
+- Opening a scenario now takes you straight to its servers.
+
+## [1.24.1] - 2026-12-23
+
+- Scenario lists now show the real scenario names. Some helper mods were listed as scenarios by mistake.
+
+## [1.24.0] - 2026-12-23
+
+- New Players page: see how many people are playing Arma Reforger or Arma 3 right now across all tracked servers, with a chart, daily peak and record.
+- It also shows how many play with mods and which scenarios are the most popular. Counting has just started, so the history grows from here.
+
+## [1.23.64] - 2026-12-23
+
+- Fixed: some popular mods could show 0 players in the config audit.
+- Many more mods now show their picture in server and trending lists.
+
+## [1.23.63] - 2026-12-23
+
+- Fixed occasional loading errors and empty lists on mod and server pages.
+
+## [1.23.62] - 2026-12-23
+
+- Server and trending pages load faster: mod authors, pictures and Workshop status now arrive together with the list.
+- Small fixes: tidier screenshot counter, shorter server titles, and no more misleading "No data" note above mod charts.
+
+## [1.23.61] - 2026-12-23
+
+- The new, easier-to-read look now covers the whole site: servers, scenarios, trending, mod and server pages, and all tools.
+- Plain words instead of jargon, larger chart text, and pages show their outline while loading.
+
+## [1.23.60] - 2026-12-22
+
+- The mod list has a new look: larger text, clearer column names and less clutter, on desktop and phones.
+- Copy a mod's GUID or its ready-to-paste server config straight from each row.
+- Phone cards now also show the author and download size.
+
 ## [1.23.56] - 2026-10-21
 
 - Server search now waits until you pause typing instead of querying on every keystroke, and it moves far less data per search — results show up noticeably faster, especially on mobile.

@@ -40,13 +40,13 @@ const GRID_COLS: Record<NonNullable<ListFilterBarProps['columns']>, string> = {
   6: 'md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6',
 };
 
-const labelClass =
-  'block text-[10px] font-black uppercase tracking-[0.15em] text-gray-400 mb-2 group-hover:text-tactical-orange transition-colors italic';
+const labelClass = 'block text-sm font-medium text-gray-300 mb-1.5';
 
+// text-base (16px): iOS zooms the page when a focused control is smaller.
 const controlClass =
-  'w-full px-8 py-3 bg-black/60 border border-white/10 focus:border-tactical-orange focus:bg-black transition-all font-black text-white placeholder-gray-700 uppercase tracking-widest text-[13px] rounded-none outline-none';
+  'w-full h-[46px] px-3.5 bg-[#0B121A] border border-white/20 focus:border-copper-text text-base text-white placeholder-gray-400 rounded-none outline-none [color-scheme:dark]';
 
-const selectClass = `${controlClass} appearance-none cursor-pointer`;
+const selectClass = `${controlClass} cursor-pointer`;
 
 export function ListFilterBar({
   search,
@@ -60,12 +60,13 @@ export function ListFilterBar({
 
   return (
     <div
-      className={`bg-[#172635] p-4 border border-white/5 transition-all hover:bg-[#1C2E3F] ${
-        sticky ? 'sticky top-[72px] sm:top-[84px] z-40' : ''
+      className={`bg-surface-base py-3 ${
+        // Sticky only from md: stacked phone controls would cover half the list.
+        sticky ? 'md:sticky md:top-[84px] z-40' : ''
       }`}
     >
-      <div className={`grid grid-cols-1 gap-4 items-end ${GRID_COLS[gridCols]}`}>
-        <div className="group">
+      <div className={`grid grid-cols-2 gap-3 items-end ${GRID_COLS[gridCols]}`}>
+        <div className="col-span-2 md:col-span-1">
           <label htmlFor="list-filter-search" className={labelClass}>
             {search.label}
           </label>
@@ -94,7 +95,7 @@ export function ListFilterBar({
               className={selectClass}
             >
               {field.options.map((opt) => (
-                <option key={opt.value} value={opt.value} className="bg-zinc-900 text-white">
+                <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
               ))}

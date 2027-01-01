@@ -20,6 +20,8 @@ export interface Mod {
     overallRank?: number;
     marketShare?: number;
   }[];
+  /** Servers running the mod on each of the last 7 full days, oldest first (daily peaks). */
+  serverTrend?: number[];
   /** Workshop version download size (bytes), from collector + KV cache. */
   sizeBytes?: number | null;
   /** Reforger Workshop availability (on-demand scrape + KV cache). */
@@ -68,6 +70,9 @@ export interface ServerMod {
   serverCount: number;
   totalPlayers: number;
 }
+
+/** A server on a mod page: its mods carry only what the row shows and copies. */
+export type DeployedServer = Omit<Server, 'mods'> & { mods: Array<Pick<ServerMod, 'id' | 'name'>> };
 
 export interface Server {
   id: string;
@@ -132,6 +137,8 @@ export interface TrendingMod {
   name: string;
   /** Workshop author when present on the mod shard / trending snapshot. */
   author?: string | null;
+  thumbnail?: string | null;
+  workshopStatus?: WorkshopAvailability;
   serverCount: number;
   totalPlayers: number;
   playerRank: number;
@@ -178,7 +185,8 @@ export interface ModWithSize {
 export interface ServerStoragePack {
   id: string;
   name: string;
-  mods: ModWithSize[];
+  /** Row fields come along so the mod table needs no per-mod requests. */
+  mods: (ModWithSize & Pick<Mod, 'author' | 'thumbnail' | 'workshopStatus'>)[];
   knownBytes: number;
   knownCount: number;
   modCount: number;

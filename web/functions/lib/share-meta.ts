@@ -1,6 +1,6 @@
 import { cached } from './module-cache';
 import { ServerLookup } from './server-lookup';
-import { findMatchingBrace } from './json-scan';
+import { extractModFromText } from './mod-lookup';
 import {
   extractModServers,
   modServersBucketIndex,
@@ -139,22 +139,8 @@ export async function lookupModsByIds(
 
     for (const [normalized, original] of wanted) {
       if (found.has(normalized)) continue;
-      const variants = [normalized, original];
-      for (const variant of variants) {
-        const searchStr = `"id":"${variant}"`;
-        if (!chunkText.includes(searchStr)) continue;
-        const idPos = chunkText.indexOf(searchStr);
-        const startPos = chunkText.lastIndexOf('{', idPos);
-        const endPos = findMatchingBrace(chunkText, startPos);
-        if (startPos === -1 || endPos === -1) continue;
-        try {
-          const mod = JSON.parse(chunkText.slice(startPos, endPos + 1)) as Record<string, unknown>;
-          found.set(normalized, mod);
-        } catch {
-          /* skip malformed */
-        }
-        break;
-      }
+      const mod = extractModFromText(chunkText, new Set([normalized, original]));
+      if (mod) found.set(normalized, mod);
     }
   }
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { cached, clearModuleCache } from '../web/functions/lib/module-cache.ts';
+import { withFullScanSlot } from '../web/functions/lib/chunked-scan.ts';
 
 describe('module-cache', () => {
   beforeEach(() => clearModuleCache());
@@ -47,7 +48,7 @@ describe('module-cache', () => {
     assert.equal(calls, 2);
   });
 
-  it('lygiagretūs kvietimai dalinasi vienu Promise', async () => {
+  it('lygiagretūs kvietimai įkelia tik vieną kartą', async () => {
     let calls = 0;
     const loader = async () => {
       calls += 1;
@@ -85,5 +86,34 @@ describe('module-cache', () => {
 
     assert.equal(aCalls, 2);
     assert.equal(bCalls, 1);
+  });
+
+  it('nutraukto requesto loaderis nesustabdo kitų kvietimų', { timeout: 10_000 }, async () => {
+    // Nutrauktas requestas: jo loaderis niekada neužsibaigia.
+    void cached('stuck-key', 60_000, () => new Promise<string>(() => {}));
+    assert.equal(await cached('stuck-key', 60_000, async () => 'ok'), 'ok');
+    assert.equal(await cached('stuck-key', 60_000, async () => 'neturi būti kviečiamas'), 'ok');
+  });
+});
+
+describe('withFullScanSlot', () => {
+  it('skenavimai vyksta po vieną, klaida atlaisvina eilę', async () => {
+    let active = 0;
+    let peak = 0;
+    const scan = () => withFullScanSlot(async () => {
+      active += 1;
+      peak = Math.max(peak, active);
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      active -= 1;
+    });
+    await Promise.all([scan(), scan(), scan()]);
+    assert.equal(peak, 1);
+    await assert.rejects(() => withFullScanSlot(async () => { throw new Error('boom'); }));
+    assert.equal(await withFullScanSlot(async () => 'ok'), 'ok');
+  });
+
+  it('nutrauktas skenavimas eilės neužblokuoja visam laikui', { timeout: 10_000 }, async () => {
+    void withFullScanSlot(() => new Promise<void>(() => {}));
+    assert.equal(await withFullScanSlot(async () => 'ok'), 'ok');
   });
 });

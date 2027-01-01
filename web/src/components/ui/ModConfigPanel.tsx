@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { GameType } from '../../api/client';
 import { copyToClipboard } from '../../lib/clipboard';
 import { formatModConfigPreview, formatModConfigSnippet } from '../../lib/modConfig';
+import { toggleSelected, useModSelection } from '../../lib/modSelection';
 import { workshopPageUrl, workshopLabel } from '../../lib/workshop';
 import { ModThumbnail } from './ModThumbnail';
 import { useWorkshopStatus } from '../../hooks/useWorkshopStatus';
@@ -12,16 +13,20 @@ interface ModConfigPanelProps {
   modName: string;
   game?: GameType;
   workshopStatus?: WorkshopAvailability;
+  thumbnailUrl?: string;
+  sizeBytes?: number | null;
 }
 
 const BTN =
-  'flex flex-1 items-center justify-center py-2.5 min-h-10 text-[10px] font-black uppercase tracking-widest transition-colors';
+  'flex flex-1 items-center justify-center py-2.5 min-h-10 text-sm font-medium transition-colors';
 
 export function ModConfigPanel({
   modId,
   modName,
   game = 'reforger',
   workshopStatus: initialWorkshopStatus,
+  thumbnailUrl,
+  sizeBytes,
 }: ModConfigPanelProps) {
   const [snippetOpen, setSnippetOpen] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
@@ -31,6 +36,7 @@ export function ModConfigPanel({
     [modId, modName]
   );
   const previewSnippet = useMemo(() => formatModConfigPreview(modId, modName), [modId, modName]);
+  const isSelected = useModSelection().some((m) => m.id === modId.toUpperCase());
   const isReforger = game === 'reforger';
   const { isUnavailable: workshopUnavailable } = useWorkshopStatus(modId, game, {
     initialStatus: initialWorkshopStatus,
@@ -46,12 +52,12 @@ export function ModConfigPanel({
     <div className="border border-white/10 bg-zinc-900/50 flex flex-col w-full">
       <div className="p-4 flex flex-col gap-3 w-full">
         <div className="flex items-start gap-3 min-w-0">
-          <ModThumbnail modId={modId} modName={modName} game={game} size="sm" className="shrink-0" />
+          <ModThumbnail modId={modId} modName={modName} game={game} size="sm" className="shrink-0" thumbnailUrl={thumbnailUrl} />
           <div className="min-w-0 pt-0.5">
-            <p className="text-[9px] text-gray-400 font-black uppercase tracking-[0.2em]">
+            <p className="text-sm text-gray-400 font-medium">
               Server config
             </p>
-            <p className="text-[11px] font-bold text-white leading-snug line-clamp-3 mt-1" title={modName}>
+            <p className="text-sm font-bold text-white leading-snug line-clamp-3 mt-1" title={modName}>
               {modName}
             </p>
           </div>
@@ -80,7 +86,7 @@ export function ModConfigPanel({
                   href={workshopPageUrl(modId, game)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`${BTN} border border-tactical-orange/50 bg-tactical-orange/10 text-tactical-orange hover:bg-tactical-orange hover:text-black`}
+                  className={`${BTN} border border-tactical-orange/50 bg-tactical-orange/10 text-copper-text hover:bg-tactical-orange hover:text-black`}
                 >
                   Workshop ↗
                 </a>
@@ -89,15 +95,23 @@ export function ModConfigPanel({
 
             <button
               type="button"
+              onClick={() => toggleSelected({ id: modId, name: modName, sizeBytes })}
+              className={`${BTN} w-full min-h-11 border border-white/20 text-white hover:border-copper-text hover:text-copper-text`}
+            >
+              {isSelected ? 'Remove from my config list' : 'Add to my config list'}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setSnippetOpen((open) => !open)}
               aria-expanded={snippetOpen}
-              className="w-full text-[9px] font-black uppercase tracking-[0.15em] text-gray-400 hover:text-tactical-orange transition-colors text-left"
+              className="w-full text-sm font-medium text-gray-400 hover:text-copper-text transition-colors text-left"
             >
               {snippetOpen ? '− Hide config snippet' : '+ Show config snippet'}
             </button>
 
             {snippetOpen && (
-              <pre className="w-full min-w-0 overflow-x-auto p-3 bg-black/40 border border-white/5 text-[10px] leading-relaxed text-emerald-200/90 font-mono whitespace-pre">
+              <pre className="w-full min-w-0 overflow-x-auto p-3 bg-black/40 border border-white/5 text-sm leading-relaxed text-emerald-200/90 font-mono whitespace-pre">
                 {previewSnippet}
               </pre>
             )}
@@ -107,7 +121,7 @@ export function ModConfigPanel({
             href={workshopPageUrl(modId, game)}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${BTN} w-full border border-tactical-orange/50 bg-tactical-orange/10 text-tactical-orange hover:bg-tactical-orange hover:text-black`}
+            className={`${BTN} w-full border border-tactical-orange/50 bg-tactical-orange/10 text-copper-text hover:bg-tactical-orange hover:text-black`}
           >
             {workshopLabel(game)} ↗
           </a>
@@ -116,8 +130,8 @@ export function ModConfigPanel({
         <p
           role="status"
           aria-live="polite"
-          className={`text-[9px] font-black uppercase tracking-[0.15em] text-center min-h-[14px] ${
-            hint ? 'text-tactical-orange' : 'text-transparent'
+          className={`text-sm font-medium text-center min-h-[14px] ${
+            hint ? 'text-copper-text' : 'text-transparent'
           }`}
         >
           {hint ?? '\u00a0'}

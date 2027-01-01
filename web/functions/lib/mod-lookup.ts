@@ -27,41 +27,44 @@ export async function findModInShards(
   return null;
 }
 
+/**
+ * Randa pilną modo įrašą viename shard'e. Tas pats id pasitaiko ir kitų modų
+ * `coDeployed` sąrašuose (tik id/name/count), todėl pirmas radinys netinka.
+ */
+export function extractModFromText(
+  text: string,
+  candidates: Iterable<string>
+): Record<string, unknown> | null {
+  for (const candidate of candidates) {
+    const targetUpper = candidate.toUpperCase();
+    const searchStr = `"id":"${candidate}"`;
+    let idPos = text.indexOf(searchStr);
+
+    while (idPos !== -1) {
+      const startPos = text.lastIndexOf('{', idPos);
+      const endPos = startPos === -1 ? -1 : findMatchingBrace(text, startPos);
+      if (endPos !== -1) {
+        try {
+          const obj = JSON.parse(text.slice(startPos, endPos + 1)) as Record<string, unknown>;
+          if (isFullModRecord(obj, targetUpper)) return obj;
+        } catch {
+          /* try next occurrence */
+        }
+      }
+      idPos = text.indexOf(searchStr, idPos + searchStr.length);
+    }
+  }
+  return null;
+}
+
 /** Parse one mod object from preloaded shard text (testable without KV). */
 export function extractModFromChunks(
   chunksText: (string | null)[],
   modId: string
 ): Record<string, unknown> | null {
-  const targetUpper = modId.toUpperCase();
-
   for (const chunkText of chunksText) {
-    if (!chunkText) continue;
-
-    for (const candidate of modIdCandidates(modId)) {
-      const searchStr = `"id":"${candidate}"`;
-      let pos = 0;
-
-      while (pos < chunkText.length) {
-        const idPos = chunkText.indexOf(searchStr, pos);
-        if (idPos === -1) break;
-
-        const startPos = chunkText.lastIndexOf('{', idPos);
-        const endPos = findMatchingBrace(chunkText, startPos);
-        if (startPos !== -1 && endPos !== -1) {
-          try {
-            const obj = JSON.parse(chunkText.slice(startPos, endPos + 1)) as Record<string, unknown>;
-            if (isFullModRecord(obj, targetUpper)) {
-              return obj;
-            }
-          } catch {
-            /* try next occurrence */
-          }
-        }
-
-        pos = idPos + searchStr.length;
-      }
-    }
+    const mod = chunkText ? extractModFromText(chunkText, modIdCandidates(modId)) : null;
+    if (mod) return mod;
   }
-
   return null;
 }

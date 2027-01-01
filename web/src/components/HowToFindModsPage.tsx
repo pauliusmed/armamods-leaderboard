@@ -50,7 +50,7 @@ export function HowToFindModsPage() {
 
       <GraphicHero
         compact
-        eyebrow="// MOD DISCOVERY GUIDE"
+        eyebrow="Mod discovery guide"
         title="How to Find Popular Arma Reforger Mods"
         description={description}
         imageSrc={serverNetwork1600}
@@ -61,29 +61,29 @@ export function HowToFindModsPage() {
       <ol className="space-y-8 list-decimal list-inside">
         {STEPS.map((step) => (
           <li key={step.name} className="text-white font-bold space-y-2">
-            <span className="uppercase tracking-wide">{step.name}</span>
-            <p className="text-gray-400 text-sm font-medium normal-case tracking-normal pl-0 sm:pl-6">
+            <span className=" ">{step.name}</span>
+            <p className="text-gray-400 text-sm font-medium pl-0 sm:pl-6">
               {step.text}
             </p>
           </li>
         ))}
       </ol>
 
-      <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-6 text-[9px] font-black uppercase tracking-widest" aria-label="Related tools">
+      <nav className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-white/10 pt-6 text-sm font-medium" aria-label="Related tools">
         <span className="text-gray-400">Related tools</span>
-        <Link to="/" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-tactical-orange">
+        <Link to="/" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-copper-text">
           Mod leaderboard
         </Link>
-        <span className="text-gray-700" aria-hidden="true">·</span>
-        <Link to="/trending" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-tactical-orange">
+        <span className="text-gray-400" aria-hidden="true">·</span>
+        <Link to="/trending" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-copper-text">
           Trending mods
         </Link>
-        <span className="text-gray-700" aria-hidden="true">·</span>
-        <Link to="/servers" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-tactical-orange">
+        <span className="text-gray-400" aria-hidden="true">·</span>
+        <Link to="/servers" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-copper-text">
           Server list
         </Link>
-        <span className="text-gray-700" aria-hidden="true">·</span>
-        <Link to="/arma-reforger-console-mod-storage" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-tactical-orange">
+        <span className="text-gray-400" aria-hidden="true">·</span>
+        <Link to="/arma-reforger-console-mod-storage" className="min-h-11 inline-flex items-center text-gray-400 transition-colors hover:text-copper-text">
           Console mod storage
         </Link>
       </nav>

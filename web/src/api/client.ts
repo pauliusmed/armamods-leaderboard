@@ -1,9 +1,16 @@
 import axios from 'axios';
-import type { Mod, Server, ApiResponse, TrendingResponse, ScenarioRankingEntry } from '../types';
+import type { DeployedServer, Mod, Server, ApiResponse, TrendingResponse, ScenarioRankingEntry } from '../types';
 import { modThumbnailUrl } from '../lib/workshop';
-import { persistentCache } from '../lib/db';
+import { getCached } from '../lib/cachedRequest';
+import { unpackServers, type PackedMods } from '../../functions/lib/server-pack';
 
 export type GameType = 'reforger' | 'arma3';
+
+type ModWithStats = Mod & { stats: Mod & { totalMods: number } };
+type ModDetail = ModWithStats & { servers: DeployedServer[] };
+type PackedModDetail = ModWithStats & PackedMods & {
+  servers: Array<Omit<DeployedServer, 'mods'> & { mods: number[] }>;
+};
 
 const API_BASE = '/api';
 
@@ -11,36 +18,6 @@ export const api = axios.create({
   baseURL: API_BASE,
   timeout: 30000,
 });
-
-// Simple in-memory cache to prevent redundant requests
-const cache = new Map<string, { data: any; timestamp: number }>();
-// 15 min — matches the edge API Cache-Control (max-age=900). The previous 2 min TTL
-// discarded IndexedDB data on every reload, forcing a fresh fetch on each visit.
-const CACHE_TTL = 900000;
-
-// Background (stale-while-revalidate) refresh dedupe, keyed by cache key.
-const revalidateInflight = new Map<string, Promise<void>>();
-
-/** Revalidate a key in the background; never throws, dedupes concurrent refreshes. */
-async function revalidateInBackground<T>(key: string, fetcher: () => Promise<T>): Promise<void> {
-  const existing = revalidateInflight.get(key);
-  if (existing) return existing;
-  const run = (async () => {
-    try {
-      const data = await fetcher();
-      cache.set(key, { data, timestamp: Date.now() });
-      await persistentCache.set(key, { data }, Date.now());
-    } catch {
-      // Keep the stale value; background refresh failures must not reach the UI.
-    }
-  })();
-  revalidateInflight.set(key, run);
-  try {
-    await run;
-  } finally {
-    revalidateInflight.delete(key);
-  }
-}
 
 /** Dedupe concurrent thumbnail URL lookups for the same mod. */
 const thumbnailInflight = new Map<string, Promise<string | null>>();
@@ -57,37 +34,6 @@ const workshopStatusInflight = new Map<
 
 /** Dedupe concurrent gallery lookups for the same mod. */
 const galleryInflight = new Map<string, Promise<import('../types').ModGalleryImage[]>>();
-
-async function getCached<T>(key: string, fetcher: () => Promise<T>, ttl = CACHE_TTL): Promise<T> {
-  const now = Date.now();
-  const memHit = cache.get(key);
-  const memFresh = memHit != null && now - memHit.timestamp < ttl;
-
-  // persistentCache stores { data: { data: T }, timestamp } — payload is at idbEntry.data.data.
-  const idbEntry = await persistentCache.get<{ data: T }>(key);
-  const idbData = idbEntry?.data?.data;
-  const idbFresh = idbData !== undefined && now - (idbEntry?.timestamp ?? 0) < ttl;
-
-  if (memFresh) return memHit!.data;
-  if (idbFresh) {
-    cache.set(key, { data: idbData, timestamp: now });
-    return idbData;
-  }
-
-  // Stale entry present (memory or IndexedDB): serve it immediately, refresh in background.
-  const stale: T | undefined = memHit != null ? memHit.data : idbData;
-  if (stale !== undefined) {
-    cache.set(key, { data: stale, timestamp: now });
-    void revalidateInBackground(key, fetcher);
-    return stale;
-  }
-
-  // Nothing cached: wait for the network.
-  const data = await fetcher();
-  cache.set(key, { data, timestamp: now });
-  await persistentCache.set(key, { data }, now);
-  return data;
-}
 
 export const modsApi = {
   getPopular: async (
@@ -111,12 +57,16 @@ export const modsApi = {
 
   getById: async (modId: string, game: GameType = 'reforger') => {
     const key = `mod:${game}:${modId}`;
-    return getCached(key, async () => {
-      const response = await api.get<{ data: Mod & { stats: Mod & { totalMods: number }; servers: Server[] } }>(`mods/${modId}`, {
-        params: { game }
+    const { data } = await getCached(key, async () => {
+      const response = await api.get<{ data: PackedModDetail | ModDetail }>(`mods/${modId}`, {
+        params: { game, packed: 1 }
       });
       return response.data;
     });
+    // A copy saved by an older version of the site is not packed.
+    if (!('modNames' in data)) return { data };
+    const { modNames, servers, ...mod } = data;
+    return { data: { ...mod, servers: unpackServers(servers, modNames) } };
   },
 
   getHistory: async (modId: string, days = 30, game: GameType = 'reforger') => {
@@ -361,6 +311,29 @@ export const scenariosApi = {
       return response.data;
     }, 60000);
   },
+};
+
+export const modNeedsApi = {
+  /** One file for all mods, so ticking more mods makes no further requests. */
+  get: async () =>
+    getCached('mod-needs:reforger', async () => {
+      const response = await api.get<{
+        data: import('../../functions/lib/mod-needs').ModNeeds | null;
+      }>('mod-needs');
+      // Not collected yet: an error keeps the empty answer out of the 12 h cache.
+      if (!response.data.data) throw new Error('Mod requirements are not collected yet');
+      return response.data.data;
+    }, 43200000),
+};
+
+export const playersApi = {
+  getHistory: async (game: GameType = 'reforger') =>
+    getCached(`players:${game}`, async () => {
+      const response = await api.get<{
+        data: import('../../functions/lib/player-history').PlayerHistory | null;
+      }>('players', { params: { game } });
+      return response.data;
+    }, 300000),
 };
 
 export const trendingApi = {

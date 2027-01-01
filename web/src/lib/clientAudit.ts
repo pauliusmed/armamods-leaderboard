@@ -45,7 +45,7 @@ export async function runClientSideAudit(
       chunk.map(async (m) => {
         const [histRes, modRes] = await Promise.all([
           fetchJsonSafe(`/api/mods/${m.modId}/history?game=${game}&days=31`),
-          fetchJsonSafe(`/api/mods/${m.modId}?game=${game}`),
+          fetchJsonSafe(`/api/mods/${m.modId}?game=${game}&packed=1`),
         ]);
         if (histRes.ok && histRes.data) {
           const h = histRes.data as { data?: HistoryPoint[] };

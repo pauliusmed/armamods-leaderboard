@@ -97,7 +97,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
   if (stats.totalServers === 0 && !searchQuery) return <StatusState type="empty" message="No servers active" details="Check your filters or wait for the system to scan more servers." onAction={resetFilters} actionText="Reset Filters" />;
 
   return (
-    <div className="space-y-12 animate-in fade-in duration-700">
+    <div className="space-y-6 animate-in fade-in duration-700">
       <SEO
         title={`${game === 'reforger' ? 'Arma Reforger' : 'Arma 3'} Servers - Live Network`}
         description={`Browse live ${game === 'reforger' ? 'Arma Reforger' : 'Arma 3'} servers by players, SQE rank, mod count, and console modpack fit. Real-time BattleMetrics-backed network snapshot.`}
@@ -118,20 +118,19 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
         }
       />
       <StatsHero
-        title="Active Server Network"
-        subtitle="Real-time monitoring of all community and official servers using mods."
+        title={`${game === 'reforger' ? 'Arma Reforger' : 'Arma 3'} servers`}
+        subtitle="Live servers ranked by players, uptime and modpack."
         note={freshness.isStale ? DATA_STALE_HERO_NOTE(formatSyncAge(freshness.staleHours)) : null}
         noteTone={freshness.isStale ? 'warning' : 'default'}
         stats={[
-          { label: 'Active Servers', value: stats.totalServers },
-          { label: 'Total Players', value: stats.totalPlayers },
-          { label: 'Capacity (80%+)', value: stats.fullServers },
-          { label: 'Network Spans', value: stats.totalPages }
+          { label: 'servers', value: stats.totalServers },
+          { label: 'players online', value: stats.totalPlayers, to: game === 'arma3' ? '/arma3/players' : '/players' },
+          { label: 'nearly full', value: stats.fullServers },
         ]}
       />
       <ListFilterBar
         search={{
-          label: '// SEARCH',
+          label: 'Search',
           value: searchInput,
           onChange: setSearchInput,
           placeholder: 'Search servers…',
@@ -139,12 +138,12 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
           hint: (
             <>
               {initialLoading && (
-                <p className="mt-2 text-[9px] font-black uppercase tracking-[0.3em] text-tactical-orange animate-pulse">
+                <p className="mt-2 text-sm font-medium text-copper-text animate-pulse">
                   Loading server network…
                 </p>
               )}
               {!initialLoading && searchQuery && totalItems === 0 && (
-                <p className="mt-2 text-[9px] font-black uppercase tracking-[0.3em] text-gray-400">
+                <p className="mt-2 text-sm font-medium text-gray-400">
                   No servers match &quot;{searchQuery}&quot;
                 </p>
               )}
@@ -154,7 +153,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
         selects={[
           {
             id: 'sort',
-            label: '// SORT',
+            label: 'Sort by',
             value: sortBy,
             onChange: (v) => {
               const col = v as ServerSortBy;
@@ -165,7 +164,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
           },
           {
             id: 'status',
-            label: '// STATUS',
+            label: 'Status',
             value: bmStatusFilter,
             onChange: (v: string) => setBmStatusFilter(v as BmStatusFilter),
             options: BM_STATUS_FILTER_OPTIONS,
@@ -175,7 +174,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
             ? [
                 {
                   id: 'console',
-                  label: '// CONSOLE',
+                  label: 'Console',
                   value: consoleFilter,
                   onChange: (v: string) => setConsoleFilter(v as ConsoleFitFilter),
                   options: CONSOLE_FIT_FILTER_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
@@ -189,13 +188,13 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
           game === 'reforger' ? (
             <>
               {consoleFilter !== 'all' && (
-                <p className="text-[8px] font-bold text-gray-400 uppercase tracking-widest">
+                <p className="text-[13px] font-medium text-gray-400">
                   {totalItems} match · unknown sizes excluded from fit filter
                 </p>
               )}
-              <p className="text-[8px] text-gray-400 font-bold uppercase tracking-widest">
+              <p className="text-[13px] text-gray-400 font-medium">
                 Modpack = estimated download size ·{' '}
-                <Link to="/storage-planner" className="text-tactical-orange hover:underline">
+                <Link to="/storage-planner" className="text-copper-text hover:underline">
                   Storage Planner
                 </Link>{' '}
                 for multi-server planning
@@ -213,14 +212,14 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
         {showFavoritesPin && (pinnedServers.length > 0 || loadingPinned) && (
           <div className="border border-white/5 bg-[#172635]">
             <div className="px-4 py-2.5 border-b border-tactical-orange/20">
-              <p className="text-[10px] font-black uppercase tracking-[0.25em] text-tactical-orange">
-                ★ Favorites · pinned to top
+              <p className="text-sm font-medium text-copper-text">
+                ★ Favorites
               </p>
             </div>
             {isMobile ? (
               <div>
                 {loadingPinned && pinnedServers.length === 0 ? (
-                  <div className="py-4 text-center text-[10px] text-gray-400 font-bold uppercase tracking-widest animate-pulse">
+                  <div className="py-4 text-center text-sm text-gray-400 font-medium animate-pulse">
                     Loading favorites…
                   </div>
                 ) : (
@@ -240,7 +239,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
                 <tbody>
                   {loadingPinned && pinnedServers.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-4 text-center text-[10px] text-gray-400 font-bold uppercase tracking-widest animate-pulse">
+                      <td colSpan={6} className="py-4 text-center text-sm text-gray-400 font-medium animate-pulse">
                         Loading favorites…
                       </td>
                     </tr>
@@ -267,7 +266,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
         )}
 
       {isMobile ? (
-        <div className="border border-white/5 bg-black/40">
+        <div className="border border-white/10 bg-surface-card">
           <div>
             {listServers.map((server) => (
               <ServerCard
@@ -289,7 +288,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
           )}
         </div>
       ) : (
-      <div className="border border-white/5 bg-black/40">
+      <div className="border border-white/10 bg-surface-card">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse">
             <thead>
@@ -337,7 +336,7 @@ export function ServerList({ game = 'reforger' }: ServerListProps) {
                   align="right"
                   className="hidden lg:table-cell pl-4 pr-4"
                 />
-                <th className="pl-2 pr-4 py-3 text-right text-[11px] font-black uppercase tracking-[0.1em] text-gray-400">
+                <th className="pl-2 pr-4 py-3 text-right text-sm font-medium text-gray-400">
                   ★
                 </th>
               </tr>

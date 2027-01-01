@@ -54,13 +54,13 @@ export function GraphicHero({
 
       <div className={`relative z-10 flex ${heightClass} items-center px-5 py-12 sm:px-10 lg:px-14`}>
         <div className="max-w-3xl space-y-5 sm:space-y-6">
-          <p className="text-[9px] font-black uppercase tracking-[0.42em] text-tactical-orange sm:text-[10px]">
+          <p className="text-sm font-medium text-copper-text sm:text-sm">
             {eyebrow}
           </p>
           <h1
             className={`${
               compact ? 'text-3xl sm:text-5xl' : 'text-4xl sm:text-6xl lg:text-7xl'
-            } max-w-4xl font-black uppercase leading-[0.92] tracking-tighter text-white`}
+            } max-w-4xl font-black leading-[0.92] text-white`}
           >
             {title}
           </h1>
@@ -69,11 +69,6 @@ export function GraphicHero({
           </p>
           {children}
         </div>
-      </div>
-
-      <div className="absolute bottom-4 right-14 hidden items-center gap-3 text-[8px] font-black uppercase tracking-[0.3em] text-gray-400 sm:flex" aria-hidden="true">
-        <span className="h-px w-12 bg-white/20" />
-        Modern operations visual
       </div>
     </section>
   );

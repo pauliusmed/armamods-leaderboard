@@ -31,9 +31,9 @@ export function matchesBmStatusFilter(
 }
 
 export const BM_STATUS_FILTER_OPTIONS: Array<{ value: BmStatusFilter; label: string }> = [
-  { value: 'all', label: 'Status: All' },
-  { value: 'online', label: 'Status: Online' },
-  { value: 'offline', label: 'Status: Offline' },
+  { value: 'all', label: 'All' },
+  { value: 'online', label: 'Online' },
+  { value: 'offline', label: 'Offline' },
 ];
 
 export const BM_STATUS_LABEL: Record<BmServerStatus, string> = {

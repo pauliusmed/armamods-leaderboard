@@ -21,6 +21,7 @@ export function staticSitemapUrls(): SitemapUrl[] {
   return [
     { loc: `${SITE_ORIGIN}/mods`, changefreq: 'hourly', priority: 1.0 },
     { loc: `${SITE_ORIGIN}/servers`, changefreq: 'hourly', priority: 0.9 },
+    { loc: `${SITE_ORIGIN}/players`, changefreq: 'hourly', priority: 0.8 },
     { loc: `${SITE_ORIGIN}/trending`, changefreq: 'daily', priority: 0.8 },
     { loc: `${SITE_ORIGIN}/scenarios`, changefreq: 'daily', priority: 0.8 },
     { loc: `${SITE_ORIGIN}/scenarios/official`, changefreq: 'weekly', priority: 0.6 },
@@ -37,6 +38,7 @@ export function staticSitemapUrls(): SitemapUrl[] {
     { loc: `${SITE_ORIGIN}/support`, changefreq: 'monthly', priority: 0.5 },
     { loc: `${SITE_ORIGIN}/arma3`, changefreq: 'hourly', priority: 0.8 },
     { loc: `${SITE_ORIGIN}/arma3/servers`, changefreq: 'hourly', priority: 0.7 },
+    { loc: `${SITE_ORIGIN}/arma3/players`, changefreq: 'daily', priority: 0.6 },
     { loc: `${SITE_ORIGIN}/arma3/trending`, changefreq: 'daily', priority: 0.7 },
     { loc: `${SITE_ORIGIN}/arma3/scenarios`, changefreq: 'daily', priority: 0.7 },
     { loc: `${SITE_ORIGIN}/arma3/scenarios/official`, changefreq: 'weekly', priority: 0.5 },

@@ -80,10 +80,10 @@ export function PrivacyPolicyPage() {
       />
 
       <header className="space-y-4 border-b border-white/10 pb-8">
-        <p className="text-tactical-orange text-[10px] font-black uppercase tracking-[0.3em]">
-          // Policy
+        <p className="text-copper-text text-sm font-medium">
+          Policy
         </p>
-        <h1 className="text-3xl sm:text-4xl font-black text-white uppercase tracking-tighter">
+        <h1 className="text-3xl sm:text-4xl font-black text-white">
           Privacy Policy
         </h1>
         <p className="text-gray-400 text-sm leading-relaxed">
@@ -94,7 +94,7 @@ export function PrivacyPolicyPage() {
       <div className="space-y-8">
         {SECTIONS.map((section) => (
           <section key={section.id} id={section.id} className="space-y-3">
-            <h2 className="text-sm font-black text-white uppercase tracking-[0.2em] border-b border-white/5 pb-2">
+            <h2 className="text-sm font-black text-white border-b border-white/5 pb-2">
               {section.title}
             </h2>
             {section.body.map((paragraph) => (
@@ -107,9 +107,9 @@ export function PrivacyPolicyPage() {
       </div>
 
       <footer className="border-t border-white/10 pt-8">
-        <p className="text-gray-400 text-xs leading-relaxed">
+        <p className="text-gray-400 text-sm leading-relaxed">
           Want to know how this site processes game data? See{' '}
-          <Link to="/support" className="text-tactical-orange hover:underline">
+          <Link to="/support" className="text-copper-text hover:underline">
             Community Sync Fund
           </Link>
           .

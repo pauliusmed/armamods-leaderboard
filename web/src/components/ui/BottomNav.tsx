@@ -10,6 +10,7 @@ const NAV_ITEMS = [
 ];
 
 const TOOLS = [
+  { path: '/players', label: 'Players online' },
   { path: '/audit', label: 'Config Audit' },
   { path: '/dependency-blockers', label: 'Blockers' },
   { path: '/storage-planner', label: 'Planner' },
@@ -21,10 +22,7 @@ export function BottomNav({ game }: { game?: string }) {
   const [toolsOpen, setToolsOpen] = useState(false);
   const gp = game === 'arma3' ? '/arma3' : '';
 
-  const isToolsActive = location.pathname === `${gp}/audit`
-    || location.pathname === `${gp}/dependency-blockers`
-    || location.pathname === `${gp}/storage-planner`
-    || location.pathname === `${gp}/hosting`;
+  const isToolsActive = TOOLS.some((tool) => location.pathname === gp + tool.path);
 
   const isActive = (path: string, exact: boolean) => {
     if (exact) return location.pathname === (gp + path) || location.pathname === (gp || '/') || (!gp && location.pathname === '/mods');
@@ -40,9 +38,9 @@ export function BottomNav({ game }: { game?: string }) {
               key={tool.path}
               to={gp + tool.path}
               onClick={() => setToolsOpen(false)}
-              className={`block px-4 py-3 text-[10px] font-black uppercase tracking-widest transition-colors ${
+              className={`block px-4 py-3 text-sm font-medium transition-colors ${
                 location.pathname === (gp + tool.path)
-                  ? 'text-tactical-orange bg-white/5'
+                  ? 'text-copper-text bg-white/5'
                   : 'text-gray-400 hover:text-white hover:bg-white/5'
               }`}
             >
@@ -58,12 +56,12 @@ export function BottomNav({ game }: { game?: string }) {
             to={path === '/' ? gp || '/mods' : gp + path}
             className={`flex-1 flex flex-col items-center justify-center py-2 min-h-[56px] transition-colors relative ${
               isActive(path, matchExact)
-                ? 'text-tactical-orange'
+                ? 'text-copper-text'
                 : 'text-gray-400 hover:text-gray-400'
             }`}
           >
             <Icon size={20} strokeWidth={1.5} />
-            <span className="text-[8px] font-black uppercase tracking-[0.15em] mt-1">{label}</span>
+            <span className="text-[13px] font-medium mt-1">{label}</span>
             {isActive(path, matchExact) && (
               <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-tactical-orange" />
             )}
@@ -73,11 +71,11 @@ export function BottomNav({ game }: { game?: string }) {
           type="button"
           onClick={() => setToolsOpen(!toolsOpen)}
           className={`flex-1 flex flex-col items-center justify-center py-2 min-h-[56px] transition-colors relative ${
-            isToolsActive || toolsOpen ? 'text-tactical-orange' : 'text-gray-400 hover:text-gray-400'
+            isToolsActive || toolsOpen ? 'text-copper-text' : 'text-gray-400 hover:text-gray-400'
           }`}
         >
           <Wrench size={20} strokeWidth={1.5} />
-          <span className="text-[8px] font-black uppercase tracking-[0.15em] mt-1">Tools</span>
+          <span className="text-[13px] font-medium mt-1">Tools</span>
           {(isToolsActive || toolsOpen) && (
             <span className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 bg-tactical-orange" />
           )}

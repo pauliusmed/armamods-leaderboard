@@ -105,66 +105,66 @@ export function sortServerMods<T extends FilterableServerMod>(
 }
 
 export const ACTIVITY_FILTER_OPTIONS: Array<{ value: ActivityFilter; label: string }> = [
-  { value: 'all', label: 'Activity: All' },
-  { value: 'high', label: 'Activity: High (500+)' },
-  { value: 'medium', label: 'Activity: Medium (100–499)' },
-  { value: 'low', label: 'Activity: Low (<100)' },
+  { value: 'all', label: 'All' },
+  { value: 'high', label: '500+ players' },
+  { value: 'medium', label: '100–499 players' },
+  { value: 'low', label: 'Under 100 players' },
 ];
 
 export const RANK_FILTER_OPTIONS: Array<{ value: RankFilter; label: string }> = [
-  { value: 'all', label: 'Rank: All' },
-  { value: 'top100', label: 'Rank: Top 100' },
-  { value: 'top500', label: 'Rank: Top 500' },
-  { value: 'top1000', label: 'Rank: Top 1000' },
+  { value: 'all', label: 'All' },
+  { value: 'top100', label: 'Top 100' },
+  { value: 'top500', label: 'Top 500' },
+  { value: 'top1000', label: 'Top 1000' },
 ];
 
 export const SIZE_FILTER_OPTIONS: Array<{ value: SizeFilter; label: string }> = [
-  { value: 'all', label: 'Size: All' },
-  { value: 'heavy', label: 'Size: Heavy (≥500 MB)' },
-  { value: 'medium', label: 'Size: Medium (100–499 MB)' },
-  { value: 'small', label: 'Size: Small (<100 MB)' },
-  { value: 'unknown', label: 'Size: Unknown' },
+  { value: 'all', label: 'All' },
+  { value: 'heavy', label: 'Heavy (≥500 MB)' },
+  { value: 'medium', label: 'Medium (100–499 MB)' },
+  { value: 'small', label: 'Small (<100 MB)' },
+  { value: 'unknown', label: 'Unknown' },
 ];
 
 export const EMBEDDED_MOD_SORT_OPTIONS: Array<{ value: EmbeddedModSort; label: string }> = [
-  { value: 'players', label: 'Sort: Personnel' },
-  { value: 'size', label: 'Sort: Size' },
-  { value: 'rank', label: 'Sort: Global Rank' },
-  { value: 'deploy', label: 'Sort: Deploy' },
-  { value: 'share', label: 'Sort: Share' },
-  { value: 'name', label: 'Sort: Name' },
+  { value: 'players', label: 'Players' },
+  { value: 'size', label: 'Size' },
+  { value: 'rank', label: 'Global Rank' },
+  { value: 'deploy', label: 'Servers' },
+  { value: 'share', label: 'Share' },
+  { value: 'name', label: 'Name' },
 ];
 
 export const MOD_LEADERBOARD_SORT_OPTIONS = [
-  { value: 'overall', label: 'Sort: Rank' },
-  { value: 'name', label: 'Sort: Name' },
-  { value: 'author', label: 'Sort: Author' },
-  { value: 'players', label: 'Sort: Personnel' },
-  { value: 'servers', label: 'Sort: Deploy' },
-  { value: 'size', label: 'Sort: Size' },
-  { value: 'share', label: 'Sort: Share' },
+  { value: 'overall', label: 'Rank' },
+  { value: 'name', label: 'Name' },
+  { value: 'author', label: 'Author' },
+  { value: 'players', label: 'Players' },
+  { value: 'servers', label: 'Servers' },
+  { value: 'size', label: 'Size' },
+  { value: 'share', label: 'Share' },
 ] as const;
 
 export const SERVER_LIST_SORT_OPTIONS = [
-  { value: 'rank', label: 'Sort: Rank' },
-  { value: 'players', label: 'Sort: Players' },
-  { value: 'mods', label: 'Sort: Mod Count' },
-  { value: 'modpack', label: 'Sort: Modpack Size' },
-  { value: 'name', label: 'Sort: Name' },
+  { value: 'rank', label: 'Rank' },
+  { value: 'players', label: 'Players' },
+  { value: 'mods', label: 'Mod Count' },
+  { value: 'modpack', label: 'Modpack Size' },
+  { value: 'name', label: 'Name' },
 ] as const;
 
 export const CONSOLE_FIT_FILTER_OPTIONS = [
-  { value: 'all', label: 'Console: All Servers' },
-  { value: 'vanilla', label: 'Console: Vanilla Only' },
-  { value: 'ps5', label: 'Console: Fits PS5 (25 GB)' },
-  { value: 'xbox-x', label: 'Console: Fits Xbox X (40 GB)' },
-  { value: 'xbox-s', label: 'Console: Fits Xbox S (20 GB)' },
+  { value: 'all', label: 'All servers' },
+  { value: 'vanilla', label: 'Vanilla only' },
+  { value: 'ps5', label: 'Fits PS5 (25 GB)' },
+  { value: 'xbox-x', label: 'Fits Xbox X (40 GB)' },
+  { value: 'xbox-s', label: 'Fits Xbox S (20 GB)' },
 ] as const;
 
 export const SCENARIO_LIST_SORT_OPTIONS = [
-  { value: 'players', label: 'Sort: Players' },
-  { value: 'rank', label: 'Sort: Rank' },
-  { value: 'servers', label: 'Sort: Servers' },
-  { value: 'fill', label: 'Sort: Avg Fill' },
-  { value: 'name', label: 'Sort: Name' },
+  { value: 'players', label: 'Players' },
+  { value: 'rank', label: 'Rank' },
+  { value: 'servers', label: 'Servers' },
+  { value: 'fill', label: 'Avg Fill' },
+  { value: 'name', label: 'Name' },
 ] as const;

@@ -2,6 +2,8 @@
 
 @theme {
   --color-brand-copper: #B8784A;
+  /* Lighter copper for text: #B8784A misses 4.5:1 on card surfaces. */
+  --color-copper-text: #D3935F;
   --color-brand-mineral: #E7DED0;
   --color-tactical-orange: #B8784A;
   --color-signal-critical: #FF3838;

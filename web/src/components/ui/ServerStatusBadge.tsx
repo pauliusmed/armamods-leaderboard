@@ -27,11 +27,11 @@ export function ServerStatusBadge({
   if (!status || status === 'unknown') return null;
 
   const label = BM_STATUS_SHORT[status];
-  const pad = size === 'md' ? 'px-3 py-1 text-[10px]' : 'px-2 py-0.5 text-[9px]';
+  const pad = size === 'md' ? 'px-3 py-1 text-sm' : 'px-1.5 py-0.5 text-[13px]';
 
   return (
     <span
-      className={`inline-flex items-center font-black uppercase tracking-[0.12em] border ${pad} ${STATUS_STYLE[status]} ${className}`}
+      className={`inline-flex items-center font-medium border ${pad} ${STATUS_STYLE[status]} ${className}`}
       title={SERVER_STATUS_TITLE(label)}
     >
       {label}

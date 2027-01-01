@@ -125,6 +125,10 @@ Parsed by `parseReforgerDependenciesFromHtml()`.
 - KV cache 7d; edge cache 24h
 - **Arma 3**: `supported: false`, empty list (Steam scrape not implemented)
 
+`GET /api/mod-needs` (Reforger only) returns one collector-built file for the server config
+builder: `checked[id] = [day, neededIds | null]` and `info[id] = [name, sizeBytes]`. A mod
+missing from `checked` is unknown, not free of dependencies. See `web/functions/lib/mod-needs.ts`.
+
 ### UI
 
 Mod detail shows two **distinct** sections:

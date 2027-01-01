@@ -52,7 +52,7 @@ export function StoragePlannerLanding() {
       <script type="application/ld+json">{JSON.stringify(faqJsonLd)}</script>
 
       <GraphicHero
-        eyebrow="// MODERN MOD LOADOUT"
+        eyebrow="Console mod storage"
         title={
           <>
             Arma Reforger <span className="text-brand-mineral">Console Mod Storage</span> Planner
@@ -65,14 +65,14 @@ export function StoragePlannerLanding() {
       >
         <Link
           to="/storage-planner"
-          className="inline-flex min-h-11 items-center bg-tactical-orange px-7 py-3 text-[10px] font-black uppercase tracking-[0.25em] text-black transition-colors hover:bg-white sm:px-10 sm:py-4"
+          className="inline-flex min-h-11 items-center bg-tactical-orange px-7 py-3 text-sm font-medium text-black transition-colors hover:bg-white sm:px-10 sm:py-4"
         >
           Open free planner →
         </Link>
       </GraphicHero>
 
       <section className="max-w-4xl mx-auto px-4 space-y-8">
-        <h2 className="text-2xl font-black text-white uppercase tracking-tight text-center">
+        <h2 className="text-2xl font-black text-white text-center">
           The problem
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -92,8 +92,8 @@ export function StoragePlannerLanding() {
           ].map((item) => (
             <Card key={item.title} className="border-l-4 border-l-red-500/60">
               <CardContent className="p-5 space-y-2">
-                <h3 className="text-[10px] font-black text-white uppercase tracking-widest">{item.title}</h3>
-                <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wide leading-relaxed">
+                <h3 className="text-sm font-medium text-white">{item.title}</h3>
+                <p className="text-sm text-gray-400 font-medium leading-relaxed">
                   {item.body}
                 </p>
               </CardContent>
@@ -103,7 +103,7 @@ export function StoragePlannerLanding() {
       </section>
 
       <section className="max-w-4xl mx-auto px-4 space-y-8">
-        <h2 className="text-2xl font-black text-white uppercase tracking-tight text-center">
+        <h2 className="text-2xl font-black text-white text-center">
           How it works
         </h2>
         <ol className="space-y-4">
@@ -119,7 +119,7 @@ export function StoragePlannerLanding() {
               <span className="shrink-0 w-8 h-8 flex items-center justify-center bg-[#172635] border border-white/10 text-signal-neutral font-black text-sm">
                 {i + 1}
               </span>
-              <p className="text-[11px] text-gray-400 font-bold uppercase tracking-wide leading-relaxed pt-1">
+              <p className="text-sm text-gray-400 font-medium leading-relaxed pt-1">
                 {step}
               </p>
             </li>
@@ -128,7 +128,7 @@ export function StoragePlannerLanding() {
       </section>
 
       <section className="max-w-3xl mx-auto px-4 space-y-6">
-        <h2 className="text-2xl font-black text-white uppercase tracking-tight text-center">
+        <h2 className="text-2xl font-black text-white text-center">
           FAQ
         </h2>
         <div className="space-y-4">
@@ -137,10 +137,10 @@ export function StoragePlannerLanding() {
               key={item.q}
               className="group border border-white/5 bg-[#172635] open:border-tactical-orange/30"
             >
-              <summary className="cursor-pointer list-none px-5 py-4 text-[11px] font-black text-white uppercase tracking-wide hover:text-tactical-orange transition-colors">
+              <summary className="cursor-pointer list-none px-5 py-4 text-sm font-medium text-white hover:text-copper-text transition-colors">
                 {item.q}
               </summary>
-              <p className="px-5 pb-4 text-[10px] text-gray-400 font-bold uppercase tracking-wide leading-relaxed border-t border-white/5 pt-3">
+              <p className="px-5 pb-4 text-sm text-gray-400 font-medium leading-relaxed border-t border-white/5 pt-3">
                 {item.a}
               </p>
             </details>
@@ -149,25 +149,25 @@ export function StoragePlannerLanding() {
       </section>
 
       <section className="max-w-2xl mx-auto px-4 text-center space-y-4 border border-white/5 bg-[#172635] p-8">
-        <h2 className="text-xl font-black text-white uppercase tracking-tight">
+        <h2 className="text-xl font-black text-white">
           Ready to compare your servers?
         </h2>
-        <p className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+        <p className="text-sm text-gray-400 font-medium">
           {STORAGE_LANDING_SOURCES}
         </p>
         <Link
           to="/storage-planner"
-          className="inline-block px-10 py-4 bg-tactical-orange text-black font-black uppercase tracking-[0.3em] text-[10px] hover:bg-white transition-colors"
+          className="inline-block px-10 py-4 bg-tactical-orange text-black font-medium text-sm hover:bg-white transition-colors"
         >
           Open Storage Planner
         </Link>
-        <p className="text-[9px] text-gray-400 font-bold uppercase tracking-widest pt-2">
+        <p className="text-sm text-gray-400 font-medium pt-2">
           Also browse{' '}
-          <Link to="/servers" className="text-tactical-orange hover:underline">
+          <Link to="/servers" className="text-copper-text hover:underline">
             active servers
           </Link>{' '}
           or{' '}
-          <Link to="/" className="text-tactical-orange hover:underline">
+          <Link to="/" className="text-copper-text hover:underline">
             mod rankings
           </Link>
         </p>

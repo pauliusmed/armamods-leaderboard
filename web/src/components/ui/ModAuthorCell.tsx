@@ -54,22 +54,22 @@ export function ModAuthorCell({
   }, [modId, game, authorProp]);
 
   if (game !== 'reforger') {
-    return <span className={`text-gray-700 text-xs ${className}`}>—</span>;
+    return <span className={`text-gray-400 text-sm ${className}`}>—</span>;
   }
 
   if (loading) {
-    return <span className={`text-gray-700 text-xs animate-pulse ${className}`}>…</span>;
+    return <span className={`text-gray-400 text-sm animate-pulse ${className}`}>…</span>;
   }
 
   if (!author) {
-    return <span className={`text-gray-700 text-xs ${className}`}>—</span>;
+    return <span className={`text-gray-400 text-sm ${className}`}>—</span>;
   }
 
   return (
     <ModAuthorLink
       author={author}
       game={game}
-      className={`text-xs font-bold text-gray-400 line-clamp-1 block ${className}`}
+      className={`text-sm font-bold text-gray-400 line-clamp-1 block ${className}`}
     />
   );
 }

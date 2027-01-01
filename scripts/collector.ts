@@ -42,9 +42,28 @@ import {
   type ModFieldsBundle,
 } from '../web/functions/lib/mod-fields-bundle.ts';
 import {
+  fillMissingThumbnails,
+  workshopNeeds,
   workshopListByIds,
   sizeAuthorFromApiRow,
 } from '../web/functions/lib/workshop-api.ts';
+import {
+  appendPlayerSnapshot,
+  buildPlayerSnapshot,
+  playerHistoryKey,
+  pointsFromHourly,
+  type PlayerHistory,
+} from '../web/functions/lib/player-history.ts';
+import { attachServerTrends } from '../web/functions/lib/server-trend.ts';
+import {
+  MOD_NEEDS_KEY,
+  NEEDS_MAX_RANK,
+  collectModNeeds,
+  dayNumber,
+  mergeModNeeds,
+  pickModsToCheck,
+  type ModNeeds,
+} from '../web/functions/lib/mod-needs.ts';
 import { persistModsSearchIndexFromWarm } from '../web/functions/lib/mods-search-index.ts';
 import {
   findModAliasTarget,
@@ -166,6 +185,9 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const CHUNK_SIZE_LIST = 5 * 1024 * 1024;    // 5MB for Mods/Servers
 const CHUNK_SIZE_HISTORY = 5 * 1024 * 1024; // 5MB for History
 
+/** Iki kurios vietos modams kolektorius pats suranda trūkstamą paveikslėlį. */
+const THUMBNAIL_MAX_RANK = 5000;
+
 // Parse game type from CLI
 function parseGameType(): GameType {
   const gameArg = process.argv.find(arg => arg.startsWith('--game='));
@@ -281,6 +303,48 @@ async function loadPreviousRecords(
     }
   }
   return out;
+}
+
+/** Prideda bendrą žaidėjų skaičių prie `/players` istorijos (1 read + 1 write). */
+async function updatePlayerHistory(
+  kv: CloudflareKVClient,
+  game: GameType,
+  serverList: Parameters<typeof buildScenarioRanking>[0]
+): Promise<void> {
+  const key = playerHistoryKey(game);
+  // `get` meta klaidą viskam, išskyrus 404, todėl laikinas gedimas istorijos neištrina.
+  let existing = (await kv.get(key, 'json')) as Pick<PlayerHistory, 'points' | 'days'> | null;
+  if (!existing) {
+    const hourly = await getChunkedData(kv, `history:hourly:${game}`);
+    existing = { points: pointsFromHourly(hourly), days: [] };
+    console.log(`  - player history: seeded with ${existing.points.length} hourly points`);
+  }
+  const snapshot = buildPlayerSnapshot(serverList, buildScenarioRanking(serverList, game), new Date());
+  const history = appendPlayerSnapshot(existing, snapshot);
+  await kv.put(key, JSON.stringify(history));
+  console.log(`  - player history: ${snapshot.players} players, ${history.points.length} points, ${history.days.length} days`);
+}
+
+/** Atnaujina reikalingų modų failą (1 read + 1 write per run'ą, tik Reforger). */
+async function updateModNeeds(
+  kv: CloudflareKVClient,
+  modList: Array<{ id: string; name: string; overallRank: number; sizeBytes?: number | null }>
+): Promise<void> {
+  const existing = (await kv.get(MOD_NEEDS_KEY, 'json')) as ModNeeds | null;
+  const today = dayNumber(new Date());
+  const ranked = modList
+    .filter((m) => m.overallRank <= NEEDS_MAX_RANK)
+    .sort((a, b) => a.overallRank - b.overallRank)
+    .map((m) => m.id);
+  const ids = pickModsToCheck(ranked, existing, today);
+  const { results, failures } = await collectModNeeds(ids, workshopNeeds);
+  if (results.size) {
+    const live = new Map(
+      modList.map((m) => [m.id.toUpperCase(), { name: m.name, sizeBytes: m.sizeBytes ?? null }])
+    );
+    await kv.put(MOD_NEEDS_KEY, JSON.stringify(mergeModNeeds(existing, results, today, live)));
+  }
+  console.log(`  - mod needs: ${results.size}/${ids.length} checked, ${failures} failed`);
 }
 
 async function loadFieldsBundleForCollector(kv: CloudflareKVClient): Promise<ModFieldsBundle | null> {
@@ -814,6 +878,14 @@ interface ServerMod {
   const sizesBundleCtx = await attachModSizesFromBundle(kv, game, modList);
   await warmTopModSizesFromWorkshop(kv, game, modList, 300, unavailableWorkshopIds, warmedCopies);
   await warmServerModpackModSizes(kv, game, serverList, modList, 500, unavailableWorkshopIds, warmedCopies);
+  if (game === 'reforger') {
+    // Tik aukščiausių vietų modams: bundle guli Workerio atmintyje, todėl
+    // visų ~23k paveikslėlių URL (~3 MB) į jį nededame.
+    const top = (modList as Array<{ id: string; overallRank: number; thumbnail?: string | null }>)
+      .filter((m) => m.overallRank <= THUMBNAIL_MAX_RANK);
+    const { missing, filled } = await fillMissingThumbnails(top);
+    console.log(`  - thumbnails: ${filled}/${missing} missing filled (top ${THUMBNAIL_MAX_RANK}, via API batch)`);
+  }
   // Šviežiai sušildyti (scrape) dydžiai patenka į bundle tik čia — todėl
   // rašymas po warm, ne po attach.
   await persistModSizesBundle(kv, game, sizesBundleCtx, modList);
@@ -846,6 +918,17 @@ interface ServerMod {
   // Global stats
   const totalMods = mods.length;
   const currentPlayers = serverList.reduce((sum, s) => sum + s.players, 0);
+
+  // Dienos istorija perskaitoma čia, o žemiau ta pati kopija papildoma ir įrašoma.
+  let dailyHistory: any[] | null = null;
+  try {
+    dailyHistory = await getChunkedData(kv, `history:daily:${game}`);
+    const withTrend = attachServerTrends(modList, dailyHistory ?? [], new Date());
+    console.log(`  - server trends: ${withTrend} mods`);
+  } catch (trendErr) {
+    dailyHistory = null;
+    console.error('⚠️ Server trends failed:', trendErr);
+  }
 
   console.log(`📦 Writing to KV...`);
   console.log(`  - ${modList.length} mods`);
@@ -925,7 +1008,7 @@ interface ServerMod {
     await kv.put(KV_KEYS.SERVERS_INDEX, JSON.stringify(serverIndex));
     console.log(`  - Server index: ${serverIndex.total} ids across ${serverIndex.shards} shards`);
 
-    const scenarioRanking = buildScenarioRanking(serverList);
+    const scenarioRanking = buildScenarioRanking(serverList, game);
     await kv.put(KV_KEYS.SCENARIO_RANKING, JSON.stringify(scenarioRanking));
     console.log(`  - ${scenarioRanking.length} scenarios ranked`);
 
@@ -1186,8 +1269,11 @@ interface ServerMod {
 
       // 1. Get existing history (handle both legacy and sharded)
       let history: any[] = [];
-      const meta = await kv.get(`${period.key}:meta`, 'json');
-      if (meta && meta.chunks) {
+      const preloaded = period.name === 'daily' && dailyHistory?.length ? dailyHistory : null;
+      const meta = preloaded ? null : await kv.get(`${period.key}:meta`, 'json');
+      if (preloaded) {
+        history = preloaded;
+      } else if (meta && meta.chunks) {
         for (let i = 0; i < meta.chunks; i++) {
           const chunk = await kv.get(`${period.key}:${i}`, 'json');
           if (chunk && Array.isArray(chunk)) {
@@ -1267,6 +1353,20 @@ interface ServerMod {
 
   // SQE scoring is now done BEFORE the initial server write (see above)
   // This eliminates the need for a second KV write pass, saving ~17 writes per run.
+
+  try {
+    await updatePlayerHistory(kv, game, serverList);
+  } catch (playerErr) {
+    console.error('⚠️ Player history update failed:', playerErr);
+  }
+
+  if (game === 'reforger') {
+    try {
+      await updateModNeeds(kv, modList);
+    } catch (needsErr) {
+      console.error('⚠️ Mod needs update failed:', needsErr);
+    }
+  }
 
   // Once per UTC day: modlist added/removed diffs (sparse ring, 30d retention).
   try {
@@ -1379,6 +1479,7 @@ async function runTrendingSnapshot() {
     if (!mods || mods.length === 0) {
       throw new Error('No mods in cache - run collector first');
     }
+    const fieldsBundle = game === 'reforger' ? await loadFieldsBundleForCollector(kv) : null;
 
     /**
      * TRENDING CALCULATION MODEL:
@@ -1480,6 +1581,16 @@ async function runTrendingSnapshot() {
                 comparisonDate: prevEntry?.time || null
             }
         };
+
+        // Autorius, paveikslėlis ir Workshop būsena iš bundle'o: be jų naršyklė
+        // siunčia Workeriui iki trijų užklausų kiekvienai lentelės eilutei.
+        if (fieldsBundle) {
+            for (const rows of Object.values(result.data)) applyModFieldsToRows(fieldsBundle, rows);
+        }
+        if (game === 'reforger') {
+            const { missing, filled } = await fillMissingThumbnails(Object.values(result.data).flat());
+            console.log(`  - trending thumbnails: ${filled}/${missing} missing filled`);
+        }
 
         await kv.put(`${KV_KEYS.TRENDING}:${p.name}`, JSON.stringify(result));
         console.log(`✅ TRENDING UPDATED for ${p.name}`);

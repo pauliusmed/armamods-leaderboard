@@ -21,8 +21,8 @@ export function OfficialScenariosPage({ game = 'reforger' }: OfficialScenariosPa
   if (slug && !detail) {
     return (
       <div className="p-12 text-center text-gray-400">
-        <p className="text-[10px] font-black uppercase tracking-widest mb-4">Scenario not found</p>
-        <Link to={`${gp}/scenarios/official`} className="text-tactical-orange hover:underline text-sm">
+        <p className="text-sm font-medium mb-4">Scenario not found</p>
+        <Link to={`${gp}/scenarios/official`} className="text-copper-text hover:underline text-sm">
           Back to official list
         </Link>
       </div>
@@ -40,24 +40,24 @@ export function OfficialScenariosPage({ game = 'reforger' }: OfficialScenariosPa
         <div className="border-b border-white/10 pb-8">
           <Link
             to={`${gp}/scenarios/official`}
-            className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400 hover:text-tactical-orange transition-colors"
+            className="text-sm font-medium text-gray-400 hover:text-copper-text transition-colors"
           >
             ← Official Scenarios
           </Link>
-          <h1 className="mt-4 text-4xl font-black text-white uppercase tracking-tighter">
+          <h1 className="mt-4 text-4xl font-black text-white">
             {detail.title}
           </h1>
-          <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-gray-400">
+          <p className="mt-2 text-sm font-medium text-gray-400">
             Built-in · No Workshop mod required
           </p>
         </div>
 
         <div className="bg-zinc-900/50 border border-white/5 p-8 space-y-4">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2">
+            <p className="text-sm font-medium text-gray-400 mb-2">
               scenarioId
             </p>
-            <code className="text-sm font-mono text-tactical-orange break-all">{detail.scenarioId}</code>
+            <code className="text-sm font-mono text-copper-text break-all">{detail.scenarioId}</code>
           </div>
           <p className="text-sm text-gray-400 leading-relaxed">
             Use this ID in your dedicated server <code className="text-gray-300">config.json</code> under{' '}
@@ -66,7 +66,7 @@ export function OfficialScenariosPage({ game = 'reforger' }: OfficialScenariosPa
           </p>
           <Link
             to={`${gp}/scenarios?s=${encodeURIComponent(detail.bmPatterns[0] ?? detail.title)}`}
-            className="inline-block mt-4 text-[10px] font-black uppercase tracking-[0.2em] text-tactical-orange border border-tactical-orange/30 hover:bg-tactical-orange/10 px-4 py-2 transition-colors"
+            className="inline-block mt-4 text-sm font-medium text-copper-text border border-tactical-orange/30 hover:bg-tactical-orange/10 px-4 py-2 transition-colors"
           >
             View live deployments →
           </Link>
@@ -85,11 +85,11 @@ export function OfficialScenariosPage({ game = 'reforger' }: OfficialScenariosPa
       <div className="border-b border-white/10 pb-8">
         <Link
           to={`${gp}/scenarios`}
-          className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400 hover:text-tactical-orange transition-colors"
+          className="text-sm font-medium text-gray-400 hover:text-copper-text transition-colors"
         >
           ← Scenario Leaderboard
         </Link>
-        <h1 className="mt-4 text-4xl font-black text-white uppercase tracking-tighter">
+        <h1 className="mt-4 text-4xl font-black text-white">
           Official Scenarios
         </h1>
         <p className="mt-2 text-sm text-gray-400 max-w-2xl">
@@ -122,7 +122,7 @@ function OfficialScenariosTable({ gamePrefix }: { gamePrefix: string }) {
     });
   }, [sortBy, sortDir]);
   return (
-    <div className="border border-white/5 bg-black/40">
+    <div className="border border-white/10 bg-surface-card">
       <div className="overflow-x-auto">
         <table className="w-full border-collapse">
           <thead>
@@ -151,13 +151,13 @@ function OfficialScenariosTable({ gamePrefix }: { gamePrefix: string }) {
                 <td className="py-3 pl-4 pr-4 align-middle">
                   <Link
                     to={`${gamePrefix}/scenarios/official/${scenario.slug}`}
-                    className="text-[13px] font-bold text-white hover:text-tactical-orange transition-colors"
+                    className="text-[13px] font-bold text-white hover:text-copper-text transition-colors"
                   >
                     {scenario.title}
                   </Link>
                 </td>
                 <td className="hidden lg:table-cell py-3 px-4 align-middle">
-                  <code className="text-[11px] font-mono text-gray-400">{scenario.scenarioId}</code>
+                  <code className="text-sm font-mono text-gray-400">{scenario.scenarioId}</code>
                 </td>
               </tr>
             ))}

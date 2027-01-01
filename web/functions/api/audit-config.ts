@@ -125,7 +125,7 @@ function extractModsFromText(text: string): ParsedConfigMod[] | null {
   const names = new Map<string, string>();
 
   const withName =
-    /"modId"\s*:\s*"([0-9a-fA-F]{16})"[\s\S]*?"name"\s*:\s*"((?:[^"\\]|\\.)*)"/gi;
+    /"modId"\s*:\s*"([0-9a-fA-F]{16})"[^{}]*?"name"\s*:\s*"((?:[^"\\]|\\.)*)"/gi;
   let m: RegExpExecArray | null;
   while ((m = withName.exec(text))) {
     const modId = m[1].toUpperCase();
