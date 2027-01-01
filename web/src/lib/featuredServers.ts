@@ -1,8 +1,13 @@
-import type { GameType } from '../api/client';
+/**
+ * Lokalus žaidimo tipas (tas pats 'reforger' | 'arma3' kaip api/cliento
+ * GameType) — importas iš api klientės tempia axios/db į scripts tipų
+ * grafiką ir laužo CI typecheck'ą, kai šį modulį importuoja testai.
+ */
+export type FeaturedGame = 'reforger' | 'arma3';
 
 export type FeaturedServer = {
   id: string;
-  game: GameType;
+  game: FeaturedGame;
   /** Paskutinė apmokėta diena (data-only = įskaitytinai visą UTC dieną); pasibaigęs = neberodomas automatiškai. Be datos = rankinis valdymas (senas elgesys). */
   expiresAt?: string;
 };
@@ -20,7 +25,7 @@ export const FEATURED_SERVERS: readonly FeaturedServer[] = [
 
 export function isFeaturedServer(
   serverId: string,
-  game: GameType,
+  game: FeaturedGame,
   now: Date = new Date(),
   servers: readonly FeaturedServer[] = FEATURED_SERVERS
 ): boolean {

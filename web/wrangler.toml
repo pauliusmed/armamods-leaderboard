@@ -50,7 +50,7 @@ class_name = "ClickCounter"
 
 [[migrations]]
 tag = "v1"
-new_classes = ["ClickCounter"]
+new_sqlite_classes = ["ClickCounter"]
 
 [vars]
 ENVIRONMENT = "production"
