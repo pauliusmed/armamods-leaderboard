@@ -35,10 +35,15 @@ export class ClickCounter {
 
   constructor(state: ClickCounterState) {
     this.state = state;
-    // Įkėlimas po concurrency gate: po eviction/restart nė vienas fetch
-    // nepersipina su pradiniu storage skaitymu.
+    // Išankstinis įkėlimas po concurrency gate (po eviction/restart nė vienas
+    // fetch nepersipina su pradiniu storage skaitymu). Klaida čia tik
+    // loguojama — load() ją valdo ir leidžia pakartoti kitame fetch'e.
     state.blockConcurrencyWhile?.(async () => {
-      await this.load();
+      try {
+        await this.load();
+      } catch (err) {
+        console.error('[ClickCounter] initial load failed, will retry on fetch', err);
+      }
     });
   }
 
@@ -46,10 +51,17 @@ export class ClickCounter {
     if (this.counts) return Promise.resolve(this.counts);
     // Bendras promise: lygiagretūs load() kvietimai negali sukurti dviejų
     // skirtingų counts objektų ir prarasti vienas kito inkrementų.
-    this.loadPromise ??= this.state.storage.get<unknown>(COUNTS_KEY).then((raw) => {
-      this.counts = sanitizeCounts(raw);
-      return this.counts;
-    });
+    // Rejection'as promise'o NEcache'ina — kitame kvietime bandoma iš naujo.
+    this.loadPromise ??= this.state.storage
+      .get<unknown>(COUNTS_KEY)
+      .then((raw) => {
+        this.counts = sanitizeCounts(raw);
+        return this.counts;
+      })
+      .catch((err: unknown) => {
+        this.loadPromise = null;
+        throw err;
+      });
     return this.loadPromise;
   }
 

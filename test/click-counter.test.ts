@@ -65,6 +65,25 @@ describe('ClickCounter', () => {
     assert.equal(counts['click:gtxgaming'], 7);
   });
 
+  it('a failed load is not cached forever — next fetch retries', async () => {
+    class FlakyStorage {
+      private map = new Map<string, unknown>();
+      private failures = 1;
+      async get<T>(key: string): Promise<T | undefined> {
+        if (this.failures-- > 0) throw new Error('storage unavailable');
+        const value = this.map.get(key);
+        return value === undefined ? undefined : structuredClone(value) as T;
+      }
+      async put(key: string, value: unknown): Promise<void> {
+        this.map.set(key, structuredClone(value));
+      }
+    }
+    const counter = new ClickCounter({ storage: new FlakyStorage() } as never);
+    await assert.rejects(increment(counter));
+    const ok = await increment(counter);
+    assert.deepEqual(ok, { count: 1, dayCount: 1 });
+  });
+
   it('rejects increments without key/dayKey', async () => {
     const counter = makeCounter();
     const res = await counter.fetch(

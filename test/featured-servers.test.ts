@@ -32,6 +32,20 @@ describe('isFeaturedServer expiresAt', () => {
     assert.equal(isFeaturedServer('manual', 'reforger', NOW, SERVERS), true);
   });
 
+  it('date-only expiresAt is inclusive through the whole UTC day', () => {
+    const servers: FeaturedServer[] = [
+      { id: 'due', game: 'reforger', expiresAt: '2027-01-15' },
+    ];
+    assert.equal(
+      isFeaturedServer('due', 'reforger', new Date('2027-01-15T23:59:59Z'), servers),
+      true
+    );
+    assert.equal(
+      isFeaturedServer('due', 'reforger', new Date('2027-01-16T00:00:00Z'), servers),
+      false
+    );
+  });
+
   it('still requires the game to match', () => {
     assert.equal(isFeaturedServer('arma3-active', 'reforger', NOW, SERVERS), false);
     assert.equal(isFeaturedServer('arma3-active', 'arma3', NOW, SERVERS), true);

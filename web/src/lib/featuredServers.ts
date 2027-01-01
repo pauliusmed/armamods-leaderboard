@@ -3,7 +3,7 @@ import type { GameType } from '../api/client';
 export type FeaturedServer = {
   id: string;
   game: GameType;
-  /** ISO data, kada baigiasi apmokėtas laikotarpis; pasibaigęs = neberodomas automatiškai. Be datos = rankinis valdymas (senas elgesys). */
+  /** Paskutinė apmokėta diena (data-only = įskaitytinai visą UTC dieną); pasibaigęs = neberodomas automatiškai. Be datos = rankinis valdymas (senas elgesys). */
   expiresAt?: string;
 };
 
@@ -27,7 +27,11 @@ export function isFeaturedServer(
   return servers.some((f) => {
     if (f.id !== serverId || f.game !== game) return false;
     if (!f.expiresAt) return true;
-    const expires = Date.parse(f.expiresAt);
-    return Number.isFinite(expires) && expires > now.getTime();
+    const parsed = Date.parse(f.expiresAt);
+    if (!Number.isFinite(parsed)) return false;
+    // Data-only forma (`2027-02-01`) reiškia paskutinę validžią dieną įskaitytinai,
+    // todėl galioja iki kitos dienos pradžios UTC; pilnas ISO = tikslus momentas.
+    const end = /^\d{4}-\d{2}-\d{2}$/.test(f.expiresAt) ? parsed + 86_400_000 : parsed;
+    return end > now.getTime();
   });
 }

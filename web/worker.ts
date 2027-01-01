@@ -245,10 +245,10 @@ function isValidModId(modId: string, game: GameType): boolean {
 
 export class PayloadTooLargeError extends Error {}
 
-/** Skaito kūną į tekstą ir atmeta >MAX_JSON_BODY_BYTES prieš JSON parse — Content-Length vien nepakanka. */
+/** Skaito kūną į tekstą ir atmeta >MAX_JSON_BODY_BYTES prieš JSON parse — Content-Length vien nepakanka. Matuoja baitais (TextEncoder), ne UTF-16 code unit'ais. */
 async function parseJsonBodyLimited(c: any): Promise<any> {
   const text = await c.req.text();
-  if (text.length > MAX_JSON_BODY_BYTES) {
+  if (new TextEncoder().encode(text).length > MAX_JSON_BODY_BYTES) {
     throw new PayloadTooLargeError(`Request body exceeds ${MAX_JSON_BODY_BYTES} bytes`);
   }
   return JSON.parse(text);
@@ -2281,18 +2281,20 @@ app.post('/storage/sizes', async (c) => {
       return c.json({ error: 'Storage sizes not yet supported for Arma 3' }, 501);
     }
 
-    // Tik validūs Reforger ID: netikri niekada nepasiekia workshop scrape/KV put.
-    const modIds = Array.isArray(body.modIds)
-      ? [
-          ...new Set(
-            body.modIds
-              .map((id) => String(id ?? '').trim().toUpperCase())
-              .filter((id) => isValidReforgerModId(id))
-          ),
-        ].slice(0, 40)
-      : [];
-    if (!modIds.length) {
+    if (!Array.isArray(body.modIds) || !body.modIds.length) {
       return c.json({ error: 'modIds array is required' }, 400);
+    }
+
+    // Tik validūs Reforger ID: netikri niekada nepasiekia workshop scrape/KV put.
+    const modIds = [
+      ...new Set(
+        body.modIds
+          .map((id) => String(id ?? '').trim().toUpperCase())
+          .filter((id) => isValidReforgerModId(id))
+      ),
+    ].slice(0, 40);
+    if (!modIds.length) {
+      return c.json({ error: 'No valid modIds provided' }, 400);
     }
 
     const sizes = await resolveModSizesBatch(c.env.TRENDING_KV, game, modIds, {

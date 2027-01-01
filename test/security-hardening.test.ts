@@ -134,7 +134,7 @@ describe('body cap 256 KB', () => {
     assert.equal(res.status, 413);
   });
 
-  it('tik netikri modId /storage/sizes = 400', async () => {
+  it('tik netikri modId /storage/sizes = 400 su tikslią žinute', async () => {
     const env = makeEnv({ ADMIN_TOKEN: TOKEN });
     const res = await call(env, '/api/storage/sizes', {
       method: 'POST',
@@ -142,6 +142,22 @@ describe('body cap 256 KB', () => {
       body: JSON.stringify({ modIds: ['FAKE', '../cache:mods:0'] }),
     });
     assert.equal(res.status, 400);
+    const body = (await res.json()) as { error: string };
+    assert.equal(body.error, 'No valid modIds provided');
+  });
+
+  it('daugiabaitis kūnas matuojamas baitais, ne simboliais (413)', async () => {
+    const env = makeEnv({ ADMIN_TOKEN: TOKEN });
+    // 200K kirilicos simbolių = 200K UTF-16 vienetų, bet ~400 KB UTF-8 baitų.
+    const res = await call(env, '/api/storage/sizes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        modIds: ['6AD410684743A05C'],
+        pad: 'Я'.repeat(200 * 1024),
+      }),
+    });
+    assert.equal(res.status, 413);
   });
 });
 
