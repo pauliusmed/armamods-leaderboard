@@ -48,6 +48,18 @@ Release history before 1.23.58 is preserved in git:
 
 ### Fixed
 
+- **Security hardening of the public Worker surface.**
+  `/admin/*` now requires a Bearer `ADMIN_TOKEN` (fail-closed 503 when unset;
+  the admin panel prompts for the token, sessionStorage only). Affiliate click
+  counters moved to a single Durable Object (atomic increments, seeded once
+  from legacy KV) — the KV get→put race is gone. Mod IDs are validated
+  (Reforger 16-hex, Arma 3 numeric) before any workshop fetch/KV write, JSON
+  bodies are capped at 256 KB, `/storage/sizes` scrapes at most 10 uncached
+  mods per request, rate limiting now covers `/mods`, `/servers`, `/sitemap`
+  and `/`, CORS is restricted to own origins, FEATURED entries support
+  `expiresAt`, and the badge tier label is whitelist+escaped. Deploy note:
+  set the `ADMIN_TOKEN` secret before merging, or the admin endpoints stay
+  disabled. Heavy CI: required because API contracts and auth guardrails changed.
 - **Lower peak memory in three Worker paths.**
   Sitemap generation loaded every server shard with one `Promise.all`,
   `/api/mods/:id` kept all mod shards in memory while scanning servers, and

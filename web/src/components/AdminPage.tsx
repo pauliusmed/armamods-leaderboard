@@ -12,18 +12,61 @@ const TAB_LABELS = {
 
 type Tab = keyof typeof TAB_LABELS;
 
-/** Ops shortcuts + live health/analytics. No client-side password gate — not a security boundary. */
+/**
+ * Ops shortcuts + live health/analytics.
+ * /admin/* endpointai apsaugoti Bearer tokenu serveryje; tokenas laikomas tik
+ * sessionStorage'e ir siunčiamas kaip Authorization headeris.
+ */
 export function AdminPage() {
   const [health, setHealth] = useState<any>(null);
   const [clicks, setClicks] = useState<any>(null);
   const [analytics, setAnalytics] = useState<any>(null);
   const [tab, setTab] = useState<Tab>('dashboards');
+  const [adminToken, setAdminToken] = useState(() => sessionStorage.getItem('adminToken') ?? '');
+  const [tokenDraft, setTokenDraft] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
     api.get('/health').then((r) => setHealth(r.data)).catch(() => {});
-    api.get('/admin/clicks').then((r) => setClicks(r.data)).catch(() => {});
-    api.get('/admin/analytics').then((r) => setAnalytics(r.data)).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!adminToken) return;
+    const headers = { Authorization: `Bearer ${adminToken}` };
+    const onError = (e: any) => {
+      const status = e?.response?.status;
+      if (status === 401 || status === 503) {
+        sessionStorage.removeItem('adminToken');
+        setAdminToken('');
+        setClicks(null);
+        setAnalytics(null);
+        setAuthError(
+          status === 503
+            ? 'Admin endpoints disabled: ADMIN_TOKEN is not configured on the server.'
+            : 'Invalid or expired admin token.'
+        );
+      }
+    };
+    api.get('/admin/clicks', { headers }).then((r) => setClicks(r.data)).catch(onError);
+    api.get('/admin/analytics', { headers }).then((r) => setAnalytics(r.data)).catch(onError);
+  }, [adminToken]);
+
+  const unlock = (e: React.FormEvent) => {
+    e.preventDefault();
+    const token = tokenDraft.trim();
+    if (!token) return;
+    sessionStorage.setItem('adminToken', token);
+    setAuthError(null);
+    setAdminToken(token);
+  };
+
+  const lock = () => {
+    sessionStorage.removeItem('adminToken');
+    setAdminToken('');
+    setClicks(null);
+    setAnalytics(null);
+    setAuthError(null);
+  };
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8 space-y-8 animate-in fade-in duration-700">
@@ -32,9 +75,44 @@ export function AdminPage() {
       <div className="border-b border-white/5 pb-6">
         <h1 className="text-2xl font-black text-white uppercase tracking-tighter">Admin</h1>
         <p className="text-[9px] text-gray-400 font-mono mt-2">
-          Internal ops links and live counters — not a secured control plane.
+          Internal ops links and live counters — token-gated.
         </p>
       </div>
+
+      {!adminToken ? (
+        <form onSubmit={unlock} className="border border-white/5 p-5 space-y-3">
+          <p className="text-[11px] font-black uppercase tracking-widest text-white">Admin token</p>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="password"
+              value={tokenDraft}
+              onChange={(e) => setTokenDraft(e.target.value)}
+              placeholder="Bearer token (ADMIN_TOKEN)"
+              className="min-h-11 flex-1 border border-white/10 bg-[#172635] px-3 text-sm text-white placeholder:text-gray-500 focus:border-white/40 focus:outline-none"
+              autoComplete="current-password"
+            />
+            <button
+              type="submit"
+              className="min-h-11 bg-tactical-orange px-5 text-[11px] font-black uppercase tracking-widest text-black transition-all hover:bg-white"
+            >
+              Unlock
+            </button>
+          </div>
+          {authError && <p className="text-xs text-signal-critical">{authError}</p>}
+          <p className="text-[9px] text-gray-500">Stored only in this browser tab (sessionStorage), never in the bundle.</p>
+        </form>
+      ) : (
+        <div className="flex items-center gap-3">
+          <p className="text-[9px] font-mono text-gray-500">Admin token active for this tab.</p>
+          <button
+            type="button"
+            onClick={lock}
+            className="text-[9px] font-black uppercase tracking-widest text-gray-400 underline hover:text-white"
+          >
+            Lock
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {(Object.keys(TAB_LABELS) as Tab[]).map((t) => (
@@ -134,7 +212,9 @@ export function AdminPage() {
       )}
 
       {tab === 'analytics' && !analytics && (
-        <p className="text-gray-400 text-[10px] font-mono">Loading analytics...</p>
+        <p className="text-gray-400 text-[10px] font-mono">
+          {adminToken ? 'Loading analytics...' : 'Enter the admin token above to load analytics.'}
+        </p>
       )}
 
       {tab === 'dashboards' && (

@@ -45,6 +45,15 @@ namespace_id = "1001"
   limit = 30
   period = 10
 
+# Atomic affiliate click counters: one DO instance serializes increments (KV get->put race removed).
+[[durable_objects.bindings]]
+name = "CLICK_COUNTER"
+class_name = "ClickCounter"
+
+[[migrations]]
+tag = "v1"
+new_classes = ["ClickCounter"]
+
 [vars]
 ENVIRONMENT = "production"
 

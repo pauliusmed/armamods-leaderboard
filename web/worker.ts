@@ -110,6 +110,10 @@ import {
   readMaterializedEntityHistory,
   writeMaterializedEntityHistory,
 } from './functions/lib/history-cache';
+import { isValidReforgerModId } from './functions/lib/workshop-fetch';
+
+// Durable Object klasė privalo būti eksportuota iš Worker entrypoint'o.
+export { ClickCounter } from './click-counter';
 
 // Atitinka `web/wrangler.toml`. Rašoma čia, o ne imama iš generuoto
 // worker-configuration.d.ts: jo runtime tipai kertasi su @cloudflare/workers-types,
@@ -119,6 +123,9 @@ interface Bindings {
   TRENDING_KV: KVNamespace;
   HISTORY_BUCKET: R2Bucket;
   PAGE_RATE_LIMITER: RateLimit;
+  CLICK_COUNTER?: DurableObjectNamespace;
+  /** Bearer tokenas /admin/* route'ams; nenustatytas = admin endpointai išjungti (fail closed). */
+  ADMIN_TOKEN?: string;
   ASSETS: Fetcher;
   ENVIRONMENT: string;
   /** Secret'ai; be jų /admin/analytics grąžina tik izoliato skaitiklius. */
@@ -145,7 +152,62 @@ function normalizeRoutePath(url: string): string {
 const app = new Hono<{ Bindings: Bindings }>().basePath('/api');
 
 // Setup Middleware
-app.use('*', cors());
+// CORS tik saviems origin'ams (+ lokaliam dev): `*` leido bet kuriai svetainei
+// skaityti API atsakymus ir siųsti užklausas su Authorization headeriu.
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://reforgermods.com',
+  'https://www.reforgermods.com',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+]);
+app.use(
+  '*',
+  cors({
+    origin: (origin) => (ALLOWED_CORS_ORIGINS.has(origin) ? origin : 'https://reforgermods.com'),
+    allowMethods: ['GET', 'POST', 'OPTIONS'],
+    allowHeaders: ['Authorization', 'Content-Type'],
+    maxAge: 600,
+  })
+);
+
+/** Body cap POST/PUT/PATCH kūnams — pigus pirmas barjeras prieš didelius JSON'u. Tikroji riba tikrinama ir parse metu (žr. parseJsonBodyLimited), nes Content-Length galima praleisti. */
+export const MAX_JSON_BODY_BYTES = 256 * 1024;
+app.use('*', async (c, next) => {
+  if (c.req.method === 'POST' || c.req.method === 'PUT' || c.req.method === 'PATCH') {
+    const len = Number(c.req.header('Content-Length') ?? '');
+    if (Number.isFinite(len) && len > MAX_JSON_BODY_BYTES) {
+      return c.json({ error: 'Payload too large' }, 413);
+    }
+  }
+  await next();
+});
+
+/** Pastovaus laiko bearer palyginimas, kad tokenas neatsiskleistų per timing'ą. */
+function tokenMatches(provided: string, expected: string): boolean {
+  if (provided.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < provided.length; i++) {
+    diff |= provided.charCodeAt(i) ^ expected.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+// /admin/* be Bearer tokeno nepasiekiamas niekam, įskaitant panelę be tokeno.
+// ADMIN_TOKEN nenustatytas → 503 (fail closed): geriau neveikianti panelė,
+// negu vieši skaitikliai. Secretas nustatomas per `wrangler secret put ADMIN_TOKEN`.
+app.use('/admin/*', async (c, next) => {
+  const expected = c.env.ADMIN_TOKEN;
+  if (!expected) {
+    console.error('[ADMIN] ADMIN_TOKEN not configured - admin endpoints disabled');
+    return c.json({ error: 'Admin disabled' }, 503);
+  }
+  const header = c.req.header('Authorization') ?? '';
+  const provided = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
+  if (!tokenMatches(provided, expected)) {
+    return c.json({ error: 'Unauthorized' }, 401, { 'WWW-Authenticate': 'Bearer' });
+  }
+  await next();
+});
 app.use('*', async (c, next) => {
   const start = Date.now();
   const route = normalizeRoutePath(c.req.url);
@@ -173,6 +235,23 @@ app.onError((err, c) => {
 function getGameFromQuery(c: any): GameType {
   const game = c.req.query('game');
   return game === 'arma3' ? 'arma3' : 'reforger';
+}
+
+/** Reforger ID = 16 hex; Arma 3 (Steam/BM) ID = skaitmeninis. Netikras ID niekada negali pasiekti workshop fetch/KV put kelio. */
+function isValidModId(modId: string, game: GameType): boolean {
+  const id = modId.trim();
+  return game === 'arma3' ? /^\d+$/.test(id) : isValidReforgerModId(id);
+}
+
+export class PayloadTooLargeError extends Error {}
+
+/** Skaito kūną į tekstą ir atmeta >MAX_JSON_BODY_BYTES prieš JSON parse — Content-Length vien nepakanka. */
+async function parseJsonBodyLimited(c: any): Promise<any> {
+  const text = await c.req.text();
+  if (text.length > MAX_JSON_BODY_BYTES) {
+    throw new PayloadTooLargeError(`Request body exceeds ${MAX_JSON_BODY_BYTES} bytes`);
+  }
+  return JSON.parse(text);
 }
 
 function getKVKeys(game: GameType) {
@@ -599,6 +678,7 @@ app.get('/mods', async (c) => {
 app.get('/mods/:modId', async (c) => {
   const game = getGameFromQuery(c);
   const modId = c.req.param('modId');
+  if (!isValidModId(modId, game)) return c.json({ error: 'Invalid modId' }, 400);
 
   // Re-uploaded mod: senas GUID negalioja – 301 į naują prieš bet kokį cache/KV darbą.
   if (game === 'reforger') {
@@ -950,6 +1030,9 @@ async function fetchModHistoryPoints(
 }
 
 app.get('/mods/:modId/workshop-status', async (c) => {
+  if (!isValidModId(c.req.param('modId'), getGameFromQuery(c))) {
+    return c.json({ error: 'Invalid modId' }, 400);
+  }
   const cache = await openResponseCache('armamods:mod_workshop_status');
   const cacheResponse = await cache.match(c.req.raw);
   if (cacheResponse) return cacheResponse;
@@ -1010,6 +1093,9 @@ app.get('/mods/:modId/workshop-status', async (c) => {
 });
 
 app.get('/mods/:modId/author', async (c) => {
+  if (!isValidModId(c.req.param('modId'), getGameFromQuery(c))) {
+    return c.json({ error: 'Invalid modId' }, 400);
+  }
   const cache = await openResponseCache('armamods:mod_authors');
   const cacheResponse = await cache.match(c.req.raw);
   if (cacheResponse) return cacheResponse;
@@ -1057,6 +1143,9 @@ app.get('/mods/:modId/author', async (c) => {
 });
 
 app.get('/mods/:modId/thumbnail', async (c) => {
+  if (!isValidModId(c.req.param('modId'), getGameFromQuery(c))) {
+    return c.json({ error: 'Invalid modId' }, 400);
+  }
   const cache = await openResponseCache('armamods:mod_thumbnails');
   const cacheResponse = await cache.match(c.req.raw);
   if (cacheResponse) return cacheResponse;
@@ -1075,6 +1164,9 @@ app.get('/mods/:modId/thumbnail', async (c) => {
 });
 
 app.get('/mods/:modId/gallery', async (c) => {
+  if (!isValidModId(c.req.param('modId'), getGameFromQuery(c))) {
+    return c.json({ error: 'Invalid modId' }, 400);
+  }
   const cache = await openResponseCache('armamods:mod_gallery');
   const cacheResponse = await cache.match(c.req.raw);
   if (cacheResponse) return cacheResponse;
@@ -1108,6 +1200,9 @@ app.get('/mods/:modId/gallery', async (c) => {
 });
 
 app.get('/mods/:modId/dependencies', async (c) => {
+  if (!isValidModId(c.req.param('modId'), getGameFromQuery(c))) {
+    return c.json({ error: 'Invalid modId' }, 400);
+  }
   const cache = await openResponseCache('armamods:mod_deps');
   const cacheResponse = await cache.match(c.req.raw);
   if (cacheResponse) return cacheResponse;
@@ -1163,6 +1258,7 @@ app.get('/mods/:modId/dependencies', async (c) => {
 app.get('/mods/:modId/size', async (c) => {
   const game = getGameFromQuery(c) as ShareGame;
   const modId = c.req.param('modId');
+  if (!isValidModId(modId, game)) return c.json({ error: 'Invalid modId' }, 400);
 
   if (game === 'arma3') {
     return c.json({
@@ -1181,6 +1277,9 @@ app.get('/mods/:modId/size', async (c) => {
 });
 
 app.get('/mods/:modId/history', async (c) => {
+  if (!isValidModId(c.req.param('modId'), getGameFromQuery(c))) {
+    return c.json({ error: 'Invalid modId' }, 400);
+  }
   const cache = await openResponseCache('armamods:history');
   const cacheResponse = await cache.match(c.req.raw);
   if (cacheResponse) return cacheResponse;
@@ -1609,7 +1708,10 @@ app.get('/servers/:serverId', async (c) => {
 app.get('/og/preview/mod/:modId', async (c) => {
   const game = getGameFromQuery(c) as ShareGame;
   const modId = c.req.param('modId');
-  const image = await resolveModThumbnailUrl(c.env.TRENDING_KV, game, modId);
+  // OG crawleriams 400 vietoj vaizdo nieko neduoda — netikras ID gauna default paveikslėlį, scrape nevyksta.
+  const image = isValidModId(modId, game)
+    ? await resolveModThumbnailUrl(c.env.TRENDING_KV, game, modId)
+    : defaultOgImage();
   const response = c.redirect(image, 302);
   // The thumbnail URL changes with the workshop image; one hour is short enough
   // to stay fresh and long enough to stop browsers re-asking the Worker.
@@ -1640,8 +1742,11 @@ const BADGE_TIER_COLORS: Record<string, string> = {
 /** Embeddable SVG server badge: tier chip + rank + name + site brand. */
 function serverBadgeSvg(opts: { tier: string | null; rank: number | null; name: string }): string {
   const { tier, rank, name } = opts;
-  const tierColor = tier ? BADGE_TIER_COLORS[tier] ?? '#5a5a5a' : '#3a3a3a';
-  const tierLabel = tier ?? '—';
+  // Tier leidžiamas tik iš whitelist'o — bet koks kitas tekstas SVG'e nesirodo (nei kaip spalva, nei kaip label).
+  const safeTier =
+    tier && Object.prototype.hasOwnProperty.call(BADGE_TIER_COLORS, tier) ? tier : null;
+  const tierColor = safeTier ? BADGE_TIER_COLORS[safeTier] : '#3a3a3a';
+  const tierLabel = escapeXml(safeTier ?? '—');
   const rankLabel = rank ? `RANK #${rank}` : 'UNRANKED';
   const safeName = escapeXml((name || 'Server').slice(0, 30));
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -2035,8 +2140,9 @@ app.post('/audit/config', async (c) => {
 
   let body: { config?: unknown; mods?: { modId: string; name?: string }[] } = {};
   try {
-    body = await c.req.json();
-  } catch {
+    body = await parseJsonBodyLimited(c);
+  } catch (err) {
+    if (err instanceof PayloadTooLargeError) return c.json({ error: 'Payload too large' }, 413);
     return c.json({ error: 'Invalid JSON body' }, 400);
   }
 
@@ -2169,21 +2275,30 @@ app.post('/audit/config', async (c) => {
 
 app.post('/storage/sizes', async (c) => {
   try {
-    const body = await c.req.json<{ game?: GameType; modIds?: string[] }>();
+    const body = (await parseJsonBodyLimited(c)) as { game?: GameType; modIds?: string[] };
     const game = body.game === 'arma3' ? 'arma3' : 'reforger';
     if (game === 'arma3') {
       return c.json({ error: 'Storage sizes not yet supported for Arma 3' }, 501);
     }
 
+    // Tik validūs Reforger ID: netikri niekada nepasiekia workshop scrape/KV put.
     const modIds = Array.isArray(body.modIds)
-      ? [...new Set(body.modIds.map((id) => id.trim().toUpperCase()).filter(Boolean))].slice(0, 40)
+      ? [
+          ...new Set(
+            body.modIds
+              .map((id) => String(id ?? '').trim().toUpperCase())
+              .filter((id) => isValidReforgerModId(id))
+          ),
+        ].slice(0, 40)
       : [];
     if (!modIds.length) {
       return c.json({ error: 'modIds array is required' }, 400);
     }
 
     const sizes = await resolveModSizesBatch(c.env.TRENDING_KV, game, modIds, {
-      maxFetch: modIds.length,
+      // Scrape amplifikacijos cap'as vienam request'ui: likusieji tenkinami iš
+      // leaderboard/KV arba grąžinami null, kol collector juos sušildys.
+      maxFetch: 10,
       concurrency: 10,
     });
 
@@ -2201,6 +2316,7 @@ app.post('/storage/sizes', async (c) => {
     response.headers.set('Cache-Control', 'no-store');
     return response;
   } catch (err: unknown) {
+    if (err instanceof PayloadTooLargeError) return c.json({ error: 'Payload too large' }, 413);
     console.error('[STORAGE SIZES ERROR]', err);
     return c.json({ error: 'Size fetch failed', message: err instanceof Error ? err.message : 'Unknown' }, 500);
   }
@@ -2209,12 +2325,12 @@ app.post('/storage/sizes', async (c) => {
 app.post('/storage/plan', async (c) => {
   const start = Date.now();
   try {
-    const body = await c.req.json<{
+    const body = (await parseJsonBodyLimited(c)) as {
       game?: GameType;
       mainServerId?: string;
       wantedServerIds?: string[];
       availableGb?: number;
-    }>();
+    };
 
     const game = body.game === 'arma3' ? 'arma3' : 'reforger';
     if (game === 'arma3') {
@@ -2310,6 +2426,7 @@ app.post('/storage/plan', async (c) => {
     response.headers.set('Cache-Control', 'no-store');
     return response;
   } catch (err: unknown) {
+    if (err instanceof PayloadTooLargeError) return c.json({ error: 'Payload too large' }, 413);
     console.error('[STORAGE PLAN ERROR]', err);
     return c.json({ error: 'Storage plan failed', message: err instanceof Error ? err.message : 'Unknown error' }, 500);
   }
@@ -2318,14 +2435,79 @@ app.post('/storage/plan', async (c) => {
 const EMPOWER_AFFILIATE_ID = '294';
 
 /** Increment a click counter and a date-sharded copy (YYYY-MM-DD) for trend analysis. */
-async function bumpClick(kv: KVNamespace, key: string) {
+async function bumpClick(env: Bindings, key: string) {
   const day = new Date().toISOString().slice(0, 10);
   const dayKey = `${key}:${day}`;
+  const kv = env.TRENDING_KV;
+
+  // Durable Object serializuoja inkrementus — jokia get→put race'o nebėra.
+  // Legacy KV reikšmės perduodamos kaip seed tik pirmą kartą kiekvienam raktui.
+  if (env.CLICK_COUNTER) {
+    try {
+      const [raw, rawDay] = await Promise.all([kv.get(key, 'text'), kv.get(dayKey, 'text')]);
+      const stub = env.CLICK_COUNTER.get(env.CLICK_COUNTER.idFromName('clicks'));
+      const res = await stub.fetch('https://click-counter/increment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          key,
+          dayKey,
+          seed: {
+            [key]: parseInt(raw || '0', 10) || 0,
+            [dayKey]: parseInt(rawDay || '0', 10) || 0,
+          },
+        }),
+      });
+      if (!res.ok) throw new Error(`ClickCounter increment failed: ${res.status}`);
+      return (await res.json()) as { count: number; dayCount: number };
+    } catch (err) {
+      // Fallback į KV: click neprarandamas dėl DO gedimo, bet klaida loguojama garsiai.
+      console.error('[CLICK] Durable Object failed, falling back to KV', err);
+    }
+  }
+
   const [raw, rawDay] = await Promise.all([kv.get(key, 'text'), kv.get(dayKey, 'text')]);
   const count = (parseInt(raw || '0', 10) || 0) + 1;
   const dayCount = (parseInt(rawDay || '0', 10) || 0) + 1;
   await Promise.all([kv.put(key, String(count)), kv.put(dayKey, String(dayCount))]);
   return { count, dayCount };
+}
+
+const CLICK_COUNTER_KEYS = [
+  'click:empower:reforger',
+  'click:empower:arma3',
+  'click:nitrado',
+  'click:gtxgaming',
+  'click:pingperfect',
+] as const;
+
+/** Visi click skaitikliai: DO (seed'inti iš legacy KV) arba pats legacy KV be binding'o. */
+async function loadClickCounts(env: Bindings): Promise<Record<string, number>> {
+  const day = new Date().toISOString().slice(0, 10);
+  const keys = CLICK_COUNTER_KEYS.flatMap((k) => [k, `${k}:${day}`]);
+  const legacy: Record<string, number> = {};
+  await Promise.all(
+    keys.map(async (k) => {
+      const raw = await env.TRENDING_KV.get(k, 'text').catch(() => null);
+      legacy[k] = parseInt(raw || '0', 10) || 0;
+    })
+  );
+
+  if (env.CLICK_COUNTER) {
+    try {
+      const stub = env.CLICK_COUNTER.get(env.CLICK_COUNTER.idFromName('clicks'));
+      const res = await stub.fetch('https://click-counter/counts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ seed: legacy }),
+      });
+      if (!res.ok) throw new Error(`ClickCounter counts failed: ${res.status}`);
+      return (await res.json()) as Record<string, number>;
+    } catch (err) {
+      console.error('[CLICK] Durable Object read failed, falling back to KV', err);
+    }
+  }
+  return legacy;
 }
 
 /** Track affiliate link clicks */
@@ -2334,7 +2516,7 @@ app.get('/click/empower', async (c) => {
   const key = game === 'arma3' ? 'click:empower:arma3' : 'click:empower:reforger';
 
   try {
-    const { count, dayCount } = await bumpClick(c.env.TRENDING_KV, key);
+    const { count, dayCount } = await bumpClick(c.env, key);
     console.log(`[CLICK] Empower ${game} — total ${count} (today ${dayCount})`);
   } catch {
     // best-effort
@@ -2350,7 +2532,7 @@ app.get('/click/empower', async (c) => {
 /** Track Nitrado affiliate link clicks */
 app.get('/click/nitrado', async (c) => {
   try {
-    const { count, dayCount } = await bumpClick(c.env.TRENDING_KV, 'click:nitrado');
+    const { count, dayCount } = await bumpClick(c.env, 'click:nitrado');
     console.log(`[CLICK] Nitrado — total ${count} (today ${dayCount})`);
   } catch {
     // best-effort
@@ -2362,7 +2544,7 @@ app.get('/click/nitrado', async (c) => {
 /** Track GTXGaming affiliate link clicks */
 app.get('/click/gtxgaming', async (c) => {
   try {
-    const { count, dayCount } = await bumpClick(c.env.TRENDING_KV, 'click:gtxgaming');
+    const { count, dayCount } = await bumpClick(c.env, 'click:gtxgaming');
     console.log(`[CLICK] GTXGaming — total ${count} (today ${dayCount})`);
   } catch {
     // best-effort
@@ -2374,7 +2556,7 @@ app.get('/click/gtxgaming', async (c) => {
 /** Track PingPerfect affiliate link clicks */
 app.get('/click/pingperfect', async (c) => {
   try {
-    const { count, dayCount } = await bumpClick(c.env.TRENDING_KV, 'click:pingperfect');
+    const { count, dayCount } = await bumpClick(c.env, 'click:pingperfect');
     console.log(`[CLICK] PingPerfect — total ${count} (today ${dayCount})`);
   } catch {
     // best-effort
@@ -2386,37 +2568,30 @@ app.get('/click/pingperfect', async (c) => {
 /** Get click stats for admin panel */
 app.get('/admin/clicks', async (c) => {
   const day = new Date().toISOString().slice(0, 10);
-  const [reforger, arma3, nitrado, gtxgaming, pingperfect, dReforger, dArma3, dNitrado, dGtx, dPing] = await Promise.all([
-    c.env.TRENDING_KV.get('click:empower:reforger', 'text'),
-    c.env.TRENDING_KV.get('click:empower:arma3', 'text'),
-    c.env.TRENDING_KV.get('click:nitrado', 'text'),
-    c.env.TRENDING_KV.get('click:gtxgaming', 'text'),
-    c.env.TRENDING_KV.get('click:pingperfect', 'text'),
-    c.env.TRENDING_KV.get(`click:empower:reforger:${day}`, 'text'),
-    c.env.TRENDING_KV.get(`click:empower:arma3:${day}`, 'text'),
-    c.env.TRENDING_KV.get(`click:nitrado:${day}`, 'text'),
-    c.env.TRENDING_KV.get(`click:gtxgaming:${day}`, 'text'),
-    c.env.TRENDING_KV.get(`click:pingperfect:${day}`, 'text'),
-  ]);
+  const counts = await loadClickCounts(c.env);
+  const n = (key: string) => counts[key] ?? 0;
+  const empowerTotal = n('click:empower:reforger') + n('click:empower:arma3');
+  const dailyEmpowerTotal =
+    n(`click:empower:reforger:${day}`) + n(`click:empower:arma3:${day}`);
   return c.json({
     empower: {
-      reforger: parseInt(reforger || '0', 10) || 0,
-      arma3: parseInt(arma3 || '0', 10) || 0,
-      total: (parseInt(reforger || '0', 10) || 0) + (parseInt(arma3 || '0', 10) || 0),
+      reforger: n('click:empower:reforger'),
+      arma3: n('click:empower:arma3'),
+      total: empowerTotal,
     },
-    nitrado: parseInt(nitrado || '0', 10) || 0,
-    gtxgaming: parseInt(gtxgaming || '0', 10) || 0,
-    pingperfect: parseInt(pingperfect || '0', 10) || 0,
+    nitrado: n('click:nitrado'),
+    gtxgaming: n('click:gtxgaming'),
+    pingperfect: n('click:pingperfect'),
     today: day,
     daily: {
       empower: {
-        reforger: parseInt(dReforger || '0', 10) || 0,
-        arma3: parseInt(dArma3 || '0', 10) || 0,
-        total: (parseInt(dReforger || '0', 10) || 0) + (parseInt(dArma3 || '0', 10) || 0),
+        reforger: n(`click:empower:reforger:${day}`),
+        arma3: n(`click:empower:arma3:${day}`),
+        total: dailyEmpowerTotal,
       },
-      nitrado: parseInt(dNitrado || '0', 10) || 0,
-      gtxgaming: parseInt(dGtx || '0', 10) || 0,
-      pingperfect: parseInt(dPing || '0', 10) || 0,
+      nitrado: n(`click:nitrado:${day}`),
+      gtxgaming: n(`click:gtxgaming:${day}`),
+      pingperfect: n(`click:pingperfect:${day}`),
     },
   });
 });
@@ -2503,8 +2678,13 @@ async function buildSitemapPart(kv: KVNamespace, part: string): Promise<string |
 // Handles: /api/* (Hono), /sitemap*, prerender for crawlers, SPA assets
 // ──────────────────────────────────────────────
 
-/** Page/API routes guarded by the per-IP rate limiter (bot bursts, not static assets). */
-const RATE_LIMITED_PREFIXES = ['/api/', '/mod/', '/server/', '/arma3/'];
+/**
+ * Page/API routes guarded by the per-IP rate limiter (bot bursts, not static assets).
+ * Sąrašas sąmoningai platus: /mods, /servers, /sitemap* anksčiau buvo be
+ * limito, nors daro KV skenus. Rootas ribojamas tik exact '/' — prefiksas '/'
+ * ribotų ir statinius asset'us.
+ */
+const RATE_LIMITED_PREFIXES = ['/api/', '/mod/', '/server/', '/arma3/', '/mods', '/servers', '/sitemap'];
 const RATE_LIMIT_RETRY_AFTER = '10';
 
 /**
@@ -2526,7 +2706,7 @@ function rateLimit429(): Response {
 }
 
 async function enforceRateLimit(request: Request, env: Bindings, pathname: string): Promise<Response | null> {
-  if (!RATE_LIMITED_PREFIXES.some((p) => pathname.startsWith(p))) return null;
+  if (pathname !== '/' && !RATE_LIMITED_PREFIXES.some((p) => pathname.startsWith(p))) return null;
   const limiter = env.PAGE_RATE_LIMITER;
   if (!limiter) return null;
   try {
