@@ -36,6 +36,16 @@ export interface ReforgerWorkshopFetchResult {
   httpStatus: number | null;
 }
 
+/**
+ * Reforger workshop ID visada yra 16 hex simbolių. Bet koks kitas ID į
+ * workshop fetch/KV put kelią nepateks — tai vienintelis scrape chokepoint,
+ * todėl validacija čia saugo visus kviečiuosius (route'ai, collector warm,
+ * size batch) vienu metu.
+ */
+export function isValidReforgerModId(modId: string): boolean {
+  return /^[0-9A-F]{16}$/.test(modId.trim().toUpperCase());
+}
+
 export function reforgerWorkshopPageUrl(modId: string): string {
   const id = modId.trim().toUpperCase();
   return `https://reforger.armaplatform.com/workshop/${encodeURIComponent(id)}`;
@@ -229,6 +239,9 @@ export async function cacheReforgerFieldsFromWorkshopHtml(
   modId: string,
   html: string
 ): Promise<{ sizeBytes: number | null; author: string | null; copy: WorkshopCopy }> {
+  if (!isValidReforgerModId(modId)) {
+    return { sizeBytes: null, author: null, copy: { summary: null, description: null } };
+  }
   const sizeBytes = parseReforgerSizeBytesFromHtml(html);
   const author = parseReforgerAuthorFromHtml(html);
   const copy = parseReforgerWorkshopCopyFromHtml(html);
@@ -438,6 +451,7 @@ async function writeWorkshopStatusToKv(
 export async function fetchReforgerWorkshopPage(
   modId: string
 ): Promise<ReforgerWorkshopFetchResult> {
+  if (!isValidReforgerModId(modId)) return { html: null, httpStatus: null };
   try {
     const response = await fetch(reforgerWorkshopPageUrl(modId), {
       headers: {
